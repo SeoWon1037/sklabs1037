@@ -5,6 +5,8 @@
 //   → backend/src/main/resources/brain/notes/code-<패키지>.md (+ code-overview.md)
 // - 클래스마다: 종류(Controller · Service · Rules …) · 맨 위 설명 주석 · API 주소 · 공개 메서드
 //   패키지가 쓰는 DB 표: 그 패키지 DAO의 mapper XML 에서 T_○○ 이름
+// - 원본 코드도 통째로: 자바 클래스마다 src-<패키지>-<클래스>.md, MyBatis XML마다 src-mapper-<이름>.md
+//   (2만 자를 넘는 파일은 줄 단위로 나눠 (1/3) (2/3) … 노트 여러 개)
 // - 서버가 켜질 때 BrainImportService가 이 파일들을 관리자 브레인에 넣음 (안 고친 노트만 새 내용으로)
 // - 실행: node tools/brain/gen-code-notes.mjs   (번들을 만들 때마다)
 // ============================================
@@ -99,7 +101,7 @@ const clip = (s) => (s.length > MAX_BODY ? `${s.slice(0, MAX_BODY - 40).replace(
 
 const pkgs = readdirSync(SRC).filter((d) => statSync(join(SRC, d)).isDirectory()).sort()
 mkdirSync(OUT, { recursive: true })
-for (const f of readdirSync(OUT)) if (f.startsWith('code-')) rmSync(join(OUT, f))
+for (const f of readdirSync(OUT)) if (f.startsWith('code-') || f.startsWith('src-')) rmSync(join(OUT, f))
 
 const overview = []
 for (const pkg of pkgs) {
@@ -159,4 +161,50 @@ const ov = [
 ].join('\n')
 writeFileSync(join(OUT, 'code-overview.md'), `key: code-overview\ntitle: Spring 코드 · 전체 구조\ntopics: spring, 구조\nlinks: ${pkgs.filter((p) => existsSync(join(OUT, `code-${p}.md`))).map((p) => `code-${p}`).join(', ')}\n---\n${clip(ov)}\n`)
 
-console.log(`노트 ${overview.length + 1}개 → ${relative(ROOT, OUT)}`)
+// ============================================
+// 원본 코드 노트 (src-○○)
+// ============================================
+const PART = 17000
+const parts = (code) => {
+  const out = []
+  let cur = []
+  let len = 0
+  for (const line of code.replace(/\r\n/g, '\n').split('\n')) {
+    if (len + line.length + 1 > PART && cur.length) { out.push(cur.join('\n')); cur = []; len = 0 }
+    cur.push(line.length > PART ? line.slice(0, PART) : line)
+    len += line.length + 1
+  }
+  if (cur.length) out.push(cur.join('\n'))
+  return out
+}
+let srcCount = 0
+const writeSrc = (key, name, path, lang, topics, links, code) => {
+  const ps = parts(code.trimEnd())
+  ps.forEach((body, i) => {
+    const k = ps.length > 1 ? `${key}-${i + 1}` : key
+    const title = ps.length > 1 ? `${name} (${i + 1}/${ps.length})` : name
+    const head = `파일: ${path}${ps.length > 1 ? ` · ${i + 1}/${ps.length}` : ''}`
+    writeFileSync(join(OUT, `${k}.md`), `key: ${k}\ntitle: ${title}\ntopics: ${topics.join(', ')}\nlinks: ${links.join(', ')}\n---\n${head}\n\n\`\`\`${lang}\n${body}\n\`\`\`\n`)
+    srcCount++
+  })
+}
+const seenKeys = new Set()
+for (const pkg of pkgs) {
+  for (const file of walk(join(SRC, pkg)).sort()) {
+    const name = file.split('/').pop()
+    let key = `src-${pkg}-${name.replace(/\.java$/, '').toLowerCase()}`
+    if (seenKeys.has(key)) key = `${key}-${relative(join(SRC, pkg), file).split('/')[0].toLowerCase()}`
+    seenKeys.add(key)
+    writeSrc(key, name, relative(ROOT, file), 'java', ['spring', pkg], [`code-${pkg}`], readFileSync(file, 'utf8'))
+  }
+}
+if (existsSync(MAPPERS)) {
+  for (const f of readdirSync(MAPPERS).filter((x) => x.endsWith('.xml')).sort()) {
+    const x = readFileSync(join(MAPPERS, f), 'utf8')
+    const ns = (x.match(/namespace="com\.sklabs1037\.sklabs1037\.(\w+)\./) ?? [])[1]
+    const key = `src-mapper-${f.replace(/\.xml$/, '').toLowerCase().replace(/[^a-z0-9]/g, '')}`
+    writeSrc(key, f, relative(ROOT, join(MAPPERS, f)), 'xml', ns ? ['spring', ns, 'mapper'] : ['spring', 'mapper'], ns ? [`code-${ns}`] : [], x)
+  }
+}
+
+console.log(`요약 노트 ${overview.length + 1}개 + 원본 코드 노트 ${srcCount}개 → ${relative(ROOT, OUT)}`)

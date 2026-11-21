@@ -15,6 +15,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -118,5 +119,67 @@ public class ClaudeApiClient {
         }
 
     }
+
+    /**
+     * 🔌 연결 시험 (관리자가 AI를 다시 켜기 전에): 아주 짧은 요청 하나로 키가 받아들여지는지
+     * - 긴급 정지 중에도 보냄(한도 확인을 건너뜀). 답은 1토큰이라 비용은 거의 0
+     * - 돌려주는 것: { ok, code(HTTP 상태, 연결 실패면 0), message(사람이 읽을 말) } — 키 값은 절대 넣지 않음
+     */
+    public Map<String, Object> ping() {
+
+        Map<String, Object> out = new HashMap<>();
+        if (!isConfigured()) {
+            out.put("ok", false);
+            out.put("code", 0);
+            out.put("message", "서버에 API 키가 없어요. EC2 .env의 ANTHROPIC_API_KEY를 확인해 주세요.");
+            return out;
+        }
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("model", model);
+        body.put("max_tokens", 1);
+        body.put("messages", List.of(Map.of("role", "user", "content", "ping")));
+
+        try {
+            restClient.post()
+                    .uri(MESSAGES_URL)
+                    .header("x-api-key", apiKey)
+                    .header("anthropic-version", API_VERSION)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .toBodilessEntity();
+            out.put("ok", true);
+            out.put("code", 200);
+            out.put("message", "연결 정상 — API 키가 받아들여졌어요.");
+        } catch (RestClientResponseException e) {
+            int code = e.getStatusCode().value();
+            out.put("ok", false);
+            out.put("code", code);
+            out.put("message", pingMessage(code));
+        } catch (RuntimeException e) {
+            out.put("ok", false);
+            out.put("code", 0);
+            out.put("message", "Claude 서버에 연결하지 못했어요. 잠시 뒤 다시 시험해 주세요.");
+        }
+        return out;
+
+    }
+
+    // 상태 코드 → 무엇을 고쳐야 하는지
+    static String pingMessage(int code) {
+
+        return switch (code) {
+            case 401 -> "API 키가 거절됐어요(401). Console에서 새 키를 만들어 EC2 .env의 ANTHROPIC_API_KEY를 바꾸고 docker compose up -d backend 로 다시 띄워 주세요.";
+            case 403 -> "이 키로는 쓸 수 없어요(403). Console에서 키의 권한 · 워크스페이스를 확인해 주세요.";
+            case 400 -> "요청이 거절됐어요(400). 크레딧이 남았는지(Billing), 모델 이름(anthropic.model)이 맞는지 확인해 주세요.";
+            case 404 -> "모델을 찾지 못했어요(404). anthropic.model 설정을 확인해 주세요.";
+            case 429 -> "요청이 너무 많거나 사용 한도에 걸렸어요(429). 잠시 뒤 다시 시험해 주세요.";
+            case 500, 502, 503, 529 -> "Claude 서버가 바빠요(" + code + "). 잠시 뒤 다시 시험해 주세요.";
+            default -> "연결 시험 실패(" + code + ").";
+        };
+
+    }
+
 }
 ```

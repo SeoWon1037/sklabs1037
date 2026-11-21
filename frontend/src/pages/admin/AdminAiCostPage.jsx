@@ -5,7 +5,8 @@
 //   80% · 100%에 관리자 메일 + 📲
 // - 하루 한도 바꾸기 · 🛑 긴급 정지 (모든 AI 기능을 바로 멈춤)
 // - 최근 30일 날짜별 막대 (빨강 = 한도 넘은 날) · 오늘 기능별 표
-// - 백엔드 API (관리자만): GET /api/admin/ai-cost, POST /api/admin/ai-cost { dailyUsd, paused }
+// - 백엔드 API (관리자만): GET /api/admin/ai-cost, POST /api/admin/ai-cost { dailyUsd, paused }, POST /api/admin/ai-cost/ping
+// - ▶️ 다시 켜기는 서버가 먼저 연결 시험 → 키가 거절되면 켜지 않고 이유를 보여 줌
 // ============================================
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import AdminTabs from '../../components/admin/AdminTabs'
@@ -112,7 +113,17 @@ function AdminAiCostPage() {
     if (!j.success) return setNotice(j.message)
     setLimit(String(j.dailyUsd))
     apply(j)
-    setNotice(paused ? '🛑 모든 AI 기능을 멈췄어요.' : '저장했어요.')
+    setNotice(paused ? '🛑 모든 AI 기능을 멈췄어요.' : data?.paused ? '▶️ 연결 확인 후 AI를 다시 켰어요.' : '저장했어요.')
+  }
+
+  // 🔌 연결 시험: 키가 받아들여지는지 (긴급 정지 중에도 됨, 비용 거의 0)
+  const ping = async () => {
+    setBusy(true)
+    setNotice('🔌 연결 시험 중…')
+    const j = await fetch('/api/admin/ai-cost/ping', { method: 'POST' })
+      .then((r) => r.json()).catch(() => ({ success: false, message: '서버에 연결하지 못했어요.' }))
+    setBusy(false)
+    setNotice(j.success ? `${j.ok ? '✅' : '❌'} ${j.message}` : j.message)
   }
 
   const ratio = data ? data.todayCost / data.dailyUsd : 0
@@ -169,6 +180,9 @@ function AdminAiCostPage() {
               한도 저장
             </button>
             <span className="ac-gap" />
+            <button type="button" className="iq-btn" disabled={busy} onClick={ping}>
+              🔌 연결 시험
+            </button>
             {data.paused ? (
               <button type="button" className="iq-btn iq-primary" disabled={busy} onClick={() => save(false)}>
                 ▶️ AI 다시 켜기

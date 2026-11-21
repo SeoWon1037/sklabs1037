@@ -92,8 +92,10 @@ public class StatusService {
         items.add(item("news", "뉴스 · AI 요약", newsSt, news == null ? "확인할 수 없어요" : "마지막 기사 " + ago(news, now)));
 
         // AI
+        boolean aiPaused = aiUsageService.paused();
         boolean aiBlocked = aiUsageService.blocked();
-        items.add(item("ai", "AI 기능 (비서 · 뷰티 랩)", aiBlocked ? "WARN" : "OK", aiBlocked ? "사용량이 많아 잠시 멈췄어요 (내일 다시 열려요)" : "정상"));
+        items.add(item("ai", "AI 기능 (챗봇 · 뷰티 랩)", aiBlocked ? "WARN" : "OK",
+                aiPaused ? "현재 보류 중이에요 (관리자 점검)" : aiBlocked ? "사용량이 많아 잠시 멈췄어요 (내일 다시 열려요)" : "정상"));
 
         // 자동 화면 점검 (QA 봇)
         List<Map<String, Object>> checks = new ArrayList<>();

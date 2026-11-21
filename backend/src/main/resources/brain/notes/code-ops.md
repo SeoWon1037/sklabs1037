@@ -5,11 +5,12 @@ topics: spring, ops
 ## 요약
 💸 AI 비용 (관리자만)
 
-클래스 37개 · API 16개 · DB 표 21개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/ops`
+클래스 37개 · API 17개 · DB 표 21개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/ops`
 
 ## API
 - GET /api/admin/ai-cost → get()
 - POST /api/admin/ai-cost → update()
+- POST /api/admin/ai-cost/ping → ping()
 - GET /api/admin/api-calls → apiCalls()
 - POST /api/track/error → report()
 - GET /api/admin/client-errors → list()
@@ -41,6 +42,7 @@ topics: spring, ops
 ### AiCostController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/controller/AiCostController.java
 - 💸 AI 비용 (관리자만)
+- (멈춤 → 다시 켜기는 연결 시험을 통과해야 함: 키가 거절되면 멈춘 채로 둠)
 
 ### ApiCallLogController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/controller/ApiCallLogController.java

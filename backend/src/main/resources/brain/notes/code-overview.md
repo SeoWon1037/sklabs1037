@@ -35,7 +35,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **mock** — 🩺 포트폴리오 AI 진단 (로그인) (클래스 17 · API 18)
 - **news** — 메인 화면(뉴스 목록) Controller (클래스 15 · API 2)
 - **og** — 🔗 공유용 주소 — 카카오톡 등에 붙이면 내용이 담긴 미리보기 카드가 뜨고, 누르면 진짜 화면으로 넘어감 (클래스 2 · API 2)
-- **ops** — 💸 AI 비용 (관리자만) (클래스 37 · API 16)
+- **ops** — 💸 AI 비용 (관리자만) (클래스 37 · API 17)
 - **persona** — 🧭 투자 성향 테스트 (클래스 2 · API 2)
 - **plan** — 🗓️ 내 약속 + 🔊 음성 브리핑 Controller (모두 로그인 필요) (클래스 7 · API 10)
 - **predict** — 🎯 오를까 내릴까 (클래스 5 · API 2)

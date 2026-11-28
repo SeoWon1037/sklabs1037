@@ -23,6 +23,8 @@ const PATHS = {
   updown: 'M8 19V5m0 0L4.5 8.5M8 5l3.5 3.5M16 5v14m0 0-3.5-3.5M16 19l3.5-3.5',
   shield: 'M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6zM9 12l2.2 2.2L15.5 10',
   logout: 'M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9',
+  download: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
+  share: 'M12 15V4m0 0L8 8m4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7',
 }
 
 function Icon({ name, size = 24, strokeWidth = 1.8, className = '', title }) {

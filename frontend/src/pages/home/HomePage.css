@@ -86,6 +86,14 @@
 .hm-whatif span span { display: block; margin-top: 4px; color: var(--text-sub); font-size: 14px; line-height: 1.5; word-break: keep-all; }
 .hm-whatif svg { flex: none; color: var(--text-muted); }
 
+/* ===== 앱으로 받기 ===== */
+.hm-app { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-app b { display: block; font-size: 18px; font-weight: 700; }
+.hm-app-text > span { margin-top: 4px; color: var(--text-sub); font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.hm-app-narrow { display: block; }
+.hm-app-wide, .hm-app-qr { display: none; }
+.hm-app-go { flex: none; color: var(--text-muted); }
+
 /* ============================================
    넓은 화면 (1024~)
    ============================================ */
@@ -94,6 +102,12 @@
   .hm .hm-side { grid-template-rows: 1fr auto; gap: 16px; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
+
+  /* 앱으로 받기: 두 칸을 다 쓰는 한 줄 + QR 코드 */
+  .ui-card.hm-app { grid-column: 1 / -1; padding: 20px 24px; }
+  .hm-app-narrow, .hm-app-go { display: none; }
+  .hm-app-wide { display: block; }
+  .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
 
   /* 내 정보 */
   .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px 22px 0; }

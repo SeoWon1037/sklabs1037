@@ -1,10 +1,11 @@
 // ============================================
 // 홈 (주소: /) — 주식 감 잡기
-// 휴대폰(한 줄로):  오늘의 예측 → 내 모의투자 → 이번 주 순위 → 뉴스 → 오늘의 시세 → 그때 샀더라면
+// 휴대폰(한 줄로):  오늘의 예측 → 내 모의투자 → 이번 주 순위 → 뉴스 → 오늘의 시세 → 그때 샀더라면 → 앱으로 받기
 // 넓은 화면(1024~): 네이버 메인처럼 넓은 왼쪽 + 오른쪽 칸, 같은 줄은 위아래가 맞게
 //    1줄  오늘의 예측      | 내 정보 (로그인 전에는 로그인 안내)
 //    2줄  내 모의투자      | 이번 주 순위
 //    3줄  뉴스             | 오늘의 시세 + 그때 샀더라면
+//    4줄  앱으로 받기 (QR 코드 — 이미 앱으로 열었으면 숨김)
 // - API (따로따로 불러서 먼저 온 칸부터 보여 줌)
 //    GET /api/predict · /api/mock/account · /api/mock/ranking?size=5&period=WEEK
 //    GET /api/stock/dashboard?days=10&limit=30   시세 + 작은 그래프 (예측 종목의 그래프도 여기서 찾음)
@@ -19,6 +20,7 @@ import Spark from '../../components/ui/Spark'
 import HomeHero from './HomeHero'
 import { logout, useMe } from '../../lib/me'
 import { agoText, initialOf, signedPct, toneClass, won } from '../../lib/format'
+import { isStandalone } from '../../pwa'
 import './HomePage.css'
 
 const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null)
@@ -299,6 +301,27 @@ function ProfileCard({ me, predict, account, ranking }) {
   )
 }
 
+// ===== 앱으로 받기 (맨 아래) =====
+// - 넓은 화면: QR 코드를 바로 보여 줌 → 휴대폰 카메라로 찍으면 /app (설치 화면)이 열림
+// - 휴대폰: 설치 화면으로 가는 한 줄
+// - 이미 앱으로 열었으면(홈 화면 아이콘) 보이지 않음
+function AppCard() {
+
+  if (isStandalone()) return null
+
+  return (
+    <Link to="/app" className="ui-card hm-app">
+      <span className="hm-app-text">
+        <b>휴대폰에 앱으로 받기</b>
+        <span className="hm-app-wide">휴대폰 카메라로 QR 코드를 찍으면 설치 화면이 열려요. 스토어를 거치지 않고 홈 화면에 아이콘이 생겨요.</span>
+        <span className="hm-app-narrow">스토어 없이 홈 화면에 아이콘을 만들고 알림도 받아요.</span>
+      </span>
+      <img className="hm-app-qr" src="/app-qr.svg" alt="앱 설치 화면으로 가는 QR 코드" width="96" height="96" loading="lazy" />
+      <Icon name="chevron" size={22} className="hm-app-go" />
+    </Link>
+  )
+}
+
 function HomePage() {
 
   const me = useMe()
@@ -395,6 +418,8 @@ function HomePage() {
           <Icon name="chevron" size={22} />
         </Link>
       </div>
+
+      <AppCard />
 
     </main>
   )

@@ -1,6 +1,6 @@
 // ============================================
 // 내 메뉴 (상단바 오른쪽 내 이름 동그라미) — 어느 화면에서든 한 번에
-// - 내 정보 · 관리자 페이지(관리자만) · 어두운 화면 · 로그아웃
+// - 내 정보 · 관리자 페이지(관리자만) · 앱 설치 · 어두운 화면 · 로그아웃
 // - 넓은 화면: 이름 아래로 펼쳐지는 작은 창 / 휴대폰: 아래에서 올라오는 창 (모양은 AccountMenu.css가 화면 폭으로 정함)
 // - 닫기: 바깥 누르기 · Esc · 항목 누르기
 // - 로그아웃: lib/me.js logout() (POST /api/user/logout → 홈으로)
@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { useTheme } from '../../theme/useTheme'
 import { logout } from '../../lib/me'
 import { initialOf } from '../../lib/format'
+import { isStandalone } from '../../pwa'
 import Icon from '../ui/Icon'
 import './AccountMenu.css'
 
@@ -85,6 +86,14 @@ function AccountMenu({ user, admin }) {
               <Link to="/admin" role="menuitem" className="am-item" onClick={close}>
                 <Icon name="shield" size={22} />
                 <span>관리자 페이지</span>
+                <Icon name="chevron" size={18} className="am-chev" />
+              </Link>
+            )}
+            {/* 이미 앱으로 열었으면 숨김 */}
+            {!isStandalone() && (
+              <Link to="/app" role="menuitem" className="am-item" onClick={close}>
+                <Icon name="download" size={22} />
+                <span>앱 설치</span>
                 <Icon name="chevron" size={18} className="am-chev" />
               </Link>
             )}

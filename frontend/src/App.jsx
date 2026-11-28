@@ -1,7 +1,7 @@
 // ============================================
 // App.jsx — 앱의 뼈대 (주식 감 잡기, 2026-11-28 정리)
 // - 상단바(Header) + 주소에 맞는 화면 + 하단 정보(Footer) + 휴대폰 하단 탭(BottomNav)
-// - 남긴 화면: 홈 · 오를까 내릴까 · 모의투자 · 그때 샀더라면 · 종목 · 회원 · 약관 · 문의 · 상태 · 관리자
+// - 남긴 화면: 홈 · 오를까 내릴까 · 모의투자 · 그때 샀더라면 · 종목 · 회원 · 약관 · 문의 · 상태 · 앱 설치 · 관리자
 // - 닫은 기능의 예전 주소는 홈으로 보냄 (북마크 · 공유 링크가 깨진 화면을 보이지 않게)
 // ============================================
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
@@ -33,6 +33,7 @@ const LegalPage = lazyPage(() => import('./pages/legal/LegalPage'))
 const SupportPage = lazyPage(() => import('./pages/support/SupportPage'))
 const StatusPage = lazyPage(() => import('./pages/status/StatusPage'))
 const AboutPage = lazyPage(() => import('./pages/about/AboutPage'))
+const AppInstallPage = lazyPage(() => import('./pages/app/AppInstallPage'))
 const AdminOpsPage = lazyPage(() => import('./pages/admin/AdminOpsPage'))
 const AdminStatsPage = lazyPage(() => import('./pages/admin/AdminStatsPage'))
 const AdminServerPage = lazyPage(() => import('./pages/admin/AdminServerPage'))
@@ -46,14 +47,14 @@ const AdminResetsPage = lazyPage(() => import('./pages/admin/AdminResetsPage'))
 const AdminQaPage = lazyPage(() => import('./pages/admin/AdminQaPage'))
 
 // 닫은 기능의 예전 주소 → 홈
-const RETIRED = ['/invest', '/market/*', '/messages', '/ai', '/couple', '/beauty', '/brain', '/plans', '/pc', '/ideas', '/persona', '/quiz', '/duel/*', '/league', '/calendar', '/activity', '/lotto', '/tree', '/translate', '/app']
+const RETIRED = ['/invest', '/market/*', '/messages', '/ai', '/couple', '/beauty', '/brain', '/plans', '/pc', '/ideas', '/persona', '/quiz', '/duel/*', '/league', '/calendar', '/activity', '/lotto', '/tree', '/translate']
 
 // 주소 → 탭 제목
 const TITLES = {
   '/': 'SKLabs · 주식 감 잡기', '/predict': '오를까 내릴까 · SKLabs', '/mock': '모의투자 · SKLabs', '/whatif': '그때 샀더라면 · SKLabs',
   '/stock': '종목 · SKLabs', '/mypage': '내 정보 · SKLabs', '/login': '로그인 · SKLabs', '/signup': '회원가입 · SKLabs',
   '/terms': '이용약관 · SKLabs', '/privacy': '개인정보처리방침 · SKLabs', '/support': '문의하기 · SKLabs', '/status': '서비스 상태 · SKLabs',
-  '/about': '만든 사람 · SKLabs', '/admin': '관리자 · SKLabs',
+  '/about': '만든 사람 · SKLabs', '/app': '앱 설치 · SKLabs', '/admin': '관리자 · SKLabs',
 }
 const titleOf = (pathname) => {
   if (TITLES[pathname]) return TITLES[pathname]
@@ -106,6 +107,7 @@ function App() {
         <Route path="/support" element={<SupportPage />} />
         <Route path="/status" element={<StatusPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/app" element={<AppInstallPage />} />
 
         <Route path="/admin" element={<AdminOpsPage />} />
         <Route path="/admin/ops" element={<AdminOpsPage />} />

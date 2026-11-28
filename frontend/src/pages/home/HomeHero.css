@@ -87,3 +87,17 @@
   .hh-picked-up .hh-step-text span { color: var(--hero-up); }
   .hh-picked-down .hh-step-text span { color: var(--hero-down); }
 }
+
+/* 넓지만 여유가 적은 화면(1024~1239): 제목 · 버튼을 조금 작게 → 제목이 세 줄로 꺾이거나 작은 그래프가 눌리지 않게 */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .hh { column-gap: 24px; padding: 24px 24px 22px; }
+  .hh-title { font-size: 30px; }
+  .hh-price { font-size: 21px; }
+  .hh-pick { grid-template-columns: 116px 116px; gap: 10px; }
+  .hh-btn { height: 116px; padding: 14px; font-size: 19px; }
+  .hh-btn svg { width: 26px; height: 26px; }
+  .hh-btn em { top: 14px; right: 12px; padding: 2px 6px; font-size: 11px; }
+  .hh-go { width: 242px; }
+  .hh-step { gap: 8px; padding: 0 10px; }
+  .hh-step-text b { font-size: 13px; }
+}

@@ -8,7 +8,7 @@
 // ============================================
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { dayLabel, leftText, signedPct, toneClass, won } from '../../lib/format'
+import { dayLabel, deadlineText, leftText, signedPct, toneClass, whenText, won } from '../../lib/format'
 import './PredictPage.css'
 
 const RESULT = {
@@ -82,14 +82,22 @@ function PredictPage() {
 
   return (
     <main className="ui-page pd">
-      <h1 className="ui-page-title">오를까 내릴까</h1>
-      {data && (
-        <p className="ui-page-desc">
-          {dayLabel(data.round.date)} 종가가 전 거래일보다 오를지 내릴지 맞혀 보세요.
-          <br />
-          <span className="pd-deadline">마감 {dayLabel(data.round.date)} 09:00 · {leftText(left)} 남음</span>
-        </p>
-      )}
+      {/* 검정 판: 무엇을 맞히는지 + 마감 */}
+      <header className="pd-hero">
+        <div className="pd-hero-top">
+          <span>오를까 내릴까</span>
+          {data && <span className="ui-num" aria-label={`${data.items.length}종목 중 ${done}종목 고름`}><b>{done}</b> / {data.items.length}</span>}
+        </div>
+        <h1 className="pd-hero-title">{data ? `${whenText(data.round.date, now)} 오를까요, 내릴까요?` : '오를까요, 내릴까요?'}</h1>
+        {data && (
+          <>
+            <p className="pd-hero-desc">{dayLabel(data.round.date)} 종가가 전 거래일보다 오를지 내릴지 골라 보세요.</p>
+            <p className="pd-hero-dead">
+              {left > 0 ? <>{deadlineText(data.round.deadline)} 마감 <b>{leftText(left)} 남음</b></> : '마감됐어요'}
+            </p>
+          </>
+        )}
+      </header>
 
       {error && <p className="ui-page-desc">{error}</p>}
       {!data && !error && <p className="ui-page-desc">불러오는 중...</p>}
@@ -118,16 +126,16 @@ function PredictPage() {
                   <li key={i.itemId} className="pd-item">
                     <div className="pd-stock">
                       <Link to={`/stock?symbol=${i.symbol}`} className="pd-name">{i.name}</Link>
-                      <span className="ui-muted ui-num">
-                        {won(i.lastClose)}원 · 5일 <span className={toneClass(i.ret5)}>{signedPct(i.ret5)}</span>
+                      <span className="pd-quote ui-num">
+                        {won(i.lastClose)}원 <span className={`pd-ret ${toneClass(i.ret5)}`}>5일 {signedPct(i.ret5)}</span>
                       </span>
                     </div>
                     <div className="pd-buttons">
                       <button type="button" className={`pd-btn pd-btn-up ${i.myPick === 'UP' ? 'pd-on' : ''}`} onClick={() => vote(i, 'UP')} aria-pressed={i.myPick === 'UP'}>
-                        오른다
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 12H4z" /></svg>오른다
                       </button>
                       <button type="button" className={`pd-btn pd-btn-down ${i.myPick === 'DOWN' ? 'pd-on' : ''}`} onClick={() => vote(i, 'DOWN')} aria-pressed={i.myPick === 'DOWN'}>
-                        내린다
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 4 7h16z" /></svg>내린다
                       </button>
                     </div>
                     {i.up != null && (
@@ -136,7 +144,11 @@ function PredictPage() {
                           <span className="pd-crowd-up" style={{ width: `${total ? upPct : 50}%` }} />
                           <span className="pd-crowd-down" style={{ width: `${total ? 100 - upPct : 50}%` }} />
                         </div>
-                        <span className="ui-muted">{total}명 중 오른다 {upPct}% · 내린다 {total ? 100 - upPct : 0}%</span>
+                        <span className="pd-crowd-text ui-muted">
+                          <span>오른다 <b className="ui-num">{upPct}%</b></span>
+                          <span>{total}명 참여</span>
+                          <span>내린다 <b className="ui-num">{total ? 100 - upPct : 0}%</b></span>
+                        </span>
                       </div>
                     )}
                   </li>

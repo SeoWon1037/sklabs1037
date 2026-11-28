@@ -59,8 +59,8 @@ const PERIODS = [
 ]
 
 // 한국 주식 관례: 상승 빨강 / 하락 파랑
-const UP_COLOR = '#e5484d'
-const DOWN_COLOR = '#3b82f6'
+const UP_COLOR = '#f0364a'
+const DOWN_COLOR = '#2563ff'
 
 const formatPrice = (value) => (value == null ? '-' : Math.round(Number(value)).toLocaleString('ko-KR'))
 const changeClass = (value) => (Number(value) > 0 ? 'up' : Number(value) < 0 ? 'down' : '')

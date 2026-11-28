@@ -18,6 +18,11 @@ const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2-4-4',
   close: 'M6 6l12 12M18 6 6 18',
+  down: 'M7 10l5 5 5-5',
+  bars: 'M4 19h16M7 16V9m5 7V5m5 11v-5',
+  updown: 'M8 19V5m0 0L4.5 8.5M8 5l3.5 3.5M16 5v14m0 0-3.5-3.5M16 19l3.5-3.5',
+  shield: 'M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6zM9 12l2.2 2.2L15.5 10',
+  logout: 'M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9',
 }
 
 function Icon({ name, size = 24, strokeWidth = 1.8, className = '', title }) {

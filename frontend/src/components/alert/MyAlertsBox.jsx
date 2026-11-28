@@ -61,7 +61,7 @@ function MyAlertsBox({ hasEmail = true }) {
       {alerts?.length === 0 && (
         <p className="mypage-desc">
           아직 걸어둔 알림이 없어요. 주식 종목 화면에서 <b>가격 알림</b>을 눌러 목표가를 정해보세요.
-          {' '}<Link to="/stock" className="mypage-link">주식 종목 →</Link>
+          {' '}<Link to="/stock" className="mypage-link">종목 화면으로 가기</Link>
         </p>
       )}
 

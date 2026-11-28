@@ -50,3 +50,8 @@ const snapshot = () => state
 export function useMe() {
   return useSyncExternalStore(subscribe, snapshot)
 }
+
+// 로그아웃 → 홈으로 (화면을 새로 받아서 로그인 정보가 남지 않게)
+export async function logout() {
+  try { await fetch('/api/user/logout', { method: 'POST' }) } finally { window.location.assign('/') }
+}

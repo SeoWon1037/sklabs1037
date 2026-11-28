@@ -53,7 +53,7 @@ function PushToggle() {
   return (
     <div className="bell-push">
       <div className="bell-push-row">
-        <span>📲 휴대폰·PC 알림 {state === 'on' && <b className="bell-push-on">켜짐</b>}</span>
+        <span>휴대폰·PC 알림 {state === 'on' && <b className="bell-push-on">켜짐</b>}</span>
         {state === 'off' && <button type="button" className="bell-push-btn" disabled={busy} onClick={() => act(enablePush, '켜졌어요! 사이트를 닫아도 알림이 와요.')}>켜기</button>}
         {state === 'on' && (
           <span className="bell-push-actions">

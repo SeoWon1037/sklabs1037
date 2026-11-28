@@ -10,6 +10,6 @@
     border-top: 1px solid var(--border);
     background: var(--bg-header);
   }
-  .bn-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-muted); font-size: 11px; font-weight: 500; -webkit-tap-highlight-color: transparent; }
+  .bn-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-muted); font-size: 11px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   .bn-on { color: var(--text); font-weight: 700; }
 }

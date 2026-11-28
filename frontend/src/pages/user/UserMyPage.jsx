@@ -13,6 +13,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import MyAlertsBox from '../../components/alert/MyAlertsBox'
+import { logout, useMe } from '../../lib/me'
+import { initialOf } from '../../lib/format'
 import './UserMyPage.css'
 
 const WITHDRAW_TEXT = '탈퇴합니다'
@@ -36,6 +38,10 @@ const postJson = async (url, body) => {
 }
 
 function UserMyPage() {
+
+  // 로그인 여부 · 관리자 여부 (lib/me.js) — 관리자면 맨 위에 "관리자 페이지" 버튼
+  const { ready, user: me, admin } = useMe()
+  const loggedIn = Boolean(me)
 
   const navigate = useNavigate()
 
@@ -70,8 +76,9 @@ function UserMyPage() {
       .catch(() => {})
   }
 
-  // 처음 한 번: 내 정보
+  // 내 정보: 로그인한 게 확인된 뒤에만 (로그인 전에는 요청을 보내지 않음 → 401이 남지 않게)
   useEffect(() => {
+    if (!ready || !loggedIn) return
     fetch('/api/user/mypage')
       .then((res) => {
         if (res.status === 401) return { unauthorized: true }
@@ -88,7 +95,7 @@ function UserMyPage() {
         }
       })
       .catch(() => setLoadError('서버에 연결할 수 없습니다.'))
-  }, [])
+  }, [ready, loggedIn])
 
 
   const toggleMarketing = async () => {
@@ -100,10 +107,6 @@ function UserMyPage() {
     } catch {
       setMarketing(!next)
     }
-  }
-
-  const logout = async () => {
-    try { await fetch('/api/user/logout', { method: 'POST' }) } finally { window.location.assign('/') }
   }
 
   // ===== 닉네임 변경 =====
@@ -179,11 +182,11 @@ function UserMyPage() {
     return <main className="mypage"><p className="mypage-status mypage-error">{loadError}</p></main>
   }
 
-  if (user === null) {
+  if (user === null && !(ready && !loggedIn)) {
     return <main className="mypage"><p className="mypage-status">불러오는 중...</p></main>
   }
 
-  if (user === false) {
+  if (!user) {
     return (
       <main className="mypage">
         <p className="mypage-status">로그인 후 이용할 수 있어요.</p>
@@ -199,10 +202,20 @@ function UserMyPage() {
   return (
     <main className="mypage">
 
-      <div className="mypage-head">
-        <h1 className="mypage-title">내 정보</h1>
-        <button type="button" className="btn btn-ghost" onClick={logout}>로그아웃</button>
-      </div>
+      {/* 맨 위: 이름 + 관리자 페이지(관리자만) · 로그아웃 */}
+      <section className="mypage-box mypage-profile">
+        <div className="mypage-me">
+          <span className="ui-avatar ui-avatar-me ui-avatar-lg" aria-hidden="true">{initialOf(user.nickname)}</span>
+          <div className="mypage-who">
+            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}</h1>
+            <p className="mypage-mail">{user.email}</p>
+          </div>
+        </div>
+        <div className="mypage-me-actions">
+          {admin && <Link to="/admin" className="btn btn-primary">관리자 페이지</Link>}
+          <button type="button" className="btn btn-ghost" onClick={logout}>로그아웃</button>
+        </div>
+      </section>
 
       {/* 내 정보 */}
       <section className="mypage-box">

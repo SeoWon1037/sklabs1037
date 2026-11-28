@@ -24,7 +24,7 @@
   color: color-mix(in srgb, var(--text) 50%, transparent);
 }
 .admin-error {
-  color: #e5484d;
+  color: var(--up);
 }
 
 /* ===== 요약 숫자 ===== */

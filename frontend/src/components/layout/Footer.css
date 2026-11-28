@@ -1,6 +1,6 @@
 /* 하단 정보 (ft-) */
-.ft { margin-top: 24px; padding: 24px 20px 32px; background: var(--bg-sub); }
-.ft-inner { max-width: 1080px; margin: 0 auto; }
+.ft { margin-top: 24px; padding: 24px 20px 32px; border-top: 1px solid var(--border); background: var(--ft-bg, var(--bg-sub)); }
+.ft-inner { max-width: 1120px; margin: 0 auto; }
 .ft-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; }
 .ft-links a { color: var(--text-sub); font-size: 13px; }
 .ft-links a:hover { color: var(--text); }

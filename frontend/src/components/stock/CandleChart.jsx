@@ -17,22 +17,19 @@ import {
 import { useTheme } from '../../theme/useTheme'
 
 // 한국 주식 관례: 상승 빨강 / 하락 파랑
-const UP = '#e5484d'
-const DOWN = '#3b82f6'
+const UP = '#f0364a'
+const DOWN = '#2563ff'
 
-// 이동평균선
-const MA_LINES = [
-  { days: 5, color: '#f59e0b' },
-  { days: 20, color: '#a855f7' },
-]
+// 이동평균선 (색은 아래 THEME_COLORS.ma — 빨강 · 파랑은 오름/내림에만 쓰므로 선은 먹색 · 회색)
+const MA_LINES = [{ days: 5 }, { days: 20 }]
 
 // 거래량 칸 높이 (px)
 const VOLUME_PANE_HEIGHT = 110
 
 // 테마별 차트 색 (CSS 변수와 같은 값)
 const THEME_COLORS = {
-  dark: { text: '#a1a1aa', grid: '#1f1f22', border: '#27272a' },
-  light: { text: '#71717a', grid: '#f4f4f5', border: '#e4e4e7' },
+  dark: { text: '#8690a0', grid: '#1f242c', border: '#272d37', ma: ['#e9edf3', '#6f7887'] },
+  light: { text: '#6e7683', grid: '#f4f5f7', border: '#eceef1', ma: ['#16181c', '#a3aab5'] },
 }
 
 const formatPrice = (value) => Math.round(value).toLocaleString('ko-KR')
@@ -91,7 +88,7 @@ function CandleChart({ candles, showMA, height = 480 }) {
       layout: {
         background: { color: 'transparent' },
         textColor: colors.text,
-        fontFamily: "'Pretendard Variable', Pretendard, sans-serif",
+        fontFamily: "'Archivo Variable', 'Wanted Sans Variable', sans-serif",
         panes: { separatorColor: colors.border },
       },
       grid: {
@@ -123,9 +120,9 @@ function CandleChart({ candles, showMA, height = 480 }) {
 
     // ===== 위 칸: 이동평균선 =====
     if (showMA) {
-      MA_LINES.forEach(({ days, color }) => {
+      MA_LINES.forEach(({ days }, i) => {
         const line = chart.addSeries(LineSeries, {
-          color,
+          color: colors.ma[i],
           lineWidth: 1,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -144,7 +141,7 @@ function CandleChart({ candles, showMA, height = 480 }) {
     volumeSeries.setData(candles.map((c) => ({
       time: c.date,
       value: c.volume,
-      color: c.close >= c.open ? 'rgba(229, 72, 77, 0.55)' : 'rgba(59, 130, 246, 0.55)',
+      color: c.close >= c.open ? 'rgba(240, 54, 74, 0.5)' : 'rgba(37, 99, 255, 0.5)',
     })))
     chart.panes()[1]?.setHeight(VOLUME_PANE_HEIGHT)
 
@@ -174,6 +171,7 @@ function CandleChart({ candles, showMA, height = 480 }) {
   // 범례: 마우스가 가리키는 캔들, 없으면 가장 최근
   const shown = hovered ?? candles[candles.length - 1]
   const shownClass = shown && shown.close >= shown.open ? 'up' : 'down'
+  const maColors = (THEME_COLORS[theme] ?? THEME_COLORS.dark).ma
 
   return (
     <div className="candle-chart">
@@ -187,8 +185,8 @@ function CandleChart({ candles, showMA, height = 480 }) {
           <span>거래량 <strong>{formatVolume(shown.volume)}</strong></span>
           {showMA && (
             <span className="candle-legend-ma">
-              <i style={{ background: MA_LINES[0].color }} />5일
-              <i style={{ background: MA_LINES[1].color }} />20일
+              <i style={{ background: maColors[0] }} />5일
+              <i style={{ background: maColors[1] }} />20일
             </span>
           )}
         </div>

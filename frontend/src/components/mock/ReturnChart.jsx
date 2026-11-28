@@ -9,8 +9,8 @@
 import { useId, useState } from 'react'
 
 const W = 600            // 가로 좌표 기준 (화면 폭에 맞게 늘어남)
-const UP = '#e5484d'
-const DOWN = '#3b82f6'
+const UP = '#f0364a'
+const DOWN = '#2563ff'
 
 const won = (v) => Math.round(Number(v)).toLocaleString('ko-KR')
 const signedRate = (v) => `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`

@@ -3,10 +3,10 @@
    - 이상(오를 때) 빨강 / 이하(내릴 때) 파랑
    ============================================ */
 .alert-up {
-  color: #e5484d;
+  color: var(--up);
 }
 .alert-down {
-  color: #3b82f6;
+  color: var(--down);
 }
 
 .alert-panel {
@@ -152,8 +152,8 @@
   color: #16a34a;
 }
 .alert-msg-error {
-  background: color-mix(in srgb, #e5484d 12%, transparent);
-  color: #e5484d;
+  background: color-mix(in srgb, var(--up) 12%, transparent);
+  color: var(--up);
 }
 
 .alert-list {

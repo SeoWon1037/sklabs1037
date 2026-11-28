@@ -11,7 +11,7 @@ const W = 600
 
 const formatPrice = (value) => Number(value).toLocaleString('ko-KR')
 
-function StockChart({ points, height = 60, detailed = false, color = '#3b82f6' }) {
+function StockChart({ points, height = 60, detailed = false, color = '#2563ff' }) {
 
   // 그라데이션 id가 차트끼리 겹치지 않게 (특수문자는 제거)
   const gradientId = `grad-${useId().replace(/[^a-zA-Z0-9-_]/g, '')}`

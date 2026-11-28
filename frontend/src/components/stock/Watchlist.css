@@ -39,7 +39,7 @@
 
 .watch-msg a {
   margin-left: 6px;
-  color: #3b82f6;
+  color: var(--down);
   font-weight: 600;
 }
 

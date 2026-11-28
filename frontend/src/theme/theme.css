@@ -1,50 +1,82 @@
 /* ============================================
-   공통 색상 (2026-11-28 앱 기준으로 다시 정리)
+   공통 색 · 글꼴 · 둥글기 (2026-11-28 "빨강파랑")
    - 화면 곳곳에서 색을 직접 쓰지 않고 var(--이름)으로
-   - data-theme="dark"가 붙으면 같은 이름의 색이 다크용으로 바뀜
-   - 원칙: 무채색 바탕 + 포인트 파랑 하나, 오름 빨강 · 내림 파랑(국내 증시 관례)
-     그라데이션 · 빛 번짐 · 큰 그림자 없이 면과 여백으로 나눔
+   - data-theme="dark"가 붙으면 같은 이름의 색이 어두운 화면용으로 바뀜
+   - 원칙
+     · 색은 검정(먹색) · 회색 · 흰색 + 오름 빨강 · 내림 파랑 (국내 증시 관례). 그 밖의 색은 쓰지 않음
+     · 빨강 · 파랑은 "오른다/내린다"에만. 버튼 · 선택 표시는 먹색(--primary)
+     · 회색 바탕(--page) 위에 흰 카드(--bg). 그림자 · 그라데이션 없이 면과 여백으로 나눔
+     · 숫자는 --font-num (Archivo), 글은 --font (Wanted Sans)
    ============================================ */
 
 :root {
-  --bg: #ffffff;            /* 페이지 · 카드 배경 */
-  --bg-sub: #f2f4f6;        /* 구역 사이 띠 · 입력칸 · 눌린 칸 */
+  --page: #f2f3f5;          /* 화면 바탕 (카드 뒤 회색) */
+  --bg: #ffffff;            /* 카드 · 상단바 · 창 */
+  --bg-sub: #f4f5f7;        /* 카드 안의 눌린 칸 · 입력칸 */
   --bg-header: #ffffff;     /* 상단바 · 하단 탭 */
-  --text: #191f28;          /* 기본 글자 */
-  --text-sub: #4e5968;      /* 보조 글자 */
-  --text-muted: #8b95a1;    /* 흐린 글자 */
-  --border: #e5e8eb;        /* 얇은 선 */
-  --hover: #f2f4f6;
-  --primary: #3182f6;       /* 포인트 (버튼 · 선택) */
-  --primary-hover: #1b64da;
-  --primary-soft: #e8f3ff;  /* 포인트 옅은 바탕 */
-  --primary-text: #ffffff;
-  --up: #f04452;            /* 오름 */
-  --down: #3182f6;          /* 내림 */
-  --danger: #f04452;
-  --ok: #03b26c;
-  --radius: 16px;           /* 카드 */
-  --radius-sm: 10px;        /* 버튼 · 입력칸 */
-  --tabbar-h: 60px;         /* 휴대폰 하단 탭 높이 */
+  --text: #16181c;          /* 기본 글자 (먹색) */
+  --text-sub: #4b525e;      /* 보조 글자 */
+  --text-muted: #6e7683;    /* 흐린 글자 (흰 바탕에서 4.5:1 이상) */
+  --border: #eceef1;        /* 얇은 선 */
+  --hover: #f4f5f7;
+  --primary: #16181c;       /* 버튼 · 선택 (먹색) */
+  --primary-hover: #2e323a;
+  --primary-soft: #eef0f2;  /* 옅은 바탕 (꼬리표 · 고른 칸) */
+  --primary-text: #ffffff;  /* 먹색 버튼 위 글자 */
+  --up: #f0364a;            /* 오름 */
+  --up-soft: #ffecee;
+  --down: #2563ff;          /* 내림 */
+  --down-soft: #e9f0ff;
+  --up-solid: #f0364a;       /* 흰 글자를 올리는 빨강 · 파랑 면 (밝은/어두운 화면 같은 색) */
+  --down-solid: #2563ff;
+  --danger: #e5283d;
+  --ok: #0a8f57;
+  --hero: #16181c;          /* 검정 판 (오늘의 예측) — 밝은 화면에서도 검정 */
+  --hero-text: #ffffff;
+  --hero-sub: #9da4b0;
+  --hero-inset: #23262d;
+  --hero-up: #ff6b7a;       /* 검정 판 위의 빨강 · 파랑 글자 (조금 밝게) */
+  --hero-down: #7ba4ff;
+  --avatar: #e9ebee;        /* 이름 첫 글자 동그라미 */
+  --avatar-text: #3b414b;
+  --dim: rgba(8, 10, 14, 0.52);   /* 창 뒤 어둡게 */
+  --radius: 22px;           /* 카드 */
+  --radius-sm: 14px;        /* 버튼 · 입력칸 */
+  --radius-xs: 10px;        /* 작은 칸 */
+  --tabbar-h: 62px;         /* 휴대폰 하단 탭 높이 */
+  --font: 'Wanted Sans Variable', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-num: 'Archivo Variable', 'Wanted Sans Variable', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #17171c;
-  --bg-sub: #232329;
-  --bg-header: #17171c;
-  --text: #f2f2f5;
-  --text-sub: #b0b0b8;
-  --text-muted: #85858d;
-  --border: #2c2c35;
-  --hover: #232329;
-  --primary: #4c8ef7;
-  --primary-hover: #6aa2f8;
-  --primary-soft: #1d2a40;
-  --primary-text: #ffffff;
-  --up: #f25a67;
-  --down: #4c8ef7;
-  --danger: #f25a67;
-  --ok: #1fc07f;
+  --page: #0d1014;
+  --bg: #171b21;
+  --bg-sub: #1f242c;
+  --bg-header: #12151a;
+  --text: #e9edf3;
+  --text-sub: #a9b1be;
+  --text-muted: #8690a0;
+  --border: #272d37;
+  --hover: #1f242c;
+  --primary: #f1f3f6;       /* 어두운 화면에서는 흰 버튼 + 먹색 글자 */
+  --primary-hover: #ffffff;
+  --primary-soft: #242a33;
+  --primary-text: #16181c;
+  --up: #ff5567;
+  --up-soft: rgba(255, 85, 103, 0.16);
+  --down: #5a92ff;
+  --down-soft: rgba(90, 146, 255, 0.18);
+  --danger: #ff5567;
+  --ok: #2cc487;
+  --hero: #1d222b;
+  --hero-text: #ffffff;
+  --hero-sub: #98a1b0;
+  --hero-inset: #2a303a;
+  --hero-up: #ff6b7a;
+  --hero-down: #7ba4ff;
+  --avatar: #2a303a;
+  --avatar-text: #cfd5de;
+  --dim: rgba(0, 0, 0, 0.62);
   color-scheme: dark;
 }

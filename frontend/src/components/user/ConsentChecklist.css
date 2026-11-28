@@ -2,7 +2,7 @@
 .cc { display: flex; flex-direction: column; gap: 4px; }
 .cc-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .cc-box { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: 50%; background: var(--bg); color: transparent; transition: background-color 0.15s, border-color 0.15s; }
-.cc-box-on { border-color: var(--primary); background: var(--primary); color: #fff; }
+.cc-box-on { border-color: var(--primary); background: var(--primary); color: var(--primary-text); }
 .cc-input:focus-visible + .cc-box { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .cc-all { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--radius-sm); background: var(--bg-sub); cursor: pointer; }

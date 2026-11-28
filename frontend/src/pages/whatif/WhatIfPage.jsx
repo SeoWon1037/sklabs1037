@@ -244,7 +244,7 @@ function WhatIfPage() {
           <p className="wi-value">{won(result.value)}</p>
           <p className="wi-rate">{signed(result.rate)} <span>({up ? '+' : '−'}{won(Math.abs(result.profit))}) · {heldText(result.days)} 보유</span></p>
 
-          {result.clamped && <p className="wi-note">ℹ️ 고른 날짜({dayText(result.askedDate)})의 시세 기록이 없어서, 기록이 있는 가장 이른 날({dayText(result.firstDate)})부터 계산했어요.</p>}
+          {result.clamped && <p className="wi-note">고른 날짜({dayText(result.askedDate)})의 시세 기록이 없어서, 기록이 있는 가장 이른 날({dayText(result.firstDate)})부터 계산했어요.</p>}
 
           <ValueChart series={result.series} amount={result.amount} up={up} />
           <p className="wi-chart-cap"><span>{result.buyDate}</span><span>점선: 넣은 돈 {won(result.amount)}</span><span>{result.nowDate}</span></p>

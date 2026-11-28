@@ -1,38 +1,47 @@
 /* ============================================
-   상단바 (hd-) — 높이 56, 흰 바탕 + 아래 얇은 선
+   상단바 (hd-) — 넓은 화면 64, 휴대폰 56
+   - 하단 탭(z 100)보다 위: 휴대폰에서 내 메뉴 창이 탭을 덮어야 해서
    ============================================ */
-.hd { position: sticky; top: 0; z-index: 100; background: var(--bg-header); border-bottom: 1px solid var(--border); }
-.hd-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1080px; height: 56px; margin: 0 auto; padding: 0 20px; }
-.hd-inner-wide { max-width: 1240px; }
-.hd-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
-.hd-logo { flex-shrink: 0; color: var(--text); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.hd { position: sticky; top: 0; z-index: 110; border-bottom: 1px solid var(--border); background: var(--bg-header); }
+.hd-inner { display: flex; align-items: center; gap: 8px; max-width: 1160px; height: 64px; margin: 0 auto; padding: 0 20px; }
+.hd-inner-stock { max-width: 1600px; padding: 0 24px; }   /* 종목 화면(.stock-page)과 같은 폭 */
+.hd-logo { display: flex; flex-shrink: 0; align-items: center; margin-right: 24px; }
 
-.hd-menu { display: flex; align-items: center; gap: 4px; }
-.hd-link { padding: 8px 12px; border-radius: 8px; color: var(--text-sub); font-size: 15px; font-weight: 600; white-space: nowrap; }
-.hd-link:hover { background: var(--hover); color: var(--text); }
-.hd-link-on { color: var(--text); }
+.hd-menu { display: flex; flex: 1; align-self: stretch; gap: 2px; min-width: 0; }
+.hd-link { position: relative; display: flex; align-items: center; padding: 0 14px; color: var(--text-sub); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.hd-link:hover { color: var(--text); }
+.hd-link-on { color: var(--text); font-weight: 700; }
+.hd-link-on::after { content: ''; position: absolute; right: 14px; bottom: -1px; left: 14px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
 
-.hd-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.hd-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-sub); }
+.hd-actions { display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 44px; margin-left: auto; }
+.hd-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--text-sub); }
 .hd-icon-btn:hover { background: var(--hover); color: var(--text); }
-.hd-me { max-width: 140px; overflow: hidden; padding: 8px 12px; border-radius: 10px; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.hd-me:hover { background: var(--hover); }
-.hd-login { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--primary); color: var(--primary-text); font-size: 14px; font-weight: 600; }
+.hd-login { display: inline-flex; align-items: center; height: 40px; margin-left: 4px; padding: 0 16px; border-radius: 12px; background: var(--primary); color: var(--primary-text); font-size: 14px; font-weight: 700; }
 .hd-login:hover { background: var(--primary-hover); }
 
-/* 휴대폰: 메뉴는 하단 탭으로, 닉네임 칸도 하단 "내 정보"로 */
+/* 좁은 PC · 태블릿: 메뉴 간격을 줄이고 이름은 동그라미만 */
+@media (max-width: 900px) {
+  .hd-logo { margin-right: 12px; }
+  .hd-link { padding: 0 9px; font-size: 15px; }
+  .hd-link-on::after { right: 9px; left: 9px; }
+  .hd .am-name, .hd .am-caret { display: none; }
+}
+
+/* 휴대폰: 화면 이동은 하단 탭으로. 회색 바탕 화면에서는 상단바도 바탕색(선 없이) */
 @media (max-width: 640px) {
-  .hd-inner { height: 52px; padding: 0 12px 0 20px; }
-  .hd-menu, .hd-me { display: none; }
+  .hd-inner, .hd-inner-stock { height: 56px; padding: 0 12px 0 20px; }
+  .hd-menu { display: none; }
+  .hd-logo { margin-right: 0; }
+  .hd { border-bottom-color: var(--hd-line, var(--border)); background: var(--canvas, var(--bg-header)); }
 }
 
 /* ============================================
    공통 버튼 (예전 화면들이 쓰는 .btn — 모양만 새 기준으로)
    ============================================ */
-.btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.15s; }
 .btn-ghost { background: var(--bg-sub); color: var(--text); }
-.btn-ghost:hover { background: var(--border); }
+.btn-ghost:hover { background: var(--primary-soft); }
 .btn-primary { background: var(--primary); color: var(--primary-text); }
 .btn-primary:hover { background: var(--primary-hover); }
-.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-sub); }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--text-sub); }
 .theme-toggle:hover { background: var(--hover); }

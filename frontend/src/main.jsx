@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import './theme/theme.css'                          // 공통 색상 (먼저)
+import 'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css'   // 글 글꼴 Wanted Sans (화면에 나온 글자 조각만 받아옴, 우리 서버에서)
+import '@fontsource-variable/archivo/wdth.css'                               // 숫자 글꼴 Archivo (굵기 · 너비 조절)
+import './theme/theme.css'                          // 공통 색 · 글꼴 이름 (먼저)
 import './index.css'                                // 기본 스타일
 import { ThemeProvider } from './theme/ThemeProvider'
 import App from './App.jsx'

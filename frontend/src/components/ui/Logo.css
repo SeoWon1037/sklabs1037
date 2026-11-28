@@ -1,0 +1,5 @@
+/* 로고 (logo-) */
+.logo { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.logo-mark { flex: none; }
+.logo-word { font-family: var(--font-num); font-size: 22px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1; }
+@media (max-width: 640px) { .logo-word { font-size: 20px; } }

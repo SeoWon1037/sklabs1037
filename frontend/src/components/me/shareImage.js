@@ -6,7 +6,9 @@ import { TYPES } from '../../lib/personaData'
 
 const W = 1080
 const H = 1350
-const FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif'
+// 저장 · 공유용 그림의 바탕: 화면과 같은 먹색 한 가지 (예전의 색 번짐 바탕은 쓰지 않음)
+const INK = '#16181c'
+const FONT = '"Wanted Sans Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif'
 
 const roundRect = (ctx, x, y, w, h, r) => {
   ctx.beginPath()
@@ -39,9 +41,9 @@ export function drawShareCard(c) {
 
   // 배경
   const bg = ctx.createLinearGradient(0, 0, W, H)
-  bg.addColorStop(0, '#1e3a8a')
-  bg.addColorStop(0.55, '#6d28d9')
-  bg.addColorStop(1, '#db2777')
+  bg.addColorStop(0, INK)
+  bg.addColorStop(0.55, INK)
+  bg.addColorStop(1, INK)
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
 
@@ -176,7 +178,7 @@ const dayText = (d) => `${Number(d.slice(0, 4))}년 ${Number(d.slice(5, 7))}월 
 export function drawWhatIfCard(r) {
 
   const up = Number(r.profit) >= 0
-  const { canvas, ctx } = newCard(up ? ['#7f1d1d', '#be123c', '#f97316'] : ['#0f172a', '#1e3a8a', '#2563eb'])
+  const { canvas, ctx } = newCard([INK, INK, INK])
 
   ctx.font = `500 34px ${FONT}`
   ctx.globalAlpha = 0.8
@@ -204,7 +206,9 @@ export function drawWhatIfCard(r) {
   ctx.fillText(`지금 (${dayText(r.nowDate)} 종가 기준)`, 130, 610)
   ctx.globalAlpha = 1
   fitText(ctx, won(r.value), 130, 740, W - 260, 800, 112)
+  ctx.fillStyle = up ? '#ff6b7a' : '#7ba4ff'   // 오름 빨강 · 내림 파랑 (먹색 바탕에서 조금 밝게)
   fitText(ctx, `${up ? '+' : ''}${Number(r.rate).toFixed(2)}%  (${up ? '+' : '−'}${won(Math.abs(r.profit))})`, 130, 850, W - 260, 700, 56)
+  ctx.fillStyle = '#fff'
 
   ctx.font = `500 36px ${FONT}`
   ctx.globalAlpha = 0.9
@@ -225,7 +229,7 @@ export function drawWhatIfCard(r) {
 export function drawPersonaCard(code) {
 
   const t = TYPES[code]
-  const { canvas, ctx } = newCard(['#0f766e', '#0e7490', '#4338ca'])
+  const { canvas, ctx } = newCard([INK, INK, INK])
 
   ctx.font = `500 34px ${FONT}`
   ctx.globalAlpha = 0.8
@@ -265,7 +269,7 @@ export function drawPersonaCard(code) {
 // 🏆 모의투자 주간 시즌 결과 카드 (label: "11/2 ~ 11/6", list: [{ rank, nickname, returnRate }])
 export function drawSeasonCard(label, list) {
 
-  const { canvas, ctx } = newCard(['#422006', '#a16207', '#ea580c'])
+  const { canvas, ctx } = newCard([INK, INK, INK])
 
   ctx.font = `500 34px ${FONT}`
   ctx.globalAlpha = 0.8

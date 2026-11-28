@@ -27,7 +27,7 @@
   height: 72px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
+  color: var(--primary-text);
   font-size: 30px;
   font-weight: 800;
 }

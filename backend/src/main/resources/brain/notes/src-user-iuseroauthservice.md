@@ -32,5 +32,8 @@ public interface IUserOAuthService {
 
     // 카카오 로그인 처리 (기존 회원이면 그대로, 없으면 자동 가입)
     UserOAuthVO loginWithKakao(String code) throws Exception;
+
+    // ✅ 약관 동의를 마친 소셜 신규 회원 저장 → id가 채워진 회원
+    UserOAuthVO completeSignup(UserOAuthVO pending, java.util.Map<String, Boolean> agree);
 }
 ```

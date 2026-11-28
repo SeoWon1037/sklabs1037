@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 회원가입 화면에서 쓰는 값을 담는 VO
@@ -38,6 +39,9 @@ public class UserSignUpVO {
     private Long verifyId;           // 인증 기록 번호 (T_EMAIL_VERIFY.ID)
     private String verifyYn;         // 인증 완료 여부 (Y/N)
     private String expiredYn;        // 만료 여부 (Y/N, DB에서 계산해서 넘겨줌)
+
+    // ===== ✅ 가입 동의 (T_USER_CONSENT) =====
+    private Map<String, Object> agree;   // { AGE14, TERMS, PRIVACY, MARKETING } — 필수 3개가 true여야 가입 (ConsentRules)
 
 
 }

@@ -2,17 +2,15 @@
 // 주식 종목 화면 (주소: /stock) — 토스증권 차트 화면 스타일, 넓은 화면
 // - 왼쪽: 🔍 검색창 + 종목 목록 (기본: 시가총액 상위 30 + 주요 종목, 현재가·등락률·미니 차트)
 //         검색하면 코스피·코스닥 전 종목(ETF 포함) 중에서 찾기
-// - 오른쪽: 종목 헤더 + 탭 (차트·시세 / 종목정보 / 뉴스 / 토론)
-// - 주소로 바로 열기: /stock?symbol=005930&tab=board (메인 화면 💬 토론 탭에서 넘어올 때)
+// - 오른쪽: 종목 헤더 + 탭 (차트·시세 / 종목정보 / 뉴스)
+// - 주소로 바로 열기: /stock?symbol=005930&tab=news
 // - 백엔드 API
 //   GET /api/stock/list?market=ALL&sort=CAP&page=1  목록 탭 (전체·코스피·코스닥·ETF × 시총·상승·하락·거래대금, 50개씩 + 미니 차트)
 //   목록 끝까지 내리면 다음 50개를 자동으로 (무한 스크롤)
 //   GET /api/stock/search?q=카카오             종목 검색 (최대 20개)
 //   GET /api/stock/detail?symbol=005930     종목 정보 + 일봉
 //   GET /api/news?stockId=1&size=15         종목 뉴스
-//   GET /api/news/summary?stockId=1         AI 뉴스 요약 (NewsSummaryBox)
 //   GET/POST/DELETE /api/watchlist          관심 종목 (☆ / ★)
-//   /api/stock/board/**                     종목 토론방 (StockBoard)
 // - "모의 매수" 버튼 → /mock?symbol=005930 (모의투자 화면에서 이 종목이 선택된 채로 열림)
 // - "🔔 알림" 버튼 → 종목 헤더 아래에 목표가 알림 창 (PriceAlertPanel, /api/alerts)
 // ============================================
@@ -20,12 +18,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import StockChart from '../../components/stock/StockChart'
 import CandleChart from '../../components/stock/CandleChart'
-import NewsSummaryBox from '../../components/news/NewsSummaryBox'
 import WatchStar from '../../components/stock/WatchStar'
-import StockBoard from '../../components/stock/StockBoard'
 import PriceAlertPanel from '../../components/alert/PriceAlertPanel'
 import './StockPage.css'
-import StockBrief from '../../components/stock/StockBrief'
 
 // 목록 탭 (전체·코스피·코스닥은 주식만, ETF는 따로)
 const MARKET_TABS = [
@@ -55,7 +50,6 @@ const TABS = [
   { value: 'chart', label: '차트 · 시세' },
   { value: 'info', label: '종목정보' },
   { value: 'news', label: '뉴스' },
-  { value: 'board', label: '토론' },
 ]
 
 const PERIODS = [
@@ -375,7 +369,7 @@ function StockPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="🔍 종목명 · 종목코드 검색"
+              placeholder="종목명 · 종목코드 검색"
               aria-label="종목 검색"
               maxLength={30}
             />
@@ -513,10 +507,10 @@ function StockPage() {
                       className={`btn detail-alert-btn ${alertOpen ? 'detail-alert-on' : ''}`}
                       onClick={() => setAlertOpen((v) => !v)}
                     >
-                      🔔 알림
+                      가격 알림
                     </button>
                     <Link to={`/mock?symbol=${detail.stock.symbol}`} className="btn btn-primary detail-mock-btn">
-                      💰 모의 매수
+                      모의 매수
                     </Link>
                   </div>
                 </div>
@@ -532,9 +526,6 @@ function StockPage() {
                   onClose={() => setAlertOpen(false)}
                 />
               )}
-
-              {/* 🧾 AI 한 장 요약 */}
-              <StockBrief key={stockId} stockId={stockId} />
 
               {/* 탭 */}
               <div className="detail-tabs">
@@ -629,15 +620,9 @@ function StockPage() {
                   <h2 className="info-title">{detail.stock.docTitle ?? '사업 개요'}</h2>
                   <p className="info-content">{detail.stock.docContent ?? '등록된 종목 설명이 없습니다.'}</p>
 
-                  <Link
-                    to={`/ai?q=${encodeURIComponent(`${detail.stock.name} 최근 흐름이랑 무슨 사업을 하는 회사인지 알려줘`)}`}
-                    className="btn btn-primary info-ask"
-                  >
-                    ✨ {detail.stock.name}에 대해 AI에게 묻기
-                  </Link>
                   {/* ⏳ 1년 전 오늘 100만 원어치 샀다면? (그때 샀더라면 화면에서 바로 계산) */}
                   <Link to={`/whatif?s=${detail.stock.symbol}&d=${yearAgo()}&a=1000000`} className="btn btn-ghost info-ask">
-                    ⏳ 1년 전에 100만 원어치 샀더라면?
+                    1년 전에 100만 원어치 샀더라면?
                   </Link>
                 </div>
               )}
@@ -645,7 +630,6 @@ function StockPage() {
               {/* 탭: 뉴스 */}
               {tab === 'news' && (
                 <div className="news-box">
-                  <NewsSummaryBox key={stockId} stockId={stockId} />
                   {news.key !== stockId && <p className="stock-status">뉴스를 불러오는 중...</p>}
                   {news.key === stockId && news.items.length === 0 && <p className="stock-status">수집된 뉴스가 없습니다.</p>}
                   <ul className="news-list">
@@ -659,10 +643,6 @@ function StockPage() {
                 </div>
               )}
 
-              {/* 탭: 토론 */}
-              {tab === 'board' && (
-                <StockBoard key={stockId} stockId={stockId} stockName={detail.stock.name} />
-              )}
             </>
           )}
         </section>

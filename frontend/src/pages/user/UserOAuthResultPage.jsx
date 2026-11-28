@@ -30,15 +30,15 @@ function UserOAuthResultPage() {
     } else {
 
       // 2. 팝업이 아닌 경우 → 성공이면 메인, 실패면 로그인 화면(에러 표시)
-      navigate(status === 'success' ? '/' : `/login?error=${status}`, { replace: true })
+      navigate(status === 'success' ? '/' : status === 'consent' ? '/signup/consent' : `/login?error=${status}`, { replace: true })
 
     }
 
   }, [status, navigate])
 
   return (
-    <main className="main">
-      <p>로그인 처리 중...</p>
+    <main className="ui-page">
+      <p className="ui-page-desc" style={{ paddingTop: 40, textAlign: 'center' }}>로그인 처리 중...</p>
     </main>
   )
 }

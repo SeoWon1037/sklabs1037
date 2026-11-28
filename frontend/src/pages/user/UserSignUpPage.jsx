@@ -3,11 +3,13 @@
 // - 백엔드 API
 //   POST /api/user/signup/send-code    인증번호 발송 (중복 체크 포함)  { email }
 //   POST /api/user/signup/verify-code  인증번호 확인                  { email, code }
-//   POST /api/user/signup              회원가입                       { email, password, nickname }
+//   POST /api/user/signup              회원가입                       { email, password, nickname, agree }
+// - ✅ 약관 동의: 필수 3개(만 14세 · 이용약관 · 개인정보)를 다 체크해야 [가입하기]가 눌림 — 서버도 다시 검사
 // ============================================
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import confetti from 'canvas-confetti'   // ★ 색종이(폭죽) 효과 라이브러리
+import { Link, useNavigate } from 'react-router-dom'
+import ConsentChecklist from '../../components/user/ConsentChecklist'
+import { allRequired, emptyConsent } from '../../lib/consent'
 import './UserSignUpPage.css'
 
 // 인증번호 유효 시간 (초) = 5분 (백엔드 EXPIRE_DAY와 맞춤)
@@ -15,28 +17,6 @@ const CODE_LIMIT_SEC = 300
 
 // 재발송 대기 시간 (초) = 1분 (백엔드 1분 제한과 맞춤)
 const RESEND_WAIT_SEC = 60
-
-// ★ 가입 성공 시 색종이 터뜨리기
-const fireConfetti = () => {
-
-  // disableForReducedMotion: 운영체제에서 "애니메이션 줄이기"를 켠 사람에겐 안 보여줌 (어지러움 방지)
-  const options = { disableForReducedMotion: true }
-
-  // 1. 가운데서 크게 한 번 팡!
-  confetti({ ...options, particleCount: 120, spread: 90, origin: { y: 0.6 } })
-
-  // 2. 1.5초 동안 양쪽 아래에서 계속 뿜기
-  const end = Date.now() + 1500
-
-  const frame = () => {
-    confetti({ ...options, particleCount: 4, angle: 60,  spread: 60, origin: { x: 0, y: 0.7 } })   // 왼쪽 → 오른쪽 위로
-    confetti({ ...options, particleCount: 4, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } })   // 오른쪽 → 왼쪽 위로
-
-    // 1.5초 안 지났으면 다음 화면 그릴 때 또 실행
-    if (Date.now() < end) requestAnimationFrame(frame)
-  }
-  frame()
-}
 
 function UserSignUpPage() {
 
@@ -51,6 +31,8 @@ function UserSignUpPage() {
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [nickname, setNickname] = useState('')
+  const [agree, setAgree] = useState(emptyConsent)      // ✅ 약관 동의 { AGE14, TERMS, PRIVACY, MARKETING }
+  const [triedSubmit, setTriedSubmit] = useState(false) // 가입하기를 눌러 봤는지 (동의 안내 문구를 그때부터)
 
   // ============================================
   // 이메일 인증 상태
@@ -197,8 +179,13 @@ function UserSignUpPage() {
     // form의 기본 동작(페이지 새로고침) 막기
     e.preventDefault()
     setErrorMessage('')
+    setTriedSubmit(true)
 
     // 1. 화면에서 먼저 검사
+    if (!allRequired(agree)) {
+      setErrorMessage('필수 약관에 모두 동의해 주세요.')
+      return
+    }
     if (!verified) {
       setErrorMessage('이메일 인증을 완료해주세요.')
       return
@@ -224,13 +211,12 @@ function UserSignUpPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // JSON 이름 = 백엔드 UserSignUpVO 필드 이름 (자동으로 VO에 채워짐)
-        body: JSON.stringify({ email, password, nickname }),
+        body: JSON.stringify({ email, password, nickname, agree }),
       })
       const data = await res.json()
 
       if (data.success) {
-        setDone(true)      // ★ alert 대신 환영 화면으로 전환
-        fireConfetti()     // ★ 색종이 팡!
+        setDone(true)      // 환영 화면으로 전환
       } else {
         setErrorMessage(data.message)
       }
@@ -247,20 +233,13 @@ function UserSignUpPage() {
   // ============================================
   if (done) {
     return (
-      <main className="signup-page">
-        <div className="signup-card signup-done">
-          <div className="signup-done-icon">🎉</div>
-          <h1 className="signup-title">{nickname}님, 환영합니다!</h1>
-          <p className="signup-done-email">{email}</p>
-          <p className="signup-done-text">회원가입이 완료되었어요.</p>
-          <button
-            type="button"
-            className="btn btn-primary signup-submit"
-            onClick={() => navigate('/')}
-          >
-            메인으로 가기
-          </button>
-        </div>
+      <main className="ui-page">
+        <section className="ui-card su-done">
+          <h1 className="ui-page-title su-done-title">{nickname}님, 가입을 마쳤어요</h1>
+          <p className="ui-sub">{email}</p>
+          <p className="ui-sub">이제 로그인하고 예측과 모의투자 기록을 남길 수 있어요.</p>
+          <button type="button" className="ui-btn ui-btn-block" onClick={() => navigate('/login')}>로그인하러 가기</button>
+        </section>
       </main>
     )
   }
@@ -269,8 +248,8 @@ function UserSignUpPage() {
   // 입력폼 화면
   // ============================================
   return (
-    <main className="signup-page">
-      <form className="signup-card" onSubmit={handleSubmit}>
+    <main className="ui-page">
+      <form className="ui-card signup-card" onSubmit={handleSubmit} noValidate>
 
         <h1 className="signup-title">회원가입</h1>
 
@@ -301,7 +280,7 @@ function UserSignUpPage() {
         </div>
         {emailMessage && (
           <p className={emailOk ? 'signup-msg ok' : 'signup-msg error'}>
-            {emailOk ? '✓ ' : ''}{emailMessage}
+            {emailMessage}
           </p>
         )}
 
@@ -349,7 +328,7 @@ function UserSignUpPage() {
             {/* 확인 결과 안내 */}
             {codeMessage && (
               <p className={codeOk ? 'signup-msg ok' : 'signup-msg error'}>
-                {codeOk ? '✓ ' : ''}{codeMessage}
+                {codeMessage}
               </p>
             )}
           </>
@@ -397,13 +376,19 @@ function UserSignUpPage() {
           onChange={(e) => setNickname(e.target.value)}
         />
 
+        {/* ===== ✅ 약관 동의 (필수를 다 체크해야 가입) ===== */}
+        <div className="signup-consent">
+          <ConsentChecklist value={agree} onChange={setAgree} showError={triedSubmit} />
+        </div>
+
         {/* 전체 에러 문구 */}
         {errorMessage && <p className="signup-msg error signup-error-box">{errorMessage}</p>}
 
         {/* 가입 버튼 */}
-        <button type="submit" className="btn btn-primary signup-submit" disabled={submitting}>
-          {submitting ? '가입 중...' : '가입하기'}
+        <button type="submit" className="ui-btn ui-btn-block signup-submit" disabled={submitting || !allRequired(agree)}>
+          {submitting ? '가입 중...' : '동의하고 가입하기'}
         </button>
+        <p className="signup-foot">이미 계정이 있나요? <Link to="/login">로그인</Link></p>
 
       </form>
     </main>

@@ -94,13 +94,24 @@ class JobRunServiceTest {
 
         JobRunService s = service(true, 0);
 
-        s.execute("NEWS_SUMMARY", "SCHEDULE", () -> {
-            throw new IllegalStateException("Claude 오류");
+        s.execute("NEWS_COLLECT", "SCHEDULE", () -> {
+            throw new IllegalStateException("RSS 오류");
         });
 
         assertEquals("FAIL", finished().getStatus());
-        assertTrue(finished().getMessage().contains("Claude 오류"));
+        assertTrue(finished().getMessage().contains("RSS 오류"));
         assertEquals(1, alerts.size());
+
+    }
+
+    @Test
+    void 닫은_기능의_작업은_기록_없이_건너뜀() {
+
+        JobRunService s = service(true, 0);
+
+        assertFalse(s.execute("AI_LEAGUE", "SCHEDULE", () -> JobOutcome.of("돌면 안 됨")));
+        assertFalse(s.execute("NEWS_SUMMARY", "MANUAL", () -> JobOutcome.of("돌면 안 됨")));
+        assertEquals(0, alerts.size());
 
     }
 

@@ -2,7 +2,7 @@
 // 📸 공유 카드 → PNG (1080 × 1350, 인스타 세로 비율)
 // - 화면의 카드와 같은 내용을 canvas에 직접 그림 (라이브러리 없이)
 // ============================================
-import { TYPES } from '../../pages/persona/personaData'
+import { TYPES } from '../../lib/personaData'
 
 const W = 1080
 const H = 1350

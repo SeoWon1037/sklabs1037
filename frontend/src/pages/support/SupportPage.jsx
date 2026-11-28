@@ -12,10 +12,10 @@ import { CONTACT_EMAIL } from '../../site'
 import './SupportPage.css'
 
 const KINDS = [
-  { value: 'BUG', label: '🐞 버그', hint: '어느 화면에서, 무엇을 했을 때, 어떻게 됐는지 적어주세요.\n예) 모의투자에서 지정가 매수를 누르면 "오류가 발생했어요"가 떠요. (아이폰 Safari)' },
-  { value: 'FEATURE', label: '💡 기능 제안', hint: '있었으면 하는 기능이나 바꿨으면 하는 점을 적어주세요.' },
-  { value: 'QUESTION', label: '❓ 질문', hint: '궁금한 점을 편하게 적어주세요.' },
-  { value: 'OTHER', label: '💬 기타', hint: '무엇이든 적어주세요.' },
+  { value: 'BUG', label: '오류 신고', hint: '어느 화면에서, 무엇을 했을 때, 어떻게 됐는지 적어주세요.\n예) 모의투자에서 지정가 매수를 누르면 "오류가 발생했어요"가 떠요. (아이폰 Safari)' },
+  { value: 'FEATURE', label: '기능 제안', hint: '있었으면 하는 기능이나 바꿨으면 하는 점을 적어주세요.' },
+  { value: 'QUESTION', label: '질문', hint: '궁금한 점을 편하게 적어주세요.' },
+  { value: 'OTHER', label: '기타', hint: '무엇이든 적어주세요.' },
 ]
 const STATUS = { OPEN: ['접수됨', 'sp-open'], ANSWERED: ['답변 완료', 'sp-done'], CLOSED: ['종료', 'sp-closed'] }
 const kindLabel = (v) => KINDS.find((k) => k.value === v)?.label ?? v
@@ -70,13 +70,13 @@ function SupportPage() {
     if (!j.success) return setError(j.message)
     setTitle('')
     setBody('')
-    setMsg('접수됐어요! 답변이 오면 🔔 알림으로 알려드릴게요.')
+    setMsg('접수됐어요. 답변이 오면 알림으로 알려 드릴게요.')
     load()
   }
 
   return (
     <main className="sp-page">
-      <h1>📮 문의하기</h1>
+      <h1>문의하기</h1>
       <p className="sp-sub">버그·기능 제안·궁금한 점을 남겨주세요. AI가 먼저 내용을 정리해서 관리자에게 바로 전달해요.</p>
 
       {!login ? (
@@ -95,9 +95,6 @@ function SupportPage() {
               </button>
             ))}
           </div>
-          {kind === 'FEATURE' && (
-            <p className="sp-muted">다른 분들의 투표를 받고 싶다면 <Link to="/ideas">💡 기능 제안</Link> 게시판도 있어요.</p>
-          )}
 
           <label className="sp-field">
             <span>제목</span>

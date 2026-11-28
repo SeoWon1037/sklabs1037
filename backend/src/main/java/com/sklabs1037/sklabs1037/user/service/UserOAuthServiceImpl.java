@@ -26,6 +26,9 @@ import java.util.Map;
 @Transactional(rollbackFor = Exception.class)
 public class UserOAuthServiceImpl implements IUserOAuthService {
 
+    @Autowired
+    private com.sklabs1037.sklabs1037.user.consent.ConsentService consentService;
+
     // 네이버 주소들
     private static final String NAVER_AUTHORIZE_URL = "https://nid.naver.com/oauth2.0/authorize";   // 로그인 화면
     private static final String NAVER_TOKEN_URL     = "https://nid.naver.com/oauth2.0/token";       // 열쇠(토큰) 받기
@@ -274,11 +277,31 @@ public class UserOAuthServiceImpl implements IUserOAuthService {
 
         }
 
-        // 3. 처음이면 자동 가입
+        // 3. 처음이면 바로 가입하지 않음 → id 없이 돌려줌
+        //    (컨트롤러가 세션에 잠깐 두고 ✅ 약관 동의 화면으로 보냄 → 동의하면 completeSignup)
+        profile.setId(null);
         profile.setRole("USER");
-        userOAuthDao.insertOAuthUser(profile);   // useGeneratedKeys로 profile.id가 채워짐
 
         return profile;
+
+    }
+
+    // ✅ 약관 동의를 마친 소셜 신규 회원 저장 (동의 화면에 있는 사이 같은 이메일로 가입했을 수 있어 다시 확인)
+    @Override
+    public UserOAuthVO completeSignup(UserOAuthVO pending, Map<String, Boolean> agree) {
+
+        UserOAuthVO user = userOAuthDao.selectUserByProvider(pending);
+        if (user != null) return user;   // 이미 가입 완료 (두 번 누름 등)
+
+        if (userOAuthDao.countByEmail(pending) > 0) throw new IllegalArgumentException("email_exists");
+
+        pending.setRole("USER");
+        userOAuthDao.insertOAuthUser(pending);   // useGeneratedKeys로 pending.id가 채워짐
+
+        // 동의 기록도 같은 트랜잭션 (회원만 남고 동의 기록이 없는 일이 없게)
+        consentService.record(pending.getId(), agree, pending.getProvider());
+
+        return pending;
 
     }
 

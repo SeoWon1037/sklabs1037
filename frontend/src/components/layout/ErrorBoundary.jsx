@@ -29,7 +29,6 @@ class ErrorBoundary extends Component {
 
     return (
       <main className="page-error" role="alert">
-        <span aria-hidden="true">🛠️</span>
         <h1>화면을 보여주다 문제가 생겼어요</h1>
         <p>잠깐의 문제일 수 있어요. 다시 시도해도 같으면 조금 뒤에 들어와 주세요. 문제는 자동으로 기록됐어요.</p>
         <div>

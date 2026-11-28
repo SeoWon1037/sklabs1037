@@ -1,5 +1,5 @@
 // ============================================
-// 마이페이지 "🔔 내 가격 알림" 칸
+// 마이페이지 "내 가격 알림" 칸
 // - 전체 알림: 종목 · 조건 · 지금 가격(목표까지 몇 %) · 상태
 // - 켜짐: 삭제 / 보냄: 다시 켜기 · 삭제
 // - 백엔드 API: GET /api/alerts, DELETE /api/alerts/{id}, POST /api/alerts/{id}/reactivate
@@ -48,7 +48,7 @@ function MyAlertsBox({ hasEmail = true }) {
   return (
     <section className="mypage-box">
       <div className="mypage-box-head">
-        <h2 className="mypage-box-title">🔔 내 가격 알림</h2>
+        <h2 className="mypage-box-title">내 가격 알림</h2>
         <span className="mypage-count">켜짐 {activeCount}개</span>
       </div>
 
@@ -60,7 +60,7 @@ function MyAlertsBox({ hasEmail = true }) {
 
       {alerts?.length === 0 && (
         <p className="mypage-desc">
-          아직 걸어둔 알림이 없어요. 주식 종목 화면에서 <b>🔔 알림</b>을 눌러 목표가를 정해보세요.
+          아직 걸어둔 알림이 없어요. 주식 종목 화면에서 <b>가격 알림</b>을 눌러 목표가를 정해보세요.
           {' '}<Link to="/stock" className="mypage-link">주식 종목 →</Link>
         </p>
       )}

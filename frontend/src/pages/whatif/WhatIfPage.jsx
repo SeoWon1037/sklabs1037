@@ -174,7 +174,7 @@ function WhatIfPage() {
   return (
     <main className="wi-page">
       <header className="wi-head">
-        <h1>⏳ 그때 샀더라면</h1>
+        <h1>그때 샀더라면</h1>
         <p>그때 그 주식을 샀다면 지금 얼마가 됐을까요? 종목과 날짜, 금액만 고르면 바로 알려드려요.</p>
       </header>
 
@@ -258,21 +258,21 @@ function WhatIfPage() {
 
           {result.bench && (
             <p className="wi-bench">
-              📊 같은 날 같은 돈을 <b>{result.bench.name}</b>에 넣었다면 {won(result.bench.value)} ({signed(result.bench.rate)})
+              같은 날 같은 돈을 <b>{result.bench.name}</b>에 넣었다면 {won(result.bench.value)} ({signed(result.bench.rate)})
               {' → '}{Number(result.rate) >= Number(result.bench.rate) ? '시장보다 잘했어요' : '시장이 더 잘했어요'}
             </p>
           )}
 
           <div className="wi-actions">
-            <button type="button" className="wi-btn wi-btn-primary" onClick={saveImage}>🖼️ 이미지로 저장 · 공유</button>
-            <button type="button" className="wi-btn" onClick={copy}>🔗 링크 복사</button>
-            {typeof navigator.share === 'function' && <button type="button" className="wi-btn" onClick={share}>📤 공유</button>}
+            <button type="button" className="wi-btn wi-btn-primary" onClick={saveImage}>이미지로 저장 · 공유</button>
+            <button type="button" className="wi-btn" onClick={copy}>링크 복사</button>
+            {typeof navigator.share === 'function' && <button type="button" className="wi-btn" onClick={share}>공유</button>}
           </div>
           {toast && <p className="wi-toast" role="status">{toast}</p>}
 
           <div className="wi-next">
-            <Link to="/mock" className="wi-btn">💰 가상 3,000만 원으로 지금부터 해보기</Link>
-            <Link to={`/stock?symbol=${result.stock.symbol}`} className="wi-btn">📈 {result.stock.name} 차트 · 토론 보기</Link>
+            <Link to="/mock" className="wi-btn">가상 3,000만 원으로 지금부터 해보기</Link>
+            <Link to={`/stock?symbol=${result.stock.symbol}`} className="wi-btn">{result.stock.name} 차트 보기</Link>
           </div>
         </section>
       )}

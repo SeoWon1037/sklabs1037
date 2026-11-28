@@ -23,7 +23,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReturnChart from '../../components/mock/ReturnChart'
 import './MockTradePage.css'
-import DiagnosisCard from '../../components/mock/DiagnosisCard'
 import SeasonHall from '../../components/mock/SeasonHall'
 
 // 현재가 자동 새로고침 간격 (30초)
@@ -79,7 +78,7 @@ const tickSize = (p) => (p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 5000
 const formatDay = (ymd) => (ymd ? `${Number(ymd.slice(5, 7))}월 ${Number(ymd.slice(8, 10))}일` : '')
 
 // 순위 표시
-const rankMark = (rank) => ({ 1: '🥇', 2: '🥈', 3: '🥉' })[rank] ?? rank
+const rankMark = (rank) => rank
 
 function MockTradePage() {
 
@@ -358,7 +357,7 @@ function MockTradePage() {
       setResetReq(json)
       setOrderMsg({
         type: 'ok',
-        text: json.pending ? '초기화를 신청했어요. 관리자가 승인하면 3,000만 원으로 다시 시작해요. (🔔 알림으로 알려드려요)' : '초기화 신청을 취소했어요.',
+        text: json.pending ? '초기화를 신청했어요. 관리자가 승인하면 3,000만 원으로 다시 시작해요. 처리되면 알림으로 알려 드려요.' : '초기화 신청을 취소했어요.',
       })
     } catch {
       setOrderMsg({ type: 'error', text: '서버에 연결할 수 없습니다.' })
@@ -375,7 +374,7 @@ function MockTradePage() {
         <h2>수익률 랭킹</h2>
         {ranking && <span className="mock-muted">{ranking.participants}명 참여</span>}
         <div className="mock-seg mock-seg-right">
-          {[['ALL', '전체'], ['WEEK', '이번 주'], ['SEASON', '🏆 지난 시즌']].map(([value, label]) => (
+          {[['ALL', '전체'], ['WEEK', '이번 주'], ['SEASON', '지난 시즌']].map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -396,7 +395,7 @@ function MockTradePage() {
             <li key={`${r.rank}-${r.nickname}-${i}`} className={`mock-rank-item ${r.me ? 'mock-rank-me' : ''}`}>
               <span className="mock-rank-no">{rankMark(r.rank)}</span>
               <span className="mock-rank-name">
-                {r.ai ? <Link to="/league" className="mock-rank-ai" title="AI 투자 리그 참가자">🤖 {r.nickname}</Link> : r.nickname}
+                {r.nickname}
                 {r.me && <em>나</em>}
               </span>
               <span className="mock-rank-value">
@@ -417,7 +416,6 @@ function MockTradePage() {
           )}
         </ol>
       )}
-      <Link to="/league" className="mock-league-link" title="AI 투자자 3명도 같은 규칙으로 참가 중 · 매매 일지 보기">🤖 AI 3명도 같은 규칙으로 참가 중 · 일지 보기 →</Link>
       <p
         className="mock-note mock-rank-note"
         title={rankPeriod === 'WEEK'
@@ -425,7 +423,7 @@ function MockTradePage() {
           : '총자산 = 현금 + 주문에 묶인 돈 + 보유 주식 평가금액 · 거래 1번 이상 한 계좌만'}
       >
         {rankPeriod === 'SEASON'
-          ? '매주 토요일 아침, 그 주 수익률 TOP 3(사람만)를 기록하고 👑·🏅 배지를 드려요'
+          ? '매주 토요일 아침, 그 주 수익률 TOP 3를 기록해요'
           : rankPeriod === 'WEEK'
           ? '이번 주 = 지난주 장 마감 대비 (처음이면 3,000만 원) · 토요일 아침 시즌 마감'
           : '총자산 = 현금 + 주문 대기 + 주식 평가 · 거래한 계좌만'}
@@ -447,13 +445,12 @@ function MockTradePage() {
       <main className="mock-page">
         <div className="mock-guest">
           <section className="mock-card mock-guest-card">
-            <span className="mock-guest-icon">💰</span>
             <h1>가상 3,000만 원으로 모의투자</h1>
             <p>실제 시세로 사고팔고, 수익률 랭킹에 도전해보세요. 진짜 돈은 들지 않아요.</p>
             <ul>
               <li>토스증권 실시간 가격으로 체결되는 시장가 · 지정가 주문</li>
               <li>평균 단가 · 평가손익 · 종목 비중 자동 계산</li>
-              <li>AI 챗봇에게 "내 포트폴리오 어때?" 물어보기</li>
+              <li>매주 수익률 순위와 지난 시즌 TOP 3 기록</li>
             </ul>
             <div className="mock-guest-actions">
               <Link to="/login" className="btn btn-primary">로그인하고 시작하기</Link>
@@ -502,15 +499,9 @@ function MockTradePage() {
           <span className={`mock-small ${tone(account.stockProfit)}`}>평가손익 {signedWon(account.stockProfit)}원</span>
         </div>
         <div className="mock-summary-item mock-summary-actions">
-          <Link
-            to={`/ai?q=${encodeURIComponent('내 모의투자 포트폴리오 어때? 비중이랑 수익/손실 종목 짚어줘')}`}
-            className="btn btn-primary mock-ai-btn"
-          >
-            ✨ AI 포트폴리오 코치
-          </Link>
           {resetReq?.pending ? (
             <span className="mock-reset-confirm">
-              ⏳ 초기화 신청 중 · 관리자 승인을 기다리고 있어요
+              초기화 신청 중 · 관리자 승인을 기다리고 있어요
               <button type="button" className="mock-reset-no" onClick={() => sendReset('/api/mock/reset-request/cancel')}>신청 취소</button>
             </span>
           ) : !confirmReset ? (
@@ -539,7 +530,7 @@ function MockTradePage() {
           {/* ===== 수익률 추이 ===== */}
           <section className="mock-card mock-history">
             <div className="mock-card-head">
-              <h2>📈 내 수익률 추이</h2>
+              <h2>내 수익률 추이</h2>
               <strong className={`mock-history-now ${tone(account.returnRate)}`}>{signedRate(account.returnRate)}</strong>
               <div className="mock-seg mock-seg-right">
                 {HISTORY_PERIODS.map((p) => (
@@ -619,9 +610,6 @@ function MockTradePage() {
               </table>
             )}
           </section>
-
-          {/* ===== 🩺 AI 포트폴리오 진단 ===== */}
-          <DiagnosisCard />
 
           {/* ===== 거래 내역 ===== */}
           <section className="mock-card mock-trades">
@@ -721,7 +709,7 @@ function MockTradePage() {
                     if (e.key === 'Escape') setQuery('')
                     if (e.key === 'Enter' && results.key === trimmed && results.items[0]) selectStock(results.items[0].symbol)
                   }}
-                  placeholder="🔍 종목명 · 종목코드 검색 (전 종목)"
+                  placeholder="종목명 · 종목코드 검색"
                   aria-label="주문할 종목 검색"
                   maxLength={30}
                 />

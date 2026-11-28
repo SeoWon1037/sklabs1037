@@ -37,12 +37,15 @@ import java.security.SecureRandom;
  *   email_exists   같은 이메일로 이미 다른 방법으로 가입됨
  *   email_missing  이메일 제공 동의 안 함 / 인증 안 된 이메일 (카카오)
  *   fail           그 외 실패 (통신 오류 등)
+ *   consent        ✅ 처음 온 사람 → 약관 동의 화면(/signup/consent)에서 동의해야 가입
  *
  * API 목록
  *   GET /api/oauth/naver/login      네이버 로그인 화면으로 이동
  *   GET /api/oauth/naver/callback   네이버 로그인 후 돌아오는 곳
  *   GET /api/oauth/kakao/login      카카오 로그인 화면으로 이동
  *   GET /api/oauth/kakao/callback   카카오 로그인 후 돌아오는 곳
+ *   GET  /api/oauth/pending         ✅ 동의를 기다리는 신규 회원 정보 (이메일은 가림)
+ *   POST /api/oauth/complete        ✅ 동의하고 가입 { agree } → 로그인까지
  */
 @Slf4j
 @RestController
@@ -62,6 +65,11 @@ public class UserOAuthController {
 
     @Autowired
     private com.sklabs1037.sklabs1037.user.keep.KeepLoginService keepLoginService;
+
+    // ✅ 약관 동의를 기다리는 소셜 신규 회원 (세션, 10분)
+    private static final String PENDING_OAUTH = "PENDING_OAUTH";
+    private static final String PENDING_OAUTH_AT = "PENDING_OAUTH_AT";
+    private static final long PENDING_TTL_MS = 10 * 60 * 1000L;
 
     // 예측 불가능한 랜덤값 생성기
     private final SecureRandom random = new SecureRandom();
@@ -127,6 +135,92 @@ public class UserOAuthController {
     }
 
     // ============================================
+    // ✅ 소셜 신규 회원: 약관 동의 → 가입 완료
+    // ============================================
+
+    // 동의 화면에 보여 줄 정보 { pending, provider, email(가림), nickname }
+    @GetMapping("/pending")
+    public ResponseEntity<java.util.Map<String, Object>> pending(HttpServletRequest request) {
+
+        UserOAuthVO p = pendingOf(request);
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        m.put("pending", p != null);
+        if (p != null) {
+            m.put("provider", p.getProvider());
+            m.put("email", maskEmail(p.getEmail()));
+            m.put("nickname", p.getNickname());
+        }
+        return ResponseEntity.ok(m);
+
+    }
+
+    // 동의하고 가입 { agree: { AGE14, TERMS, PRIVACY, MARKETING } }
+    @PostMapping("/complete")
+    public ResponseEntity<java.util.Map<String, Object>> complete(@RequestBody java.util.Map<String, Object> req,
+                                                                  HttpServletRequest request,
+                                                                  jakarta.servlet.http.HttpServletResponse response) {
+
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        UserOAuthVO p = pendingOf(request);
+
+        if (p == null) {
+            m.put("success", false);
+            m.put("message", "시간이 지나 다시 로그인해야 해요.");
+            return ResponseEntity.status(HttpStatus.GONE).body(m);
+        }
+
+        try {
+
+            java.util.Map<String, Boolean> agree = com.sklabs1037.sklabs1037.user.consent.ConsentRules.requireAll(req.get("agree"));
+
+            UserOAuthVO user = userOAuthService.completeSignup(p, agree);   // 회원 저장 + 동의 기록 (한 트랜잭션)
+
+            // 로그인 (콜백과 같은 순서: 세션 새로 → LOGIN_USER → 로그인 유지 표)
+            request.getSession(false).invalidate();
+            HttpSession session = request.getSession(true);
+            UserLoginVO loginUser = toLoginUser(user);
+            session.setAttribute(UserLoginController.LOGIN_USER, loginUser);
+            keepLoginService.issue(loginUser.getId(), response);
+
+            m.put("success", true);
+            return ResponseEntity.ok(m);
+
+        } catch (IllegalArgumentException e) {
+
+            m.put("success", false);
+            m.put("message", "email_exists".equals(e.getMessage()) ? "같은 이메일로 이미 가입한 계정이 있어요. 그 방법으로 로그인해 주세요." : e.getMessage());
+            return ResponseEntity.badRequest().body(m);
+
+        }
+
+    }
+
+    private static UserOAuthVO pendingOf(HttpServletRequest request) {
+
+        HttpSession s = request.getSession(false);
+        if (s == null || !(s.getAttribute(PENDING_OAUTH) instanceof UserOAuthVO p)) return null;
+        Object at = s.getAttribute(PENDING_OAUTH_AT);
+        if (!(at instanceof Long t) || System.currentTimeMillis() - t > PENDING_TTL_MS) {
+            s.removeAttribute(PENDING_OAUTH);
+            s.removeAttribute(PENDING_OAUTH_AT);
+            return null;
+        }
+        return p;
+
+    }
+
+    // ab****@gmail.com
+    static String maskEmail(String email) {
+
+        if (email == null || !email.contains("@")) return "";
+        int at = email.indexOf('@');
+        String id = email.substring(0, at);
+        String shown = id.length() <= 2 ? id.substring(0, 1) : id.substring(0, 2);
+        return shown + "*".repeat(Math.max(2, id.length() - shown.length())) + email.substring(at);
+
+    }
+
+    // ============================================
     // 공통
     // ============================================
 
@@ -168,12 +262,21 @@ public class UserOAuthController {
 
         try {
 
-            // 3. 네이버/카카오에서 회원 정보 받아서 → 기존 회원 / 자동 가입
+            // 3. 네이버/카카오에서 회원 정보 받아서 → 기존 회원이면 로그인
             UserOAuthVO user = loginAction.login();
 
             // 4. 세션 고정 공격 방지: 기존 세션 버리고 새로 만들기
             oldSession.invalidate();
             HttpSession session = request.getSession(true);
+
+            // 4-1. ✅ 처음 온 사람: 아직 가입시키지 않고 10분 동안 세션에 두고 약관 동의 화면으로
+            if (user.getId() == null) {
+
+                session.setAttribute(PENDING_OAUTH, user);
+                session.setAttribute(PENDING_OAUTH_AT, System.currentTimeMillis());
+                return result("consent");
+
+            }
 
             // 5. 일반 로그인과 "같은 이름(LOGIN_USER), 같은 모양(UserLoginVO)"으로 저장
             //    → 상단바의 /api/user/me 가 코드 수정 없이 소셜 회원도 알아봄

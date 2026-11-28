@@ -8,9 +8,9 @@
   display: flex;
   flex-direction: column;
   border-radius: 22px;
-  background: linear-gradient(135deg, #1e3a8a 0%, #6d28d9 55%, #db2777 100%);
+  background: #1b64da;
   color: #fff;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
 }
 .sc-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
 .sc-top strong { font-size: 18px; font-weight: 800; }

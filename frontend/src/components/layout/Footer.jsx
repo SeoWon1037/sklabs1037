@@ -1,74 +1,34 @@
 // ============================================
-// 하단 정보 (푸터) — 모든 화면 맨 아래 공통
-// - 만든이 + 관리자 문의(/support 문의함, 보던 화면을 ?from= 으로) + GitHub 코드 링크
-// - 데이터 출처 + 투자 유의 문구
-// - AI 챗봇 화면(채팅이 화면을 꽉 채움)과 소셜 로그인 팝업에서는 숨김
+// 하단 정보 (푸터)
+// - 이용약관 · 개인정보처리방침(굵게 — 법에서 눈에 띄게 하라고 정함) · 문의 · 서비스 상태 · 만든 사람
+// - 시세 출처 + 투자 유의 문구
+// - 소셜 로그인 팝업 · 약관 동의 화면에서는 숨김
 // ============================================
 import { Link, useLocation } from 'react-router-dom'
+import { isBare } from './nav'
+import { OPERATOR } from '../../site'
 import './Footer.css'
-
-// GitHub 주소는 src/site.js 한 곳에서 (문의 메일 주소는 /support 화면에 안내)
-import { GITHUB_URL } from '../../site'
-
-// 데이터 출처
-const SOURCES = [
-  { label: '시세', value: '토스증권' },
-  { label: '뉴스', value: 'Google News' },
-  { label: '날씨', value: 'Open-Meteo' },
-  { label: 'AI', value: 'Anthropic Claude' },
-]
-
-// 푸터를 숨길 주소
-const HIDE_PATHS = ['/messages', '/ai', '/oauth/result']
 
 function Footer() {
 
   const location = useLocation()
-
-  if (HIDE_PATHS.includes(location.pathname)) return null
+  if (isBare(location.pathname)) return null
 
   return (
-    <footer className="footer">
-      <div className="footer-inner">
-
-        {/* ===== 위: 로고 + 링크 ===== */}
-        <div className="footer-top">
-          <span className="footer-logo">SKLabs</span>
-
-          <nav className="footer-links">
-            <Link to="/about" className="footer-link">👤 만든 사람</Link>
-            <span className="footer-bar">|</span>
-            <Link to="/ideas" className="footer-link">💡 기능 제안</Link>
-            <span className="footer-bar">|</span>
-            <Link to="/app" className="footer-link">📲 앱 설치</Link>
-            <span className="footer-bar">|</span>
-            <Link to={`/support?from=${encodeURIComponent(location.pathname)}`} className="footer-link">✉️ 관리자 문의</Link>
-            <span className="footer-bar">|</span>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="footer-link">GitHub</a>
-          </nav>
-        </div>
-
-        {/* ===== 데이터 출처 ===== */}
-        <p className="footer-sources">
-          {SOURCES.map((s, i) => (
-            <span key={s.label}>
-              {i > 0 && <span className="footer-dot">·</span>}
-              {s.label} <strong>{s.value}</strong>
-            </span>
-          ))}
+    <footer className="ft">
+      <div className="ft-inner">
+        <nav className="ft-links" aria-label="약관 · 도움말">
+          <Link to="/terms">이용약관</Link>
+          <Link to="/privacy" className="ft-strong">개인정보처리방침</Link>
+          <Link to={`/support?from=${encodeURIComponent(location.pathname)}`}>문의하기</Link>
+          <Link to="/status">서비스 상태</Link>
+          <Link to="/about">만든 사람</Link>
+        </nav>
+        <p className="ft-text">
+          시세 정보: 토스증권 · 모의투자는 가상의 돈으로 하는 연습이며 실제 거래가 아니에요.
+          화면의 정보는 참고용이고 투자 권유가 아니에요.
         </p>
-
-        {/* ===== 투자 유의 문구 ===== */}
-        <p className="footer-notice">
-          SKLabs에서 제공하는 시세·뉴스·AI 답변은 참고용이며, 투자 판단의 책임은 본인에게 있습니다.
-          AI 답변은 사실과 다를 수 있습니다.
-        </p>
-
-        {/* ===== 만든이 ===== */}
-        <p className="footer-copy">
-          © {new Date().getFullYear()} SKLabs · Made by 서원
-        </p>
-
+        <p className="ft-text">© {new Date().getFullYear()} {OPERATOR.service} · 운영 {OPERATOR.name}</p>
       </div>
     </footer>
   )

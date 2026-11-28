@@ -1,0 +1,51 @@
+package com.sklabs1037.sklabs1037.ops.config;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 📦 서비스 범위: "주식 감 잡기" (2026-11-28 정리)
+ *
+ * 남긴 것  : 오를까 내릴까(예측) · 모의투자(+주간 시즌) · 그때 샀더라면 · 종목 검색/상세 · 관심 종목 · 가격 알림
+ *            회원(가입 · 로그인 · 마이페이지) · 문의 · 서비스 상태 · 관리자 운영 화면
+ * 닫은 것  : 중고거래 · 1:1 메시지 · 커플 · 뷰티 랩 · 세컨드 브레인 · AI 챗봇 · 번역 · 일정 · 아이디어 · 투자 성향 · 뉴스 퀴즈
+ *            친구 대결 · AI 리그 · AI 주간 코치 · AI 종목 요약 · AI 포트폴리오 진단 · 아침 브리핑 · 토론방 · 체험 계정 · 초대
+ *
+ * - 닫은 기능의 API는 RetiredGuard가 410(Gone)으로 막고, 정기 작업은 JobRunService가 건너뜀
+ * - 표와 데이터는 지우지 않음 (1단계). 코드 삭제는 운영에서 문제없는 걸 확인한 뒤 2단계에서
+ * - 되살리려면 이 목록에서 빼기만 하면 됨
+ */
+public final class ProductScope {
+
+    private ProductScope() {
+    }
+
+    // 닫은 API (앞부분이 같으면 막음)
+    public static final List<String> RETIRED_API = List.of(
+            "/api/market", "/api/dm", "/api/couple", "/api/beauty", "/api/brain",
+            "/api/ai/", "/api/plans", "/api/voice", "/api/ideas", "/api/persona", "/api/quiz",
+            "/api/duel", "/api/league", "/api/me/coach", "/api/briefing", "/api/invite",
+            "/api/user/demo", "/api/stock/board", "/api/stock/brief", "/api/mock/diagnosis", "/api/fx");
+
+    // 닫은 정기 작업 (스케줄 · 감시가 부르면 건너뜀, 관리자 수동 실행도 막음)
+    public static final Set<String> RETIRED_JOBS = Set.of(
+            "NEWS_SUMMARY", "MORNING_BRIEF", "AI_LEAGUE", "AI_IMPROVE", "NEWS_QUIZ", "WEEKLY_COACH",
+            "DUEL_SETTLE", "CALENDAR_ALERT", "DEMO_RESET", "VOICE_MORNING", "VOICE_CLOSE",
+            "PLAN_REMIND", "COUPLE_BIRTHDAY");
+
+    public static boolean retiredApi(String uri) {
+
+        if (uri == null) return false;
+        for (String p : RETIRED_API) {
+            if (p.endsWith("/") ? uri.startsWith(p) : (uri.equals(p) || uri.startsWith(p + "/"))) return true;
+        }
+        return false;
+
+    }
+
+    public static boolean retiredJob(String job) {
+
+        return job != null && RETIRED_JOBS.contains(job);
+
+    }
+}

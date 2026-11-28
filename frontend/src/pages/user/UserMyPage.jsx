@@ -1,20 +1,18 @@
 // ============================================
 // 마이페이지 (주소: /mypage)
-// - 내 정보 / 내 AI 질문 기록 / 닉네임 변경 / 비밀번호 변경(이메일 가입 회원만) / 회원 탈퇴
+// - 내 정보 / 가격 알림 / 혜택 알림 수신(✅ 동의 철회) / 약관 / 닉네임 변경 / 비밀번호 변경(이메일 가입 회원만) / 로그아웃 / 회원 탈퇴
 // - 백엔드 API
 //   GET  /api/user/mypage            내 정보
 //   POST /api/user/mypage/nickname   { nickname }
 //   POST /api/user/mypage/password   { currentPassword, newPassword }
 //   POST /api/user/mypage/withdraw   { currentPassword, confirmText }
-//   GET  /api/user/mypage/chats?page=1   내 AI 질문 기록 (10개씩)
 //   /api/alerts/**                    내 가격 알림 (MyAlertsBox)
-//   /api/briefing/**                  아침 브리핑 메일 (MorningBriefBox)
+//   /api/user/consent                 혜택 알림 수신 동의 상태 · 켜기/끄기
 // - 닉네임 변경/탈퇴 후 "sklabs:user-updated" 이벤트 → 상단바가 로그인 정보를 다시 불러옴
 // ============================================
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import MyAlertsBox from '../../components/alert/MyAlertsBox'
-import MorningBriefBox from '../../components/brief/MorningBriefBox'
 import './UserMyPage.css'
 
 const WITHDRAW_TEXT = '탈퇴합니다'
@@ -23,14 +21,6 @@ const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이�
 
 // "2026-10-17T21:48:00" → "2026.10.17"
 const formatDate = (text) => (text ? text.slice(0, 10).replaceAll('-', '.') : '-')
-
-// AI 답변의 **굵게** 표시는 목록에서는 빼고 보여줌
-const plainText = (text) => (text ?? '').replace(/\*\*/g, '')
-
-// 접힌 상태에서 보여줄 답변 앞부분
-const PREVIEW_LENGTH = 90
-
-const RATING_LABEL = { UP: '👍 도움됨', DOWN: '👎 아쉬움' }
 
 // 상단바에 "로그인 정보가 바뀌었다"고 알리기
 const notifyUserUpdated = () => window.dispatchEvent(new Event('sklabs:user-updated'))
@@ -69,9 +59,8 @@ function UserMyPage() {
 
   const [saving, setSaving] = useState(false)
 
-  // 내 AI 질문 기록
-  const [chats, setChats] = useState({ items: [], total: 0, page: 0, loading: false, error: '' })
-  const [openChatId, setOpenChatId] = useState(null)   // 답변을 펼쳐 둔 질문
+  // ✅ 혜택 알림 수신 동의 (null = 불러오는 중)
+  const [marketing, setMarketing] = useState(null)
 
   // 처음 한 번: 내 정보
   useEffect(() => {
@@ -92,30 +81,27 @@ function UserMyPage() {
       .catch(() => setLoadError('서버에 연결할 수 없습니다.'))
   }, [])
 
-  // 처음 한 번: AI 질문 기록 1페이지
+  // 처음 한 번: 혜택 알림 수신 상태
   useEffect(() => {
-    fetch('/api/user/mypage/chats?page=1')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setChats({ items: data.chats, total: data.total, page: 1, loading: false, error: '' })
-      })
+    fetch('/api/user/consent')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data?.success) setMarketing(Boolean(data.marketing)) })
       .catch(() => {})
   }, [])
 
-  // ===== AI 질문 기록 더보기 =====
-  const loadMoreChats = async () => {
-    if (chats.loading) return
-    const next = chats.page + 1
-    setChats((prev) => ({ ...prev, loading: true }))
+  const toggleMarketing = async () => {
+    const next = !marketing
+    setMarketing(next)
     try {
-      const res = await fetch(`/api/user/mypage/chats?page=${next}`)
-      const data = await res.json()
-      setChats((prev) => (data.success
-        ? { items: [...prev.items, ...data.chats], total: data.total, page: next, loading: false, error: '' }
-        : { ...prev, loading: false, error: data.message }))
+      const data = await postJson('/api/user/consent/marketing', { agreed: next })
+      if (!data.success) setMarketing(!next)
     } catch {
-      setChats((prev) => ({ ...prev, loading: false, error: '서버에 연결할 수 없습니다.' }))
+      setMarketing(!next)
     }
+  }
+
+  const logout = async () => {
+    try { await fetch('/api/user/logout', { method: 'POST' }) } finally { window.location.assign('/') }
   }
 
   // ===== 닉네임 변경 =====
@@ -211,7 +197,10 @@ function UserMyPage() {
   return (
     <main className="mypage">
 
-      <h1 className="mypage-title">마이페이지</h1>
+      <div className="mypage-head">
+        <h1 className="mypage-title">내 정보</h1>
+        <button type="button" className="btn btn-ghost" onClick={logout}>로그아웃</button>
+      </div>
 
       {/* 내 정보 */}
       <section className="mypage-box">
@@ -225,62 +214,33 @@ function UserMyPage() {
       </section>
 
       {/* 내 가격 알림 */}
-      <MorningBriefBox />
-
       <MyAlertsBox hasEmail={Boolean(user.email && user.email.includes('@'))} />
 
-      {/* 내 AI 질문 기록 */}
+      {/* ✅ 혜택 알림 · 약관 */}
       <section className="mypage-box">
-        <div className="mypage-box-head">
-          <h2 className="mypage-box-title">내 AI 질문 기록</h2>
-          <span className="mypage-count">{chats.total}개</span>
-        </div>
-
-        {chats.total === 0 ? (
-          <p className="mypage-desc">
-            아직 AI 챗봇에게 물어본 질문이 없어요. <Link to="/ai" className="mypage-link">AI 챗봇에게 물어보기 →</Link>
-          </p>
-        ) : (
-          <ul className="mypage-chats">
-            {chats.items.map((c) => {
-              const open = openChatId === c.chatId
-              const answer = plainText(c.answer)
-              return (
-                <li key={c.chatId} className="mypage-chat">
-                  <button
-                    type="button"
-                    className="mypage-chat-q"
-                    onClick={() => setOpenChatId(open ? null : c.chatId)}
-                    aria-expanded={open}
-                  >
-                    <span className="mypage-chat-mark">Q</span>
-                    <span className="mypage-chat-text">{c.question}</span>
-                    <span className="mypage-chat-toggle">{open ? '접기' : '펼치기'}</span>
-                  </button>
-
-                  <p className={`mypage-chat-a ${open ? 'open' : ''}`}>
-                    {open || answer.length <= PREVIEW_LENGTH ? answer : `${answer.slice(0, PREVIEW_LENGTH)}…`}
-                  </p>
-
-                  <div className="mypage-chat-meta">
-                    <span className={`mypage-chat-rating ${c.rating ? c.rating.toLowerCase() : ''}`}>
-                      {RATING_LABEL[c.rating] ?? '평가 안 함'}
-                    </span>
-                    {open && c.toolsUsed && <span className="mypage-chat-tools">🔧 {c.toolsUsed}</span>}
-                    <Link to={`/ai?q=${encodeURIComponent(c.question)}`} className="mypage-link">다시 묻기 →</Link>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-
-        {chats.items.length < chats.total && (
-          <button type="button" className="btn mypage-more" onClick={loadMoreChats} disabled={chats.loading}>
-            {chats.loading ? '불러오는 중...' : `더보기 (${chats.items.length} / ${chats.total})`}
+        <h2 className="mypage-box-title">알림 · 약관</h2>
+        <div className="mypage-switch-row">
+          <div>
+            <b>이벤트 · 혜택 알림 받기</b>
+            <p className="mypage-desc">선택 항목이에요. 꺼도 모든 기능을 쓸 수 있어요.</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(marketing)}
+            className={`mypage-switch ${marketing ? 'on' : ''}`}
+            onClick={toggleMarketing}
+            disabled={marketing === null}
+            aria-label="이벤트 · 혜택 알림 받기"
+          >
+            <span />
           </button>
-        )}
-        {chats.error && <p className="mypage-msg error">{chats.error}</p>}
+        </div>
+        <div className="mypage-links">
+          <Link to="/terms">이용약관</Link>
+          <Link to="/privacy"><b>개인정보처리방침</b></Link>
+          <Link to="/support">문의하기</Link>
+        </div>
       </section>
 
       {/* 닉네임 변경 */}

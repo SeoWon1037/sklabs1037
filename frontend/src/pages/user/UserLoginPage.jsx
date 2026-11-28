@@ -4,7 +4,7 @@
 //   POST /api/user/login          이메일 로그인 { email, password }
 //   GET  /api/oauth/naver/login   네이버 로그인 (팝업으로 열기)
 //   GET  /api/oauth/kakao/login   카카오 로그인 (팝업으로 열기)
-//   POST /api/user/demo           🧪 로그인 없이 체험하기 (모두가 쓰는 체험 계정, 매일 05:10 초기화)
+// - 소셜로 처음 온 사람은 status=consent → /signup/consent 에서 ✅ 약관 동의 후 가입
 // - 로그인 성공하면 서버가 세션을 만들고, 브라우저에 번호표 쿠키(JSESSIONID)를 줌
 // ============================================
 import { useEffect, useState } from 'react'
@@ -58,6 +58,8 @@ function UserLoginPage() {
 
       if (event.data.status === 'success') {
         navigate('/')   // 메인으로 → 상단바가 로그인 상태 다시 확인
+      } else if (event.data.status === 'consent') {
+        navigate('/signup/consent')   // ✅ 처음 온 사람: 약관 동의 후 가입
       } else {
         setErrorMessage(OAUTH_ERROR_MESSAGES[event.data.status] || OAUTH_ERROR_MESSAGES.fail)
       }
@@ -80,6 +82,12 @@ function UserLoginPage() {
     // 백엔드 주소: /api/oauth/naver/login 또는 /api/oauth/kakao/login
     const loginUrl = `/api/oauth/${provider}/login`
 
+    // 휴대폰 · 앱(WebView)은 팝업 대신 이 창에서 이동 (팝업이 막히거나 새 창이 안 열리는 곳이 많음)
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      window.location.href = loginUrl
+      return
+    }
+
     // 화면 가운데에 팝업 띄우기
     const left = window.screenX + (window.outerWidth - POPUP_WIDTH) / 2
     const top = window.screenY + (window.outerHeight - POPUP_HEIGHT) / 2
@@ -93,23 +101,6 @@ function UserLoginPage() {
     // 팝업이 차단됐으면 → 현재 창에서 이동하는 방식으로
     if (!popup) {
       window.location.href = loginUrl
-    }
-  }
-
-  // ============================================
-  // 🧪 로그인 없이 체험하기
-  // ============================================
-  const handleDemo = async () => {
-    setErrorMessage('')
-    setSubmitting(true)
-    try {
-      const data = await fetch('/api/user/demo', { method: 'POST' }).then((r) => r.json())
-      if (data.success) navigate('/mock')   // 모의투자부터 (주문해 보기 → AI 코치)
-      else setErrorMessage(data.message)
-    } catch {
-      setErrorMessage('서버에 연결할 수 없습니다.')
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -159,8 +150,8 @@ function UserLoginPage() {
   // 화면
   // ============================================
   return (
-    <main className="signup-page">
-      <form className="signup-card" onSubmit={handleSubmit}>
+    <main className="ui-page">
+      <form className="ui-card signup-card" onSubmit={handleSubmit}>
 
         <h1 className="signup-title">로그인</h1>
 
@@ -194,12 +185,14 @@ function UserLoginPage() {
         {shownError && <p className="signup-msg error signup-error-box">{shownError}</p>}
 
         {/* 이메일 로그인 버튼 */}
-        <button type="submit" className="btn btn-primary signup-submit" disabled={submitting}>
+        <button type="submit" className="ui-btn ui-btn-block signup-submit" disabled={submitting}>
           {submitting ? '로그인 중...' : '로그인'}
         </button>
 
         {/* ===== 구분선 ===== */}
         <div className="login-divider"><span>또는</span></div>
+
+        <p className="login-note">네이버 · 카카오로 처음 로그인하면 약관 동의 후 가입돼요.</p>
 
         {/* 네이버 로그인 버튼 (type="button": 눌러도 form 제출 안 되게) */}
         <button type="button" className="login-social-btn login-naver-btn" onClick={() => handleSocialLogin('naver')}>
@@ -214,12 +207,6 @@ function UserLoginPage() {
             <path d="M12 3C6.48 3 2 6.48 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.15-2.74c.53.06 1.07.09 1.62.09 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" />
           </svg>
           카카오로 로그인
-        </button>
-
-        {/* 🧪 로그인 없이 체험하기 */}
-        <button type="button" className="login-demo-btn" onClick={handleDemo} disabled={submitting}>
-          🧪 로그인 없이 체험하기
-          <small>모의투자 · AI 챗봇을 바로 써 봐요 (매일 아침 초기화)</small>
         </button>
 
         {/* 회원가입 / 계정 찾기 */}

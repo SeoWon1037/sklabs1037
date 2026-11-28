@@ -21,7 +21,7 @@ import java.util.Map;
  *   GET  /api/user/signup/check-email?email=...   이메일 중복 체크
  *   POST /api/user/signup/send-code               인증번호 발송   { "email" }
  *   POST /api/user/signup/verify-code             인증번호 확인   { "email", "code" }
- *   POST /api/user/signup                         회원가입        { "email", "password", "nickname" }
+ *   POST /api/user/signup                         회원가입        { "email", "password", "nickname", "agree": { AGE14, TERMS, PRIVACY, MARKETING } }
  */
 
 @Slf4j
@@ -115,7 +115,14 @@ public class UserSignUpController {
 
         }
 
-        // 2. 회원가입 처리
+        // 2. ✅ 필수 약관 동의 (화면 체크와 별개로 서버가 다시 검사)
+        if (!com.sklabs1037.sklabs1037.user.consent.ConsentRules.missing(com.sklabs1037.sklabs1037.user.consent.ConsentRules.normalize(vo.getAgree())).isEmpty()) {
+
+            return fail(HttpStatus.BAD_REQUEST, com.sklabs1037.sklabs1037.user.consent.ConsentRules.REQUIRED_MESSAGE);
+
+        }
+
+        // 3. 회원가입 처리
         try {
 
             userSignUpService.signUp(vo);

@@ -121,7 +121,7 @@ function ReturnChart({ points, height = 170, benchName = null }) {
         <span><i style={{ background: color }} />나 {signedRate(last)}</span>
         <span><i className="ret-legend-dash" />{benchName}에 넣었다면 {signedRate(benchLast)}</span>
         <strong className={gap >= 0 ? 'ret-beat' : 'ret-lag'}>
-          {gap >= 0 ? `지수보다 ${gap.toFixed(2)}%p 앞서요 👍` : `지수보다 ${Math.abs(gap).toFixed(2)}%p 뒤처져요`}
+          {gap >= 0 ? `지수보다 ${gap.toFixed(2)}%p 앞서요` : `지수보다 ${Math.abs(gap).toFixed(2)}%p 뒤처져요`}
         </strong>
       </div>
     )}

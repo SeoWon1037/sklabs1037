@@ -20,12 +20,12 @@ const CAREER = [
 // 이 사이트에 실제로 쓴 기술
 const STACK = [
   { icon: '🖥️', title: '화면', items: ['React 19', 'Vite', 'React Router 7', 'CSS (모바일 우선)'] },
-  { icon: '⚙️', title: '서버', items: ['Java 17', 'Spring Boot 4', 'MyBatis', 'SSE (실시간 토론)'] },
+  { icon: '⚙️', title: '서버', items: ['Java 17', 'Spring Boot 4', 'MyBatis', 'Spring Scheduler (정기 작업)'] },
   { icon: '🗄️', title: 'DB', items: ['PostgreSQL (AWS RDS)', 'pgvector (문서 검색)'] },
-  { icon: '🤖', title: 'AI', items: ['Claude API (비서 · 요약 · 코치 · QA 봇)', 'Voyage 임베딩 (규제 Q&A)', '도구 호출 + 서버 규칙 검증'] },
+  { icon: '🤖', title: 'AI', items: ['Claude API (운영 보조 · QA 봇)', '비용 한도 · 긴급 정지'] },
   { icon: '☁️', title: '인프라', items: ['AWS EC2', 'Docker Compose', 'nginx', "Let's Encrypt (HTTPS)"] },
   { icon: '🔁', title: 'CI/CD · 자동화', items: ['GitHub Actions CI/CD', 'JUnit 테스트 + JaCoCo', 'EC2 자동 배포', 'Playwright AI QA 봇'] },
-  { icon: '📡', title: '데이터', items: ['토스증권 Open API (시세)', 'Google News (뉴스)', 'Open-Meteo (날씨)', 'Frankfurter (환율)'] },
+  { icon: '📡', title: '데이터', items: ['토스증권 Open API (시세)', 'Google News (종목 뉴스)'] },
 ]
 
 // 코드가 올라가서 사이트에 반영되기까지 (GitHub Actions CI/CD)
@@ -85,18 +85,18 @@ function AboutPage() {
         </div>
         <div className="ab-links">
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">GitHub</a>
-          <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('[SKLabs] 문의')}`} className="btn btn-primary" onClick={contact}>✉️ 문의하기</a>
+          <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('[SKLabs] 문의')}`} className="btn btn-primary" onClick={contact}>문의하기</a>
         </div>
         {copied && (
           <p className="ab-copied" role="status">
-            📋 메일 주소를 복사했어요 · <b>{CONTACT_EMAIL}</b> (메일 앱이 안 열리면 붙여넣어 보내주세요)
+            메일 주소를 복사했어요 · <b>{CONTACT_EMAIL}</b> (메일 앱이 안 열리면 붙여넣어 보내주세요)
           </p>
         )}
       </section>
 
       {/* 경력 */}
       <section className="ab-section">
-        <h2>💼 경력</h2>
+        <h2>경력</h2>
         <ol className="ab-timeline">
           {CAREER.map((c) => (
             <li key={c.company}>
@@ -112,11 +112,11 @@ function AboutPage() {
 
       {/* 기술 스택 */}
       <section className="ab-section">
-        <h2>🛠️ 이 사이트의 기술 스택</h2>
+        <h2>이 사이트의 기술 스택</h2>
         <div className="ab-stack">
           {STACK.map((s) => (
             <div key={s.title} className="ab-stack-card">
-              <p className="ab-stack-title"><span aria-hidden="true">{s.icon}</span> {s.title}</p>
+              <p className="ab-stack-title">{s.title}</p>
               <div className="ab-chips">
                 {s.items.map((i) => <span key={i} className="ab-chip">{i}</span>)}
               </div>
@@ -127,7 +127,7 @@ function AboutPage() {
 
       {/* 어떻게 돌아가나요 */}
       <section className="ab-section">
-        <h2>🔁 CI/CD · 이 사이트는 이렇게 돌아가요</h2>
+        <h2>CI/CD · 이 사이트는 이렇게 돌아가요</h2>
         <p className="ab-sub">GitHub Actions로 코드를 올리면 CI(빌드 · 테스트)와 CD(자동 배포)를 거쳐 사람 손 없이 사이트까지 반영돼요. 테스트가 실패하면 배포되지 않아요.</p>
         <ol className="ab-flow">
           {PIPELINE.map((p, i) => (
@@ -150,7 +150,7 @@ function AboutPage() {
       </section>
 
       <p className="ab-foot">
-        사이트 기능은 <Link to="/">메인</Link>의 ☰ 전체 메뉴에서 모두 볼 수 있어요 · 원하는 기능은 <Link to="/ideas">💡 기능 제안</Link>으로
+        원하는 기능이 있으면 <Link to="/support">문의하기</Link>로 알려 주세요
       </p>
     </div>
   )

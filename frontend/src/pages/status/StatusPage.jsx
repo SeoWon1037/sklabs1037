@@ -9,9 +9,9 @@ import { Link } from 'react-router-dom'
 import './StatusPage.css'
 
 const OVERALL = {
-  OK: ['모든 서비스가 정상이에요', '✅'],
-  WARN: ['일부 서비스가 늦어지고 있어요', '⚠️'],
-  DOWN: ['일부 서비스에 장애가 있어요', '🔴'],
+  OK: ['모든 서비스가 정상이에요', '●'],
+  WARN: ['일부 서비스가 늦어지고 있어요', '●'],
+  DOWN: ['일부 서비스에 장애가 있어요', '●'],
 }
 const DOT = { OK: '정상', WARN: '지연', DOWN: '장애' }
 const QA = { PASS: '통과', WARN: '작은 문제', FAIL: '문제 발견' }
@@ -44,12 +44,12 @@ function StatusPage() {
     return () => clearInterval(t)
   }, [load])
 
-  const [title, icon] = error ? ['서버에 연결할 수 없어요', '🔴'] : OVERALL[data?.overall] ?? ['확인하는 중…', '⏳']
+  const [title, icon] = error ? ['서버에 연결할 수 없어요', '●'] : OVERALL[data?.overall] ?? ['확인하는 중…', '●']
   const tone = error ? 'DOWN' : data?.overall ?? 'OK'
 
   return (
     <main className="st-page">
-      <h1>🟢 서비스 상태</h1>
+      <h1>서비스 상태</h1>
 
       <section className={`st-banner st-${tone}`} aria-live="polite">
         <span aria-hidden="true">{icon}</span>

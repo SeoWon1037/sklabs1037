@@ -3,7 +3,7 @@
 //
 // 운영 사이트 주요 화면을 휴대폰(390)·PC(1400) 크기의 진짜 Chromium으로 열고
 //   - 로딩 시간, 콘솔 에러, 페이지 오류, 실패한 요청(4xx·5xx), 가로 넘침 측정
-//   - 기능 흐름: 종목 검색, 처방 검토 예시 → 결과가 나오는지 눌러봄
+//   - 기능 흐름: 그때 샀더라면 계산, 종목 검색, 가입 동의 잠금 → 제대로 되는지 눌러봄
 //   - 화면 캡처 (JPEG)
 // → POST {QA_BASE_URL}/api/qa/report (헤더 X-QA-Token) → 서버가 규칙 + Claude 화면 판정
 //
@@ -24,21 +24,9 @@ const VIEWPORTS = [
 
 // 점검할 화면 (key는 서버 보고서·캡처 이름)
 const PAGES = [
-  {
-    key: 'market',
-    name: '중고거래',
-    path: '/market',
-    // 기능 흐름: 카테고리를 누르면 목록(또는 "상품이 없어요")이 다시 나오는지
-    flow: {
-      name: '장터 카테고리',
-      run: async (page) => {
-        await page.getByRole('button', { name: /디지털·가전/ }).click()
-        await page.locator('.mk-grid, .mk-empty').first().waitFor({ timeout: 10000 })
-        return '카테고리 목록이 나왔어요'
-      },
-    },
-  },
-  { key: 'home', name: '투자 홈 (첫 화면)', path: '/' },
+  { key: 'home', name: '홈', path: '/' },
+  { key: 'predict', name: '오를까 내릴까', path: '/predict' },
+  { key: 'mock', name: '모의투자', path: '/mock' },
   {
     key: 'whatif',
     name: '그때 샀더라면',
@@ -54,28 +42,7 @@ const PAGES = [
       },
     },
   },
-  { key: 'tree', name: '글자 트리', path: '/tree' },
-  { key: 'translate', name: '번역', path: '/translate' },
-  { key: 'stock', name: '주식 종목', path: '/stock?symbol=005930' },
-  { key: 'mock', name: '모의투자', path: '/mock' },
-  { key: 'league', name: 'AI 리그', path: '/league' },
-  { key: 'ai', name: 'AI 챗봇', path: '/ai' },
-  { key: 'beauty', name: '뷰티 랩', path: '/beauty' },
-  {
-    key: 'formula',
-    name: '처방 검토',
-    path: '/beauty?tab=formula',
-    // 기능 흐름: 예시 넣기 → 처방 검토하기 → 결과 판정이 보이는지
-    flow: {
-      name: '처방 검토 예시',
-      run: async (page) => {
-        await page.getByRole('button', { name: '예시 넣기' }).click()
-        await page.getByRole('button', { name: '처방 검토하기' }).click()
-        await page.locator('.fm-verdict').waitFor({ timeout: 15000 })
-        return '결과 판정이 나왔어요'
-      },
-    },
-  },
+  { key: 'stock', name: '종목 상세', path: '/stock?symbol=005930' },
   {
     key: 'search',
     name: '종목 검색',
@@ -90,6 +57,23 @@ const PAGES = [
       },
     },
   },
+  {
+    key: 'signup',
+    name: '회원가입 (약관 동의)',
+    path: '/signup',
+    // 기능 흐름: 필수 동의 전에는 가입 버튼이 잠겨 있고, 전체 동의를 누르면 풀리는지
+    flow: {
+      name: '필수 동의 잠금',
+      run: async (page) => {
+        const btn = page.getByRole('button', { name: '동의하고 가입하기' })
+        if (!(await btn.isDisabled())) throw new Error('필수 동의 전인데 가입 버튼이 눌려요')
+        await page.getByText('전체 동의').click()
+        if (await btn.isDisabled()) throw new Error('전체 동의 뒤에도 가입 버튼이 잠겨 있어요')
+        return '필수 동의 전에는 잠기고, 동의하면 풀려요'
+      },
+    },
+  },
+  { key: 'privacy', name: '개인정보처리방침', path: '/privacy' },
 ]
 
 // 흔하고 사용자에게 안 보이는 콘솔 메시지는 빼기

@@ -433,6 +433,15 @@
     -->
     <select id="selectRankingAccounts"
             resultType="com.sklabs1037.sklabs1037.mock.vo.MockTradeVO">
+        <!--
+            ⚡ 2026-11-28 최적화
+            - 예전: 계좌마다 거래 수 COUNT · 거래 있는지 EXISTS · 미체결 SUM · AI 여부를 하위 쿼리로 (계좌 N개 → 쿼리 4N번 꼴)
+            - 지금: 거래 수 · 미체결 금액을 회원별로 한 번씩만 묶어서 JOIN (T_MOCK_TRADE · T_MOCK_ORDER를 한 번씩만 읽음)
+              · 거래가 있는 계좌만 = 거래 수 묶음과 INNER JOIN
+              · 미체결 금액은 IX_MOCK_ORDER_PENDING(부분 인덱스, PENDING만)으로 작은 범위만
+            - 📦 AI 투자 리그를 닫아서 AI 투자자 계좌는 랭킹 · 시즌에서 뺌 (AI_CODE는 항상 NULL)
+            - WEEK_BASE: 이번 주 월요일 전 마지막 기록의 총자산 → PK(USER_ID, SNAP_DATE)를 거꾸로 1줄만
+        -->
         SELECT  A.USER_ID
                ,U.NICKNAME
                ,A.CASH
@@ -446,39 +455,31 @@
                      ORDER BY N.SNAP_DATE DESC
                      LIMIT 1
                 ), A.INIT_CASH)                             AS WEEK_BASE
-               ,(
-                    SELECT  COALESCE(SUM(O.RESERVED_AMOUNT), 0)
-                      FROM T_MOCK_ORDER O
-                     WHERE 1=1
-                       AND O.USER_ID = A.USER_ID
-                       AND O.STATUS  = 'PENDING'
-                )                                           AS PENDING_CASH
-               ,(
-                    SELECT  COUNT(*)
-                      FROM T_MOCK_TRADE T
-                     WHERE 1=1
-                       AND T.USER_ID = A.USER_ID
-                )                                           AS TRADE_COUNT
-               ,(
-                    SELECT  X.CODE
-                      FROM T_AI_TRADER X
-                     WHERE 1=1
-                       AND X.USER_ID = A.USER_ID
-                )                                           AS AI_CODE          -- AI 투자자면 성격 코드 (사람은 NULL)
+               ,COALESCE(P.PENDING_CASH, 0)                 AS PENDING_CASH
+               ,T.TRADE_COUNT                               AS TRADE_COUNT
+               ,NULL                                        AS AI_CODE
           FROM T_MOCK_ACCOUNT A
           JOIN T_USER U ON U.ID = A.USER_ID
+          JOIN (
+                SELECT  USER_ID
+                       ,COUNT(*)::INT AS TRADE_COUNT
+                  FROM T_MOCK_TRADE
+                 GROUP BY USER_ID
+               ) T ON T.USER_ID = A.USER_ID
+          LEFT JOIN (
+                SELECT  USER_ID
+                       ,SUM(RESERVED_AMOUNT) AS PENDING_CASH
+                  FROM T_MOCK_ORDER
+                 WHERE STATUS = 'PENDING'
+                 GROUP BY USER_ID
+               ) P ON P.USER_ID = A.USER_ID
          WHERE 1=1
            AND U.DEL_DAY IS NULL
            AND COALESCE(U.PROVIDER, '') &lt;&gt; 'DEMO'   -- 🧪 체험 계정은 랭킹에서 뺌
-           AND EXISTS (
-                SELECT  1
-                  FROM T_MOCK_TRADE T
-                 WHERE 1=1
-                   AND T.USER_ID = A.USER_ID
-           )
+           AND NOT EXISTS (SELECT 1 FROM T_AI_TRADER X WHERE X.USER_ID = A.USER_ID)
     </select>
 
-    <!-- 랭킹 대상 계좌들의 보유 종목 -->
+    <!-- 랭킹 대상 계좌들의 보유 종목 (AI 투자자 제외 → 실시간 가격을 물어볼 종목 수도 줄어듦) -->
     <select id="selectRankingHoldings"
             resultType="com.sklabs1037.sklabs1037.mock.vo.MockTradeVO">
         SELECT  H.USER_ID
@@ -489,6 +490,7 @@
          WHERE 1=1
            AND U.DEL_DAY IS NULL
            AND COALESCE(U.PROVIDER, '') &lt;&gt; 'DEMO'
+           AND NOT EXISTS (SELECT 1 FROM T_AI_TRADER X WHERE X.USER_ID = H.USER_ID)
     </select>
 
     <!-- ============================================

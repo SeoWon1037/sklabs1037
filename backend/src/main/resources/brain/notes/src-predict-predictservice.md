@@ -133,14 +133,41 @@ public class PredictService {
         result.put("loggedIn", userId != null);
         if (userId != null) result.put("me", myStats(userId));
 
-        result.put("leaderboard", Map.of(
-                "week", leaderboard(MockMarketHours.weekStart(now.toLocalDate()), MIN_GRADED_WEEK),
-                "all", leaderboard(null, MIN_GRADED_ALL)));
+        // ⚡ 모두에게 같은 부분 (순위표 · 봇 · 다수결): 채점(하루 한 번) 때만 바뀌므로 10분 캐시 + 채점하면 비움
+        Map<String, Object> shared = shared(now);
+        result.put("leaderboard", shared.get("leaderboard"));
         result.put("minGradedAll", MIN_GRADED_ALL);
-        result.put("bot", record(predictDao.selectBotRecord()));
-        result.put("crowd", record(predictDao.selectCrowdRecord()));
+        result.put("bot", shared.get("bot"));
+        result.put("crowd", shared.get("crowd"));
 
         return result;
+
+    }
+
+    private static final long SHARED_CACHE_MS = 10 * 60 * 1000L;
+    private volatile Map<String, Object> sharedCache;
+    private volatile long sharedCacheAt;
+    private volatile LocalDate sharedWeek;
+
+    // 전체 투표를 모으는 쿼리 4개 (순위표 이번 주 · 전체, 봇 기록, 다수결 기록)
+    private Map<String, Object> shared(ZonedDateTime now) {
+
+        LocalDate week = MockMarketHours.weekStart(now.toLocalDate());
+        Map<String, Object> cached = sharedCache;
+        if (cached != null && week.equals(sharedWeek) && System.currentTimeMillis() - sharedCacheAt < SHARED_CACHE_MS) return cached;
+
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("leaderboard", Map.of(
+                "week", leaderboard(week, MIN_GRADED_WEEK),
+                "all", leaderboard(null, MIN_GRADED_ALL)));
+        m.put("bot", record(predictDao.selectBotRecord()));
+        m.put("crowd", record(predictDao.selectCrowdRecord()));
+        Map<String, Object> fresh = Collections.unmodifiableMap(m);
+
+        sharedCache = fresh;
+        sharedCacheAt = System.currentTimeMillis();
+        sharedWeek = week;
+        return fresh;
 
     }
 
@@ -206,6 +233,7 @@ public class PredictService {
 
                 if (predictDao.gradeItem(g) > 0) {
                     predictDao.gradeVotes(g);
+                    sharedCache = null;   // ⚡ 순위표가 바뀜
                     graded++;
                     gradedDates.add(item.getTradeDate());
                 }

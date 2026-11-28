@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { disablePush, enablePush, pushState, sendTestPush, syncPush } from '../../pwa'
-import { readAloudOn, speakNewest } from '../../voice/readAloud'
+import Icon from '../ui/Icon'
 import './NotificationBell.css'
 
 const POLL_MS = 60 * 1000
@@ -63,9 +63,9 @@ function PushToggle() {
         )}
       </div>
       {state === 'ios-install' && <p>아이폰은 Safari <b>공유 → 홈 화면에 추가</b>로 설치한 앱에서 켤 수 있어요.</p>}
-      {state === 'denied' && <p>브라우저 설정에서 이 사이트 알림이 막혀 있어요. 주소창 왼쪽 🔒에서 알림을 허용해 주세요.</p>}
+      {state === 'denied' && <p>브라우저 설정에서 이 사이트 알림이 막혀 있어요. 주소창 왼쪽 자물쇠 표시에서 알림을 허용해 주세요.</p>}
       {state === 'unsupported' && <p>이 브라우저는 푸시 알림을 지원하지 않아요.</p>}
-      {state === 'off' && !msg && <p>사이트를 닫아도 하트·대결 결과·가격 알림이 기기로 와요.</p>}
+      {state === 'off' && !msg && <p>앱을 닫아도 예측 결과 · 가격 알림이 기기로 와요.</p>}
       {msg && <p>{msg}</p>}
     </div>
   )
@@ -80,22 +80,12 @@ function NotificationBell() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // 📣 알림 읽어 주기: 안 읽은 수가 늘었으면(처음 불러올 때는 제외) 가장 새 알림을 소리로
-  const lastUnread = useRef(null)
   const refresh = useCallback(() => {
     fetch('/api/me/notifications/unread')
       .then((res) => res.json())
       .then((json) => {
         if (!json.success) return
         setUnread(json.unread)
-        const grew = lastUnread.current !== null && json.unread > lastUnread.current
-        lastUnread.current = json.unread
-        if (grew && readAloudOn()) {
-          fetch('/api/me/notifications')
-            .then((res) => res.json())
-            .then((list) => { if (list.success) speakNewest(list.items) })
-            .catch(() => {})
-        }
       })
       .catch(() => {})
   }, [])
@@ -166,7 +156,7 @@ function NotificationBell() {
   return (
     <div className="bell" ref={box}>
       <button type="button" className="bell-btn" onClick={toggle} aria-label={`알림 ${unread}개 안 읽음`} aria-expanded={open}>
-        🔔
+        <Icon name="bell" size={22} />
         {unread > 0 && <span className="bell-count">{unread > 99 ? '99+' : unread}</span>}
       </button>
 
@@ -177,7 +167,7 @@ function NotificationBell() {
             {unread > 0 && <button type="button" className="bell-all" onClick={readAll}>모두 읽음</button>}
           </div>
           {items === null && <p className="bell-empty">불러오는 중...</p>}
-          {items?.length === 0 && <p className="bell-empty">아직 알림이 없어요. 예측 결과·새 배지·내 글 댓글이 여기로 와요.</p>}
+          {items?.length === 0 && <p className="bell-empty">아직 알림이 없어요. 예측 결과와 가격 알림이 여기로 와요.</p>}
           {items?.length > 0 && (
             <ul className="bell-list">
               {items.map((n) => (

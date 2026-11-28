@@ -595,6 +595,7 @@ public class MockTradeServiceImpl implements IMockTradeService {
         mockTradeDao.deleteAllTrades(userId);
         mockTradeDao.deleteSnapshots(userId);          // 수익률 그래프도 처음부터
         mockTradeDao.resetAccount(userId, INIT_CASH);
+        rankingCache = null;   // 초기화한 계좌가 랭킹에 바로 반영되게
 
     }
 
@@ -606,10 +607,10 @@ public class MockTradeServiceImpl implements IMockTradeService {
 
         boolean week = "WEEK".equals(period);
 
-        // 1. 회원별 총자산 · 수익률
+        // 1. 회원별 총자산 · 수익률 (⚡ 30초 동안은 같은 계산 결과를 같이 씀)
         List<Map<String, Object>> rows = new ArrayList<>();
 
-        for (MockTradeVO a : accountTotals()) {
+        for (MockTradeVO a : rankingTotals()) {
 
             BigDecimal base = week ? a.getWeekBase() : a.getInitCash();
 
@@ -670,6 +671,26 @@ public class MockTradeServiceImpl implements IMockTradeService {
             rows.add(row);
         }
         return rows;
+
+    }
+
+    // ⚡ 랭킹 화면용: 모든 계좌 · 보유 종목 · 실시간 가격을 읽는 계산이라, 화면을 열 때마다 하지 않고 30초에 한 번
+    // - 장 마감 기록 · 시즌 마감(weekStandings)은 정확해야 해서 accountTotals()를 그대로 씀
+    // - 읽기만 하는 목록이라 여러 요청이 같이 써도 안전 (List.copyOf)
+    private static final long RANKING_CACHE_MS = 30_000;
+    private volatile List<MockTradeVO> rankingCache;
+    private volatile long rankingCacheAt;
+
+    private List<MockTradeVO> rankingTotals() {
+
+        long now = System.currentTimeMillis();
+        List<MockTradeVO> cached = rankingCache;
+        if (cached != null && now - rankingCacheAt < RANKING_CACHE_MS) return cached;
+
+        List<MockTradeVO> fresh = List.copyOf(accountTotals());
+        rankingCache = fresh;
+        rankingCacheAt = now;
+        return fresh;
 
     }
 

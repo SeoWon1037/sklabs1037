@@ -82,6 +82,8 @@ public class OpsWatchdogScheduler {
 
         if (!jobRunService.backgroundEnabled()) return;   // 로컬 PC에서는 감시·메일 안 함
 
+        if (com.sklabs1037.sklabs1037.ops.config.ProductScope.retiredJob("NEWS_SUMMARY")) return;   // 📦 닫은 기능
+
         if (succeededSince("NEWS_SUMMARY", ZonedDateTime.now(KST).minusHours(1).toOffsetDateTime())) return;
 
         opsAlertService.alert("WATCH_NEWS_SUMMARY", "AI 뉴스 요약이 안 됐어요",
@@ -95,6 +97,8 @@ public class OpsWatchdogScheduler {
     public void checkAiLeague() {
 
         if (!jobRunService.backgroundEnabled()) return;   // 로컬 PC에서는 감시·메일 안 함
+
+        if (com.sklabs1037.sklabs1037.ops.config.ProductScope.retiredJob("AI_LEAGUE")) return;   // 📦 닫은 기능
 
         if (jobRunService.isRunning("AI_LEAGUE") || succeededSince("AI_LEAGUE", todayAt(9, 0))) return;
 

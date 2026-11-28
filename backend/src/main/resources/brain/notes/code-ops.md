@@ -5,7 +5,7 @@ topics: spring, ops
 ## 요약
 💸 AI 비용 (관리자만)
 
-클래스 37개 · API 17개 · DB 표 21개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/ops`
+클래스 39개 · API 17개 · DB 표 21개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/ops`
 
 ## API
 - GET /api/admin/ai-cost → get()
@@ -31,6 +31,14 @@ topics: spring, ops
 
 ## 클래스
 
+### ProductScope · class
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/config/ProductScope.java
+- 📦 서비스 범위: "주식 감 잡기" (2026-11-28 정리)
+- 남긴 것  : 오를까 내릴까(예측) · 모의투자(+주간 시즌) · 그때 샀더라면 · 종목 검색/상세 · 관심 종목 · 가격 알림
+- 회원(가입 · 로그인 · 마이페이지) · 문의 · 서비스 상태 · 관리자 운영 화면
+- 닫은 것  : 중고거래 · 1:1 메시지 · 커플 · 뷰티 랩 · 세컨드 브레인 · AI 챗봇 · 번역 · 일정 · 아이디어 · 투자 성향 · 뉴스 퀴즈
+- 친구 대결 · AI 리그 · AI 주간 코치 · AI 종목 요약 · AI 포트폴리오 진단 · 아침 브리핑 · 토론방 · 체험 계정 · 초대
+
 ### RateLimitGuard · Config
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/config/RateLimitGuard.java
 - 🚦 요청 횟수 제한 (IP별, 서버 메모리)
@@ -38,6 +46,11 @@ topics: spring, ops
 - IP는 nginx가 넣어 주는 X-Real-IP (백엔드는 nginx 뒤에만 있어서 사용자가 바꿀 수 없음)
 - 넘으면 429 + Retry-After (몇 초 뒤에 다시)
 - 서버가 1대라 메모리로 충분 (여러 대가 되면 Redis로 옮길 자리)
+
+### RetiredGuard · Config
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/config/RetiredGuard.java
+- 🚪 닫은 기능 API → 410 Gone (ProductScope.RETIRED_API)
+- 다른 지킴이(요청 제한 · 체험)보다 먼저 봄 → 닫은 기능은 DB · 외부 API를 아예 건드리지 않음
 
 ### AiCostController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/controller/AiCostController.java

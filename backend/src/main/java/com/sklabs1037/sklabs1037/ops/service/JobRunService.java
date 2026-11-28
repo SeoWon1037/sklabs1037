@@ -92,6 +92,12 @@ public class JobRunService {
     // 작업 실행 + 기록 → 실행했으면 true, 이미 돌고 있어서 건너뛰었으면 false
     public boolean execute(String job, String trigger, JobBody body) {
 
+        // 📦 닫은 기능의 작업 (ProductScope) → 기록 없이 건너뜀
+        if (com.sklabs1037.sklabs1037.ops.config.ProductScope.retiredJob(job)) {
+            log.debug("닫은 기능의 작업이라 건너뜀: {} ({})", job, trigger);
+            return false;
+        }
+
         // 로컬 PC 등 백그라운드 작업이 꺼진 서버: 관리자 수동 실행만
         if (!"MANUAL".equals(trigger) && !backgroundJobGuard.enabled()) {
             log.debug("백그라운드 작업 꺼짐 → 건너뜀: {} ({})", job, trigger);

@@ -3,11 +3,14 @@ title: Spring 코드 · user 패키지
 topics: spring, user
 ---
 ## 요약
-아이디 찾기 / 비밀번호 재설정 Controller
+✅ 가입 동의 API (로그인한 회원)
 
-클래스 29개 · API 20개 · DB 표 5개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
+클래스 33개 · API 23개 · DB 표 6개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
 
 ## API
+- GET /api/user/consent → status()
+- POST /api/user/consent → agree()
+- POST /api/user/consent/marketing → marketing()
 - GET /api/user/find/id → findId()
 - POST /api/user/find/reset/send-code → sendCode()
 - POST /api/user/find/reset/verify → verify()
@@ -30,9 +33,38 @@ topics: spring, user
 - POST /api/user/signup → signUp()
 
 ## DB 표
-- T_AI_CHAT_LOG, T_EMAIL_VERIFY, T_LOGIN_KEEP, T_USER, T_WATCHLIST
+- T_AI_CHAT_LOG, T_EMAIL_VERIFY, T_LOGIN_KEEP, T_USER, T_USER_CONSENT, T_WATCHLIST
 
 ## 클래스
+
+### ConsentController · Controller
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/consent/ConsentController.java
+- ✅ 가입 동의 API (로그인한 회원)
+- 새로 가입할 때의 동의는 가입 API(이메일 · 소셜)가 같이 받음 — 여기는 예전 회원 · 약관 변경 · 수신 설정용
+
+### ConsentDao · DAO (MyBatis)
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/consent/ConsentDao.java
+- ✅ 가입 동의 기록 DAO (SQL: resources/mapper/ConsentMapper.xml, 표: T_USER_CONSENT)
+- 지우거나 고치지 않고 한 줄씩 쌓음 (언제 · 어떤 판에 · 동의/철회했는지 증거)
+- 메서드: insertConsents · selectLatest
+
+### ConsentRules · Rules (순수 계산)
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/consent/ConsentRules.java
+- ✅ 가입 동의 규칙 (순수 계산 — DB · 스프링 없음, ConsentRulesTest)
+- 항목
+- AGE14     [필수] 만 14세 이상    — 만 14세 미만은 법정대리인 동의가 따로 필요해서 받지 않음 (개인정보 보호법 제22조의2)
+- TERMS     [필수] 서비스 이용약관
+- PRIVACY   [필수] 개인정보 수집 · 이용 (항목 · 목적 · 보유 기간을 화면에 따로 보여 주고 받음, 제15조 · 제22조)
+- 메서드: Item(code, label, required) · normalize(raw) · missing(Map<String, agree) · requireAll(raw) · needAgain(List<Map<String, latestRows) · marketing(List<Map<String, latestRows)
+
+### ConsentService · Service
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/consent/ConsentService.java
+- ✅ 가입 동의 Service
+- record : 가입할 때 4개 항목을 한 번에 기록 (필수 검사는 부르는 쪽에서 ConsentRules.requireAll 먼저)
+- status : 지금 판 기준으로 다시 동의가 필요한 필수 항목 + 마케팅 수신 상태
+- agree  : 약관이 바뀐 뒤(또는 동의 기록이 없는 예전 회원) 다시 동의
+- setMarketing : 마이페이지에서 혜택 알림 켜고 끄기 (철회도 한 줄 기록)
+- 메서드: record(userId, Map<String, agree, channel) · status(userId) · agree(userId, raw) · setMarketing(userId, on)
 
 ### UserFindController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/controller/UserFindController.java
@@ -177,7 +209,7 @@ topics: spring, user
 - 소셜 로그인 화면 Service 구현
 - 네이버/카카오와 대화(토큰 받기, 회원 정보 받기)하고, 우리 회원으로 연결하는 곳
 - 회원 정보를 받은 뒤 처리(기존 회원 / 이메일 중복 / 자동 가입)는 둘이 똑같아서 findOrCreateUser()로 공통 처리
-- 메서드: getNaverLoginUrl(state) · loginWithNaver(code, state) · getKakaoLoginUrl(state) · loginWithKakao(code)
+- 메서드: getNaverLoginUrl(state) · loginWithNaver(code, state) · getKakaoLoginUrl(state) · loginWithKakao(code) · completeSignup(pending, Map<String, agree)
 
 ### UserSignUpServiceImpl · Service
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/service/UserSignUpServiceImpl.java

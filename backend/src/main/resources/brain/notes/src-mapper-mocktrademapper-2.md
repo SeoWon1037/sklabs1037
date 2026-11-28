@@ -6,6 +6,14 @@ links: code-mock
 파일: backend/src/main/resources/mapper/MockTradeMapper.xml · 2/2
 
 ```xml
+           AND N.USER_ID   = #{userId}
+           AND N.SNAP_DATE <![CDATA[>=]]> CURRENT_DATE - 365
+         ORDER BY N.SNAP_DATE
+    </select>
+
+    <!-- 🏆 주간 시즌 -->
+    <insert id="insertSeasonWinner" parameterType="java.util.Map">
+        INSERT INTO T_MOCK_SEASON (WEEK_START, RANK_NO, USER_ID, NICKNAME, RETURN_RATE, TOTAL_ASSET)
         VALUES (#{weekStart}, #{rank}, #{userId}, #{nickname}, #{returnRate}, #{totalAsset})
         ON CONFLICT (WEEK_START, USER_ID) DO NOTHING
     </insert>

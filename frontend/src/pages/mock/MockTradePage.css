@@ -7,10 +7,10 @@
    ============================================ */
 
 .mock-page {
-  --mock-up: #e5484d;
-  --mock-down: #3b82f6;
+  --mock-up: var(--up);
+  --mock-down: var(--down);
   --mock-card: color-mix(in srgb, var(--text) 3%, transparent);
-  --mock-muted: color-mix(in srgb, var(--text) 50%, transparent);
+  --mock-muted: var(--text-muted);
 
   max-width: 1200px;
   margin: 0 auto;
@@ -426,7 +426,7 @@
   border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
   border-radius: 10px;
   background: var(--bg);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 .mock-search-results button {
   display: flex;

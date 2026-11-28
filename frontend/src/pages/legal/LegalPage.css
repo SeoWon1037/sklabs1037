@@ -1,0 +1,7 @@
+.lg-body { color: var(--text-sub); font-size: 15px; line-height: 1.75; word-break: keep-all; }
+.lg-intro { margin: 0 0 8px; }
+.lg-section + .lg-section { margin-top: 20px; }
+.lg-section h2 { margin: 0 0 6px; color: var(--text); font-size: 16px; font-weight: 700; }
+.lg-section p { margin: 0; }
+.lg-section ul { margin: 0; padding-left: 18px; }
+.lg-section li + li { margin-top: 4px; }

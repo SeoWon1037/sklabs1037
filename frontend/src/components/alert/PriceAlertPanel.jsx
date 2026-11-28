@@ -92,7 +92,7 @@ function PriceAlertPanel({ stockId, stockName, price, onClose }) {
   return (
     <section className="alert-panel">
       <div className="alert-panel-head">
-        <strong>🔔 {stockName} 가격 알림</strong>
+        <strong>{stockName} 가격 알림</strong>
         <button type="button" className="alert-panel-close" onClick={onClose} aria-label="닫기">✕</button>
       </div>
 

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { drawSeasonCard, saveCanvas } from '../me/shareImage'
 
-const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' }
+const MEDAL = { 1: '1', 2: '2', 3: '3' }
 const signed = (v) => `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`
 const range = (start) => {
   const d = new Date(`${start}T00:00:00`)
@@ -35,7 +35,7 @@ function SeasonHall() {
   }, [rows])
 
   if (rows === null) return <p className="mock-empty">불러오는 중...</p>
-  if (weeks.length === 0) return <p className="mock-empty">첫 시즌은 이번 주 토요일 아침에 마감돼요. 이번 주 1등에 도전해보세요! 👑</p>
+  if (weeks.length === 0) return <p className="mock-empty">첫 시즌은 이번 주 토요일 아침에 마감돼요. 이번 주 1등에 도전해 보세요.</p>
 
   return (
     <div className="season-hall">
@@ -43,7 +43,7 @@ function SeasonHall() {
         <div key={start} className="season-week">
           <p className="season-week-title">
             {range(start)}
-            <button type="button" className="season-save" onClick={() => saveCanvas(drawSeasonCard(range(start), list), `sklabs-season-${start}.png`, `SKLabs 모의투자 주간 시즌 TOP 3 (${range(start)}) ${window.location.origin}/mock`)}>🖼️ 이미지</button>
+            <button type="button" className="season-save" onClick={() => saveCanvas(drawSeasonCard(range(start), list), `sklabs-season-${start}.png`, `SKLabs 모의투자 주간 시즌 TOP 3 (${range(start)}) ${window.location.origin}/mock`)}>이미지 저장</button>
           </p>
           <ol>
             {list.map((r) => (

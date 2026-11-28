@@ -25,3 +25,4 @@
 .st-timeline b { margin-left: auto; }
 .st-note { margin-top: 22px; color: var(--text-muted); font-size: 12px; }
 .st-note a { color: var(--primary, #3b82f6); }
+.st-banner > span { color: var(--s); }

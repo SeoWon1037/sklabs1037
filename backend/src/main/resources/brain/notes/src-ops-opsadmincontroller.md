@@ -119,6 +119,8 @@ public class OpsAdminController {
 
             for (String[] j : JOB_SCHEDULE) {
 
+                if (com.sklabs1037.sklabs1037.ops.config.ProductScope.retiredJob(j[0])) continue;   // 📦 닫은 기능
+
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("job", j[0]);
                 row.put("label", JobRunService.label(j[0]));

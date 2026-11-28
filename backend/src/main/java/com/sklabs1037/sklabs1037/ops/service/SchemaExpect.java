@@ -91,7 +91,8 @@ public final class SchemaExpect {
             Map.entry("T_PLAN_PHOTO", "2026-11-14-06-plan-photo.sql"),
             Map.entry("T_BRAIN_NOTE", "2026-11-19-01-brain.sql"),
             Map.entry("T_BRAIN_LINK", "2026-11-19-01-brain.sql"),
-            Map.entry("T_BRAIN_SEEN", "2026-11-19-02-brain-import.sql"));
+            Map.entry("T_BRAIN_SEEN", "2026-11-19-02-brain-import.sql"),
+            Map.entry("T_USER_CONSENT", "2026-11-28-01-user-consent.sql"));
 
     // "표.칸" → 그 칸을 더하는 SQL 파일 (나중에 ALTER TABLE로 더한 칸만)
     public static final Map<String, String> COLUMNS = Map.ofEntries(

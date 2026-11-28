@@ -1,7 +1,7 @@
 // ============================================
 // 📸 내 성적 공유 카드 (화면용) - /activity 의 "카드 만들기", /s/:code 공유 페이지
 // ============================================
-import { TYPES } from '../../pages/persona/personaData'
+import { TYPES } from '../../lib/personaData'
 import { cardStats, periodLabel } from './shareImage'
 import './ShareCard.css'
 

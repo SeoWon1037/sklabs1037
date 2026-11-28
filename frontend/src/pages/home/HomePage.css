@@ -1,0 +1,19 @@
+/* 홈 (home-) */
+.home-cta { margin-top: 16px; }
+.home-skel { height: 88px; border-radius: var(--radius-sm); background: var(--bg-sub); }
+
+.home-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.home-chips li { padding: 7px 12px; border-radius: 999px; background: var(--bg-sub); color: var(--text-sub); font-size: 14px; font-weight: 500; }
+.home-chips .home-chip-done { background: var(--primary-soft); color: var(--text); }
+
+.home-asset { display: flex; flex-direction: column; gap: 4px; color: inherit; }
+.home-rate { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.home-rank { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.home-rank > b { width: 18px; color: var(--primary); font-size: 16px; text-align: center; }
+.home-rank .ui-tag { margin-left: 6px; vertical-align: 2px; }
+.home-me { margin: 8px 0 0; }
+
+.home-whatif { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: inherit; }
+.home-whatif b { display: block; margin-bottom: 4px; font-size: 18px; }
+.home-whatif svg { flex-shrink: 0; color: var(--text-muted); }

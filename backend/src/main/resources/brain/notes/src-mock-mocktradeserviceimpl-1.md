@@ -1,9 +1,9 @@
 key: src-mock-mocktradeserviceimpl-1
-title: MockTradeServiceImpl.java (1/2)
+title: MockTradeServiceImpl.java (1/3)
 topics: spring, mock
 links: code-mock
 ---
-파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 1/2
+파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 1/3
 
 ```java
 package com.sklabs1037.sklabs1037.mock.service;

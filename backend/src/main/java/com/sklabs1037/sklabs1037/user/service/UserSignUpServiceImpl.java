@@ -25,6 +25,9 @@ public class UserSignUpServiceImpl implements IUserSignUpService {
     @Autowired
     private UserSignUpDao userSignUpDao;
 
+    @Autowired
+    private com.sklabs1037.sklabs1037.user.consent.ConsentService consentService;
+
     // 메일 발송 도구 (application.properties의 spring.mail 설정으로 자동 생성됨)
     @Autowired
     private JavaMailSender mailSender;
@@ -150,6 +153,9 @@ public class UserSignUpServiceImpl implements IUserSignUpService {
 
         // 4. DB 저장
         userSignUpDao.insertUser(vo);
+
+        // 4-1. ✅ 동의 기록 (회원 저장과 같은 트랜잭션 — 둘 중 하나만 남는 일이 없게)
+        consentService.record(vo.getId(), com.sklabs1037.sklabs1037.user.consent.ConsentRules.requireAll(vo.getAgree()), "EMAIL");
 
         // 5. 사용한 인증 기록 정리 (같은 인증으로 다시 가입 못 하게)
         userSignUpDao.deleteEmailVerify(vo);

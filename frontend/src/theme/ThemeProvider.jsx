@@ -5,6 +5,7 @@
 // ============================================
 import { useEffect, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
+import { IS_TOSS } from '../toss/env'
 
 const STORAGE_KEY = 'theme'
 
@@ -12,6 +13,7 @@ const STORAGE_KEY = 'theme'
 // 1순위: 예전에 사용자가 고른 값 (브라우저에 저장된 값)
 // 2순위: 사용자 PC/폰의 시스템 설정 (다크 모드 쓰는 중이면 다크)
 function getInitialTheme() {
+  if (IS_TOSS) return 'light'   // 앱인토스는 밝은 화면만 (체크리스트: 미니앱 테마는 라이트 모드)
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'light' || saved === 'dark') return saved
@@ -29,6 +31,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     // <html data-theme="dark"> 처럼 표시 → theme.css의 다크 색상이 적용됨
     document.documentElement.dataset.theme = theme
+    if (IS_TOSS) return
     try {
       localStorage.setItem(STORAGE_KEY, theme)
     } catch {
@@ -38,6 +41,7 @@ export function ThemeProvider({ children }) {
 
   // 라이트 ↔ 다크 전환
   const toggleTheme = () => {
+    if (IS_TOSS) return
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }
 

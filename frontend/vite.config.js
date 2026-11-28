@@ -15,13 +15,24 @@ import { defineConfig } from 'vite'
 
 // 공식 문서: https://vite.dev/config/
 // export default: 이 설정을 Vite가 가져다 쓸 수 있게 내보냄
-export default defineConfig({
+// 함수로 만든 이유: `vite build --mode toss`(앱인토스용)일 때만 다르게 하려고
+export default defineConfig(({ mode }) => {
+
+  // 앱인토스용 빌드 (npm run build:toss) — 결과물은 dist-toss, 지금 사이트 빌드(dist)와 섞이지 않음
+  const toss = mode === 'toss'
+
+  return {
 
   // ============================================
   // 플러그인 설정
   // ============================================
   // 이 프로젝트가 React 프로젝트라고 Vite에게 알려줌
   plugins: [react()],
+
+  // 코드의 IS_TOSS(src/toss/env.js)를 빌드할 때 정해 줌 → 꺼진 빌드에서는 앱인토스 코드가 아예 들어가지 않음
+  define: {
+    'import.meta.env.VITE_TOSS': JSON.stringify(toss ? '1' : '0'),
+  },
 
   // ============================================
   // 빌드 설정 (npm run build)
@@ -30,6 +41,7 @@ export default defineConfig({
     // 화면 코드(JS)는 화면별로 나눠 받지만, 스타일(CSS)은 지금처럼 한 파일로
     // (여러 화면이 서로의 스타일을 같이 쓰는 곳이 있어서, 나누면 어떤 화면에서 모양이 깨질 수 있음)
     cssCodeSplit: false,
+    outDir: toss ? 'dist-toss' : 'dist',
   },
 
   // ============================================
@@ -50,6 +62,8 @@ export default defineConfig({
       '/api': 'http://localhost:8080',
     },
   },
+
+  }
 })
 
 // ※ 참고

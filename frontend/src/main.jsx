@@ -8,6 +8,7 @@ import './index.css'                                // 기본 스타일
 import { ThemeProvider } from './theme/ThemeProvider'
 import App from './App.jsx'
 import { registerPwa } from './pwa'
+import { IS_TOSS } from './toss/env'
 import { applyTextSize, getTextSize } from './textSize'
 import { installErrorReport } from './errorReport'
 
@@ -16,16 +17,33 @@ applyTextSize(getTextSize())
 
 installErrorReport()   // 🐞 어디서도 잡지 못한 화면 오류를 서버로 보고
 
-registerPwa()   // 📲 서비스 워커(푸시) + 앱 설치 버튼
+if (!IS_TOSS) registerPwa()   // 📲 서비스 워커(푸시) + 앱 설치 버튼 (앱인토스 안에서는 쓰지 않음)
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    {/* BrowserRouter: 주소(/signup 등)에 따라 화면을 바꿔주는 기능을 앱 전체에 켜줌 */}
-    <BrowserRouter>
-      {/* 앱 전체를 감싸서 어디서든 테마를 쓸 수 있게 */}
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+async function start() {
+
+  // 앱인토스 빌드: 화면을 그리기 전에 서버 주소 · 확대 막기 · 바깥 링크 처리를 먼저 켬
+  // (IS_TOSS 대신 값을 직접 비교 → 지금 사이트 빌드에서는 이 import가 통째로 빠짐)
+  if (import.meta.env.VITE_TOSS === '1') {
+    const { installTossRuntime } = await import('./toss/runtime')
+    installTossRuntime()
+  }
+
+  render()
+
+}
+
+function render() {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      {/* BrowserRouter: 주소(/signup 등)에 따라 화면을 바꿔주는 기능을 앱 전체에 켜줌 */}
+      <BrowserRouter>
+        {/* 앱 전체를 감싸서 어디서든 테마를 쓸 수 있게 */}
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
+      </BrowserRouter>
+    </StrictMode>,
+  )
+}
+
+start()

@@ -1,7 +1,7 @@
 key: code-overview
 title: Spring 코드 · 전체 구조
 topics: spring, 구조
-links: code-admin, code-ai, code-alert, code-autofix, code-beauty, code-brain, code-brief, code-calendar, code-client, code-couple, code-demo, code-dm, code-duel, code-fx, code-idea, code-invite, code-league, code-market, code-me, code-mock, code-news, code-og, code-ops, code-persona, code-plan, code-predict, code-push, code-qa, code-quiz, code-stock, code-support, code-translate, code-user, code-whatif
+links: code-admin, code-ai, code-alert, code-autofix, code-beauty, code-brain, code-brief, code-calendar, code-client, code-couple, code-demo, code-dm, code-duel, code-fx, code-idea, code-invite, code-league, code-market, code-me, code-mock, code-news, code-og, code-ops, code-persona, code-plan, code-predict, code-push, code-qa, code-quiz, code-stock, code-support, code-toss, code-translate, code-user, code-whatif
 ---
 ## 요약
 SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지 지도. 패키지마다 "Spring 코드 · ○○ 패키지" 노트가 따로 있어요.
@@ -44,6 +44,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **quiz** — 📰 오늘의 뉴스 퀴즈 (클래스 4 · API 2)
 - **stock** — 관리자: 토론방 신고 관리 (클래스 26 · API 22)
 - **support** — 📮 문의함 (클래스 4 · API 7)
+- **toss** — 📲 앱인토스(토스 미니앱) 화면이 우리 서버(/api)를 부를 수 있게 허용 (CORS) (클래스 1)
 - **translate** — 🌐 번역 (로그인 없이 누구나) (클래스 3 · API 1)
 - **user** — ✅ 가입 동의 API (로그인한 회원) (클래스 33 · API 23)
 - **whatif** — ⏳ "그때 샀더라면" (로그인 없이 누구나) (클래스 4 · API 1)

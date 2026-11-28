@@ -21,6 +21,7 @@ import HomeHero from './HomeHero'
 import { logout, useMe } from '../../lib/me'
 import { agoText, initialOf, signedPct, toneClass, won } from '../../lib/format'
 import { isStandalone } from '../../pwa'
+import { IS_TOSS } from '../../toss/env'
 import './HomePage.css'
 
 const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null)
@@ -307,7 +308,7 @@ function ProfileCard({ me, predict, account, ranking }) {
 // - 이미 앱으로 열었으면(홈 화면 아이콘) 보이지 않음
 function AppCard() {
 
-  if (isStandalone()) return null
+  if (IS_TOSS || isStandalone()) return null   // 앱인토스 안에서는 "앱 설치"를 권하지 않음 (체크리스트)
 
   return (
     <Link to="/app" className="ui-card hm-app">

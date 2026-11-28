@@ -5,6 +5,7 @@
 // - 닫은 기능의 예전 주소는 홈으로 보냄 (북마크 · 공유 링크가 깨진 화면을 보이지 않게)
 // ============================================
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { IS_TOSS } from './toss/env'
 import './App.css'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
@@ -34,6 +35,7 @@ const SupportPage = lazyPage(() => import('./pages/support/SupportPage'))
 const StatusPage = lazyPage(() => import('./pages/status/StatusPage'))
 const AboutPage = lazyPage(() => import('./pages/about/AboutPage'))
 const AppInstallPage = lazyPage(() => import('./pages/app/AppInstallPage'))
+const TossLoginPage = lazyPage(() => import('./pages/toss/TossLoginPage'))
 const AdminOpsPage = lazyPage(() => import('./pages/admin/AdminOpsPage'))
 const AdminStatsPage = lazyPage(() => import('./pages/admin/AdminStatsPage'))
 const AdminServerPage = lazyPage(() => import('./pages/admin/AdminServerPage'))
@@ -48,6 +50,11 @@ const AdminQaPage = lazyPage(() => import('./pages/admin/AdminQaPage'))
 
 // 닫은 기능의 예전 주소 → 홈
 const RETIRED = ['/invest', '/market/*', '/messages', '/ai', '/couple', '/beauty', '/brain', '/plans', '/pc', '/ideas', '/persona', '/quiz', '/duel/*', '/league', '/calendar', '/activity', '/lotto', '/tree', '/translate']
+
+// 앱인토스 빌드(IS_TOSS)에서만 다른 점
+// - 우리 상단바는 숨김 (토스 상단바를 씀) · 자체 로그인 화면은 토스 로그인 한 화면으로 · 앱 설치 · 관리자 화면은 홈으로
+const login = (page) => (IS_TOSS ? <TossLoginPage /> : page)
+const webOnly = (page) => (IS_TOSS ? <Navigate to="/" replace /> : page)
 
 // 주소 → 탭 제목
 const TITLES = {
@@ -83,7 +90,7 @@ function App() {
 
   return (
     <>
-      <Header />
+      {!IS_TOSS && <Header />}
 
       <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<main className="page-loading" aria-busy="true">불러오는 중...</main>}>
@@ -95,32 +102,32 @@ function App() {
         <Route path="/stock" element={<StockPage />} />
         <Route path="/s/:code" element={<SharePage />} />
 
-        <Route path="/login" element={<UserLoginPage />} />
-        <Route path="/signup" element={<UserSignUpPage />} />
-        <Route path="/signup/consent" element={<OAuthConsentPage />} />
-        <Route path="/find" element={<UserFindPage />} />
+        <Route path="/login" element={login(<UserLoginPage />)} />
+        <Route path="/signup" element={login(<UserSignUpPage />)} />
+        <Route path="/signup/consent" element={login(<OAuthConsentPage />)} />
+        <Route path="/find" element={login(<UserFindPage />)} />
         <Route path="/mypage" element={<UserMyPage />} />
-        <Route path="/oauth/result" element={<UserOAuthResultPage />} />
+        <Route path="/oauth/result" element={login(<UserOAuthResultPage />)} />
 
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/status" element={<StatusPage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/app" element={<AppInstallPage />} />
+        <Route path="/app" element={webOnly(<AppInstallPage />)} />
 
-        <Route path="/admin" element={<AdminOpsPage />} />
-        <Route path="/admin/ops" element={<AdminOpsPage />} />
-        <Route path="/admin/stats" element={<AdminStatsPage />} />
-        <Route path="/admin/server" element={<AdminServerPage />} />
-        <Route path="/admin/api" element={<AdminApiPage />} />
-        <Route path="/admin/ai-cost" element={<AdminAiCostPage />} />
-        <Route path="/admin/inquiries" element={<AdminInquiriesPage />} />
-        <Route path="/admin/autofix" element={<AdminAutofixPage />} />
-        <Route path="/admin/errors" element={<AdminErrorsPage />} />
-        <Route path="/admin/selfcheck" element={<AdminSelfCheckPage />} />
-        <Route path="/admin/resets" element={<AdminResetsPage />} />
-        <Route path="/admin/qa" element={<AdminQaPage />} />
+        <Route path="/admin" element={webOnly(<AdminOpsPage />)} />
+        <Route path="/admin/ops" element={webOnly(<AdminOpsPage />)} />
+        <Route path="/admin/stats" element={webOnly(<AdminStatsPage />)} />
+        <Route path="/admin/server" element={webOnly(<AdminServerPage />)} />
+        <Route path="/admin/api" element={webOnly(<AdminApiPage />)} />
+        <Route path="/admin/ai-cost" element={webOnly(<AdminAiCostPage />)} />
+        <Route path="/admin/inquiries" element={webOnly(<AdminInquiriesPage />)} />
+        <Route path="/admin/autofix" element={webOnly(<AdminAutofixPage />)} />
+        <Route path="/admin/errors" element={webOnly(<AdminErrorsPage />)} />
+        <Route path="/admin/selfcheck" element={webOnly(<AdminSelfCheckPage />)} />
+        <Route path="/admin/resets" element={webOnly(<AdminResetsPage />)} />
+        <Route path="/admin/qa" element={webOnly(<AdminQaPage />)} />
 
         {RETIRED.map((p) => <Route key={p} path={p} element={<Navigate to="/" replace />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />

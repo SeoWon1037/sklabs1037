@@ -7,16 +7,19 @@
 // ============================================
 import { useSyncExternalStore } from 'react'
 
-let state = { ready: false, user: null, admin: false }
+import { IS_TOSS } from '../toss/env'
+
+let state = { ready: false, user: null, admin: false, couple: false }
 let adminFor = null   // 관리자 여부를 확인해 둔 회원 번호
+let coupleFor = null  // 커플 기능 사용 여부를 확인해 둔 회원 번호
 let seq = 0           // 늦게 도착한 예전 응답이 새 응답을 덮어쓰지 않게
 const listeners = new Set()
 
 // 바뀐 게 있을 때만 알림 (화면을 옮길 때마다 쓸데없이 다시 그리지 않게)
-function apply(user, admin) {
-  const same = state.ready && state.admin === admin && JSON.stringify(state.user) === JSON.stringify(user)
+function apply(user, admin, couple = state.couple) {
+  const same = state.ready && state.admin === admin && state.couple === couple && JSON.stringify(state.user) === JSON.stringify(user)
   if (same) return
-  state = { ready: true, user, admin }
+  state = { ready: true, user, admin, couple }
   listeners.forEach((l) => l())
 }
 
@@ -31,6 +34,19 @@ function checkAdmin(id) {
     .catch(() => {})
 }
 
+// 커플 기능을 쓸 수 있는 회원인지 (둘만 — 서버가 정함). 회원이 바뀔 때만 한 번 · 토스 미니앱에서는 안 씀
+function checkCouple(id) {
+  if (IS_TOSS) return
+  fetch('/api/couple/access')
+    .then((res) => res.json())
+    .then((r) => {
+      if (state.user?.id !== id) return
+      coupleFor = id
+      apply(state.user, state.admin, Boolean(r.allowed))
+    })
+    .catch(() => {})
+}
+
 export function refreshMe() {
   const mine = ++seq
   return fetch('/api/user/me')
@@ -38,10 +54,11 @@ export function refreshMe() {
     .then((data) => {
       if (mine !== seq) return
       const user = data.loggedIn ? data.user : null
-      apply(user, Boolean(user) && adminFor === user.id && state.admin)
+      apply(user, Boolean(user) && adminFor === user.id && state.admin, Boolean(user) && coupleFor === user.id && state.couple)
       if (user && adminFor !== user.id) checkAdmin(user.id)
+      if (user && coupleFor !== user.id) checkCouple(user.id)
     })
-    .catch(() => { if (mine === seq) apply(null, false) })   // 서버가 꺼져 있으면 로그아웃 상태로
+    .catch(() => { if (mine === seq) apply(null, false, false) })   // 서버가 꺼져 있으면 로그아웃 상태로
 }
 
 const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l) }

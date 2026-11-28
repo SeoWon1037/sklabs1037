@@ -2,6 +2,9 @@ package com.sklabs1037.sklabs1037.ops.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import com.sklabs1037.sklabs1037.user.controller.UserLoginController;
+import com.sklabs1037.sklabs1037.user.vo.UserLoginVO;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -20,6 +23,9 @@ public class RetiredGuard implements WebMvcConfigurer, HandlerInterceptor {
     private static final byte[] BODY = "{\"success\":false,\"retired\":true,\"message\":\"더 이상 제공하지 않는 기능이에요.\"}"
             .getBytes(StandardCharsets.UTF_8);
 
+    private static final byte[] PRIVATE_BODY = "{\"success\":false,\"message\":\"사용할 수 없는 기능이에요.\"}"
+            .getBytes(StandardCharsets.UTF_8);
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
 
@@ -30,7 +36,24 @@ public class RetiredGuard implements WebMvcConfigurer, HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
-        if (!ProductScope.retiredApi(request.getRequestURI())) return true;
+        String uri = request.getRequestURI();
+
+        // 둘만 쓰는 기능: 관리자 + 지정한 회원만 (그 밖에는 403). 어떤 회원이든 접근 여부 확인(access)은 통과
+        if (ProductScope.privateApi(uri) && !uri.equals("/api/couple/access")) {
+
+            HttpSession session = request.getSession(false);
+            UserLoginVO user = (session == null) ? null : (UserLoginVO) session.getAttribute(UserLoginController.LOGIN_USER);
+
+            if (user != null && ProductScope.canUsePrivate(user.getId(), user.getRole())) return true;
+
+            response.setStatus(403);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getOutputStream().write(PRIVATE_BODY);
+            return false;
+
+        }
+
+        if (!ProductScope.retiredApi(uri)) return true;
 
         response.setStatus(410);
         response.setContentType("application/json;charset=UTF-8");

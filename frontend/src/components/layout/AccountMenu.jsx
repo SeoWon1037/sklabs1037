@@ -14,7 +14,7 @@ import { isStandalone } from '../../pwa'
 import Icon from '../ui/Icon'
 import './AccountMenu.css'
 
-function AccountMenu({ user, admin }) {
+function AccountMenu({ user, admin, couple }) {
 
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -82,6 +82,13 @@ function AccountMenu({ user, admin }) {
               <span>내 정보</span>
               <Icon name="chevron" size={18} className="am-chev" />
             </Link>
+            {couple && (
+              <Link to="/couple" role="menuitem" className="am-item" onClick={close}>
+                <Icon name="heart" size={22} />
+                <span>커플</span>
+                <Icon name="chevron" size={18} className="am-chev" />
+              </Link>
+            )}
             {admin && (
               <Link to="/admin" role="menuitem" className="am-item" onClick={close}>
                 <Icon name="shield" size={22} />

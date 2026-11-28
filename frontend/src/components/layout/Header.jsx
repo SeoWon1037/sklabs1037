@@ -22,7 +22,7 @@ function Header() {
   const location = useLocation()
 
   // 로그인 상태 · 관리자 여부 (App이 화면마다 한 번 확인해서 lib/me.js에 담아 둠)
-  const { ready, user, admin } = useMe()
+  const { ready, user, admin, couple } = useMe()
 
   // 종목 화면은 넓게 쓰므로 상단바도 같은 폭으로
   const wide = location.pathname.startsWith('/stock')
@@ -51,7 +51,7 @@ function Header() {
           {ready && user && (
             <>
               <NotificationBell />
-              <AccountMenu user={user} admin={admin} />
+              <AccountMenu user={user} admin={admin} couple={couple} />
             </>
           )}
           {ready && !user && (

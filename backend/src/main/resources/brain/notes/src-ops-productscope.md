@@ -30,8 +30,8 @@ public final class ProductScope {
 
     // 닫은 API (앞부분이 같으면 막음)
     public static final List<String> RETIRED_API = List.of(
-            "/api/market", "/api/dm", "/api/couple", "/api/beauty", "/api/brain",
-            "/api/ai/", "/api/plans", "/api/voice", "/api/ideas", "/api/persona", "/api/quiz",
+            "/api/market", "/api/dm", "/api/beauty", "/api/brain",
+            "/api/ai/", "/api/voice", "/api/ideas", "/api/persona", "/api/quiz",
             "/api/duel", "/api/league", "/api/me/coach", "/api/briefing", "/api/invite",
             "/api/user/demo", "/api/stock/board", "/api/stock/brief", "/api/mock/diagnosis", "/api/fx",
             "/api/og/market");   // 중고거래 상품 공유 미리보기 (그때 샀더라면 미리보기 /api/og/whatif 는 남김)
@@ -39,8 +39,28 @@ public final class ProductScope {
     // 닫은 정기 작업 (스케줄 · 감시가 부르면 건너뜀, 관리자 수동 실행도 막음)
     public static final Set<String> RETIRED_JOBS = Set.of(
             "NEWS_SUMMARY", "MORNING_BRIEF", "AI_LEAGUE", "AI_IMPROVE", "NEWS_QUIZ", "WEEKLY_COACH",
-            "DUEL_SETTLE", "CALENDAR_ALERT", "DEMO_RESET", "VOICE_MORNING", "VOICE_CLOSE",
-            "PLAN_REMIND", "COUPLE_BIRTHDAY");
+            "DUEL_SETTLE", "CALENDAR_ALERT", "DEMO_RESET", "VOICE_MORNING", "VOICE_CLOSE");
+
+    // 둘만 쓰는 기능 (커플 · 함께하는 약속): 관리자 + 아래 회원만. 다른 회원은 403
+    public static final List<String> PRIVATE_API = List.of("/api/couple", "/api/plans");
+    public static final Set<Long> PRIVATE_USER_IDS = Set.of(7L);   // 7 = 삐뽀삐
+
+    public static boolean privateApi(String uri) {
+
+        if (uri == null) return false;
+        for (String p : PRIVATE_API) {
+            if (uri.equals(p) || uri.startsWith(p + "/")) return true;
+        }
+        return false;
+
+    }
+
+    public static boolean canUsePrivate(Long userId, String role) {
+
+        if (userId == null) return false;
+        return "ADMIN".equals(role) || PRIVATE_USER_IDS.contains(userId);
+
+    }
 
     public static boolean retiredApi(String uri) {
 

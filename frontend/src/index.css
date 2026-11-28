@@ -39,7 +39,7 @@ a {
 /* 회색 바탕 위에 흰 카드를 쓰는 화면 (홈 · 예측 · 모의투자 · 종목 · 그때 샀더라면 · 내 정보 · 로그인 · 약관)
    - 그 밖의 화면(관리자 · 문의 등)은 흰 바탕 그대로
    - 상단바 · 하단 정보가 같이 쓰는 값: --canvas(바탕색) · --hd-line(휴대폰 상단바 아래 선) · --ft-bg(하단 정보 바탕) */
-body:has(.ui-page, .mock-page, .stock-page, .wi-page, .mypage) { --canvas: var(--page); --hd-line: transparent; --ft-bg: transparent; }
+body:has(.ui-page, .mock-page, .stock-page, .wi-page, .mypage, .cp-page) { --canvas: var(--page); --hd-line: transparent; --ft-bg: transparent; }
 body { background: var(--canvas, var(--bg)); }
 @supports not selector(:has(*)) {
   /* :has()를 모르는 옛 브라우저: 흰 바탕 그대로 두고, 카드가 구분되게 선만 */

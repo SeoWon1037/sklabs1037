@@ -22,6 +22,7 @@ import { refreshMe } from './lib/me'
 const PredictPage = lazyPage(() => import('./pages/predict/PredictPage'))
 const MockTradePage = lazyPage(() => import('./pages/mock/MockTradePage'))
 const WhatIfPage = lazyPage(() => import('./pages/whatif/WhatIfPage'))
+const CouplePage = lazyPage(() => import('./pages/couple/CouplePage'))
 const StockPage = lazyPage(() => import('./pages/stock/StockPage'))
 const SharePage = lazyPage(() => import('./pages/share/SharePage'))
 const UserSignUpPage = lazyPage(() => import('./pages/user/UserSignUpPage'))
@@ -49,7 +50,7 @@ const AdminResetsPage = lazyPage(() => import('./pages/admin/AdminResetsPage'))
 const AdminQaPage = lazyPage(() => import('./pages/admin/AdminQaPage'))
 
 // 닫은 기능의 예전 주소 → 홈
-const RETIRED = ['/invest', '/market/*', '/messages', '/ai', '/couple', '/beauty', '/brain', '/plans', '/pc', '/ideas', '/persona', '/quiz', '/duel/*', '/league', '/calendar', '/activity', '/lotto', '/tree', '/translate']
+const RETIRED = ['/invest', '/market/*', '/messages', '/ai', '/beauty', '/brain', '/plans', '/pc', '/ideas', '/persona', '/quiz', '/duel/*', '/league', '/calendar', '/activity', '/lotto', '/tree', '/translate']
 
 // 앱인토스 빌드(IS_TOSS)에서만 다른 점
 // - 우리 상단바는 숨김 (토스 상단바를 씀) · 자체 로그인 화면은 토스 로그인 한 화면으로 · 앱 설치 · 관리자 화면은 홈으로
@@ -61,7 +62,7 @@ const TITLES = {
   '/': 'SKLabs · 주식 감 잡기', '/predict': '오를까 내릴까 · SKLabs', '/mock': '모의투자 · SKLabs', '/whatif': '그때 샀더라면 · SKLabs',
   '/stock': '종목 · SKLabs', '/mypage': '내 정보 · SKLabs', '/login': '로그인 · SKLabs', '/signup': '회원가입 · SKLabs',
   '/terms': '이용약관 · SKLabs', '/privacy': '개인정보처리방침 · SKLabs', '/support': '문의하기 · SKLabs', '/status': '서비스 상태 · SKLabs',
-  '/about': '만든 사람 · SKLabs', '/app': '앱 설치 · SKLabs', '/admin': '관리자 · SKLabs',
+  '/about': '만든 사람 · SKLabs', '/app': '앱 설치 · SKLabs', '/couple': '커플 · SKLabs', '/admin': '관리자 · SKLabs',
 }
 const titleOf = (pathname) => {
   if (TITLES[pathname]) return TITLES[pathname]
@@ -115,6 +116,7 @@ function App() {
         <Route path="/status" element={<StatusPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/app" element={webOnly(<AppInstallPage />)} />
+        <Route path="/couple" element={webOnly(<CouplePage />)} />   {/* 관리자 + 지정한 회원 둘만 (서버가 막음) */}
 
         <Route path="/admin" element={webOnly(<AdminOpsPage />)} />
         <Route path="/admin/ops" element={webOnly(<AdminOpsPage />)} />

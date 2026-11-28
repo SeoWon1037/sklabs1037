@@ -5,13 +5,14 @@ topics: spring, couple
 ## 요약
 💕 커플 맺기 (모두 로그인)
 
-클래스 5개 · API 12개 · DB 표 7개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/couple`
+클래스 5개 · API 13개 · DB 표 7개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/couple`
 
 ## API
 - GET /api/couple/photos → album()
 - POST /api/couple/photos → upload()
 - POST /api/couple/photos/{photoId}/delete → deletePhoto()
 - GET /api/couple/photos/{photoId}/image → image()
+- GET /api/couple/access → access()
 - GET /api/couple → mine()
 - GET /api/couple/summary → summary()
 - POST /api/couple/request → request()

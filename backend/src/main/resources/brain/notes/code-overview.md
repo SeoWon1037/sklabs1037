@@ -22,7 +22,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **brief** — 아침 브리핑 메일 Controller (마이페이지) (클래스 5 · API 3)
 - **calendar** — 📅 증시 일정 (로그인 없이 누구나) (클래스 5 · API 3)
 - **client** — 💸 AI 하루 한도를 다 썼거나 관리자가 긴급 정지 → Claude를 부르지 않음 (클래스 9)
-- **couple** — 💕 커플 맺기 (모두 로그인) (클래스 5 · API 12)
+- **couple** — 💕 커플 맺기 (모두 로그인) (클래스 5 · API 13)
 - **demo** — 🧪 로그인 없이 체험하기 (클래스 5 · API 1)
 - **dm** — 💬 1:1 메시지 (전부 로그인) (클래스 4 · API 9)
 - **duel** — ⚔️ 친구 대결 (클래스 4 · API 5)

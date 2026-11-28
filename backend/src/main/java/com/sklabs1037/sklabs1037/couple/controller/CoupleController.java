@@ -1,6 +1,7 @@
 package com.sklabs1037.sklabs1037.couple.controller;
 
 import com.sklabs1037.sklabs1037.couple.service.CouplePhotoService;
+import com.sklabs1037.sklabs1037.ops.config.ProductScope;
 import com.sklabs1037.sklabs1037.couple.service.CoupleService;
 import com.sklabs1037.sklabs1037.user.controller.UserLoginController;
 import com.sklabs1037.sklabs1037.user.vo.UserLoginVO;
@@ -90,6 +91,21 @@ public class CoupleController {
         response.setHeader("Cache-Control", "private, max-age=86400");
         response.setContentLength(data.length);
         response.getOutputStream().write(data);
+
+    }
+
+    // 이 회원이 커플 기능을 쓸 수 있는지 (로그인 전이면 false, 오류 아님) — 메뉴 표시용
+    @GetMapping("/access")
+    public ResponseEntity<Map<String, Object>> access(HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+        UserLoginVO user = (session == null) ? null : (UserLoginVO) session.getAttribute(UserLoginController.LOGIN_USER);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("success", true);
+        body.put("allowed", user != null && ProductScope.canUsePrivate(user.getId(), user.getRole()));
+
+        return ResponseEntity.ok(body);
 
     }
 

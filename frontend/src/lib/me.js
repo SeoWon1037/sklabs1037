@@ -1,0 +1,52 @@
+// ============================================
+// 로그인 상태 한 곳에서 (상단바 · 하단 탭 · 약관 동의 창이 같이 씀)
+// - App이 화면(주소)이 바뀔 때마다 refreshMe()를 한 번 부름 → GET /api/user/me 결과를 여기에 담아 두고 나눠 씀
+// - 관리자 여부(GET /api/admin/check)는 회원이 바뀔 때만 한 번 (예전에는 화면을 옮길 때마다 다시 물어봄)
+// - 로그인 안 한 사람에게는 로그인이 필요한 요청을 아예 보내지 않게, 부품들은 여기의 user를 보고 정함
+// - 쓰는 법: const { ready, user, admin } = useMe()   (ready = 한 번이라도 확인했는지)
+// ============================================
+import { useSyncExternalStore } from 'react'
+
+let state = { ready: false, user: null, admin: false }
+let adminFor = null   // 관리자 여부를 확인해 둔 회원 번호
+let seq = 0           // 늦게 도착한 예전 응답이 새 응답을 덮어쓰지 않게
+const listeners = new Set()
+
+// 바뀐 게 있을 때만 알림 (화면을 옮길 때마다 쓸데없이 다시 그리지 않게)
+function apply(user, admin) {
+  const same = state.ready && state.admin === admin && JSON.stringify(state.user) === JSON.stringify(user)
+  if (same) return
+  state = { ready: true, user, admin }
+  listeners.forEach((l) => l())
+}
+
+function checkAdmin(id) {
+  fetch('/api/admin/check')
+    .then((res) => res.json())
+    .then((check) => {
+      if (state.user?.id !== id) return
+      adminFor = id
+      apply(state.user, Boolean(check.admin))
+    })
+    .catch(() => {})
+}
+
+export function refreshMe() {
+  const mine = ++seq
+  return fetch('/api/user/me')
+    .then((res) => res.json())
+    .then((data) => {
+      if (mine !== seq) return
+      const user = data.loggedIn ? data.user : null
+      apply(user, Boolean(user) && adminFor === user.id && state.admin)
+      if (user && adminFor !== user.id) checkAdmin(user.id)
+    })
+    .catch(() => { if (mine === seq) apply(null, false) })   // 서버가 꺼져 있으면 로그아웃 상태로
+}
+
+const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l) }
+const snapshot = () => state
+
+export function useMe() {
+  return useSyncExternalStore(subscribe, snapshot)
+}

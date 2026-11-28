@@ -16,11 +16,13 @@ class ProductScopeTest {
         assertTrue(ProductScope.retiredApi("/api/ai/chat"));
         assertTrue(ProductScope.retiredApi("/api/stock/board/recent"));
         assertTrue(ProductScope.retiredApi("/api/user/demo"));
+        assertTrue(ProductScope.retiredApi("/api/og/market/12"));
 
         assertFalse(ProductScope.retiredApi("/api/marketplace-like"));   // 앞부분만 같은 다른 주소는 통과
         assertFalse(ProductScope.retiredApi("/api/mock/account"));
         assertFalse(ProductScope.retiredApi("/api/predict"));
         assertFalse(ProductScope.retiredApi("/api/whatif"));
+        assertFalse(ProductScope.retiredApi("/api/og/whatif"));
         assertFalse(ProductScope.retiredApi("/api/stock/detail"));
         assertFalse(ProductScope.retiredApi("/api/user/signup"));
         assertFalse(ProductScope.retiredApi("/api/user/consent"));

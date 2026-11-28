@@ -15,6 +15,7 @@ import HomePage from './pages/home/HomePage'
 import { Suspense, useEffect } from 'react'
 import { trackPage } from './track'
 import { lazyPage, preloadWhenIdle } from './lazyPage'
+import { refreshMe } from './lib/me'
 
 // 첫 화면(HomePage)만 처음에 같이 받고, 나머지 화면은 들어갈 때 받아옴 (lazyPage.js)
 const PredictPage = lazyPage(() => import('./pages/predict/PredictPage'))
@@ -65,6 +66,14 @@ function App() {
   const location = useLocation()
   useEffect(() => { trackPage(location.pathname) }, [location.pathname])
   useEffect(() => { document.title = titleOf(location.pathname) }, [location.pathname])
+
+  // 로그인 상태: 화면이 바뀔 때 한 번 확인해서 상단바 · 하단 탭 · 약관 동의 창이 같이 씀 (lib/me.js)
+  useEffect(() => { refreshMe() }, [location.pathname])
+  useEffect(() => {
+    const onUserUpdated = () => { refreshMe() }
+    window.addEventListener('sklabs:user-updated', onUserUpdated)
+    return () => window.removeEventListener('sklabs:user-updated', onUserUpdated)
+  }, [])
 
   // 하단 탭 화면은 한가할 때 미리 받아둠 (탭을 누르면 바로 뜨게)
   useEffect(() => {

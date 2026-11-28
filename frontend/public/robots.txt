@@ -4,6 +4,6 @@ Allow: /
 Disallow: /api/
 Disallow: /admin
 Disallow: /mypage
-Disallow: /messages
+Disallow: /signup/consent
 
 Sitemap: https://sklabs1037.com/sitemap.xml

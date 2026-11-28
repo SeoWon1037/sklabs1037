@@ -23,14 +23,26 @@ if "%MAX%"=="0" (
 echo [1/3] git pull mock-trade-%MAX%.bundle
 git pull mock-trade-%MAX%.bundle mock-trade
 if errorlevel 1 (
-  echo [FAIL] pull failed. Nothing was pushed. Send a screenshot of the lines above.
+  git merge --abort 2>nul
+  echo [FAIL] pull failed. Nothing was pushed. A half-done merge, if any, was cancelled.
+  echo Send a screenshot of the lines above.
   exit /b 1
 )
 
 echo [2/3] git push origin main
 git push origin main
 if errorlevel 1 (
-  echo [FAIL] push failed. The bundle file is kept. Send a screenshot of the lines above.
+  echo [FAIL] push failed. The bundle file is kept.
+  rem  If everything on this PC came from the bundle, go back to what GitHub has,
+  rem  so that a later bundle can be pulled without merge conflicts.
+  for /f %%a in ('git rev-parse HEAD') do set NOW=%%a
+  for /f %%b in ('git rev-parse FETCH_HEAD') do set GOT=%%b
+  if "!NOW!"=="!GOT!" (
+    echo Putting this PC back to the same state as GitHub.
+    git fetch origin
+    git reset --keep origin/main
+  )
+  echo Send a screenshot of the lines above.
   exit /b 1
 )
 

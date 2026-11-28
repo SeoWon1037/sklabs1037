@@ -25,7 +25,8 @@ public final class ProductScope {
             "/api/market", "/api/dm", "/api/couple", "/api/beauty", "/api/brain",
             "/api/ai/", "/api/plans", "/api/voice", "/api/ideas", "/api/persona", "/api/quiz",
             "/api/duel", "/api/league", "/api/me/coach", "/api/briefing", "/api/invite",
-            "/api/user/demo", "/api/stock/board", "/api/stock/brief", "/api/mock/diagnosis", "/api/fx");
+            "/api/user/demo", "/api/stock/board", "/api/stock/brief", "/api/mock/diagnosis", "/api/fx",
+            "/api/og/market");   // 중고거래 상품 공유 미리보기 (그때 샀더라면 미리보기 /api/og/whatif 는 남김)
 
     // 닫은 정기 작업 (스케줄 · 감시가 부르면 건너뜀, 관리자 수동 실행도 막음)
     public static final Set<String> RETIRED_JOBS = Set.of(

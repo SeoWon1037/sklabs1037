@@ -62,6 +62,14 @@ function UserMyPage() {
   // ✅ 혜택 알림 수신 동의 (null = 불러오는 중)
   const [marketing, setMarketing] = useState(null)
 
+  // 혜택 알림 수신 상태
+  const loadMarketing = () => {
+    fetch('/api/user/consent')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data?.success) setMarketing(Boolean(data.marketing)) })
+      .catch(() => {})
+  }
+
   // 처음 한 번: 내 정보
   useEffect(() => {
     fetch('/api/user/mypage')
@@ -74,6 +82,7 @@ function UserMyPage() {
         if (data.success) {
           setUser(data.user)
           setNickname(data.user.nickname ?? '')
+          loadMarketing()   // 로그인한 게 확인된 뒤에만 (로그인 전에는 요청을 보내지 않음)
         } else {
           setLoadError(data.message)
         }
@@ -81,13 +90,6 @@ function UserMyPage() {
       .catch(() => setLoadError('서버에 연결할 수 없습니다.'))
   }, [])
 
-  // 처음 한 번: 혜택 알림 수신 상태
-  useEffect(() => {
-    fetch('/api/user/consent')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data?.success) setMarketing(Boolean(data.marketing)) })
-      .catch(() => {})
-  }, [])
 
   const toggleMarketing = async () => {
     const next = !marketing

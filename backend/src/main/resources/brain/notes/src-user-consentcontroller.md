@@ -19,12 +19,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * ✅ 가입 동의 API (로그인한 회원)
  *
- *   GET  /api/user/consent              { version, needAgain: [필수 중 다시 동의할 것], marketing }
+ *   GET  /api/user/consent              { loggedIn, version, needAgain: [필수 중 다시 동의할 것], marketing } (로그인 전이면 loggedIn=false, 빈 목록)
  *   POST /api/user/consent              다시 동의 { agree: { AGE14, TERMS, PRIVACY, MARKETING } } — 필수가 빠지면 400
  *   POST /api/user/consent/marketing    혜택 알림 켜기/끄기 { agreed: true|false }
  *
@@ -38,12 +39,23 @@ public class ConsentController {
     @Autowired
     private ConsentService consentService;
 
+    // 로그인 안 했어도 오류가 아니라 loggedIn: false 로 정상 응답 (/api/user/me 와 같은 규칙 — 화면이 401을 만들지 않게)
     @GetMapping
     public ResponseEntity<Map<String, Object>> status(HttpServletRequest request) {
 
         Long userId = userId(request);
-        if (userId == null) return fail(HttpStatus.UNAUTHORIZED, "로그인이 필요해요.");
-        return ok(consentService.status(userId));
+
+        if (userId == null) {
+            Map<String, Object> guest = new HashMap<>();
+            guest.put("loggedIn", false);
+            guest.put("needAgain", List.of());
+            guest.put("marketing", false);
+            return ok(guest);
+        }
+
+        Map<String, Object> body = new HashMap<>(consentService.status(userId));
+        body.put("loggedIn", true);
+        return ok(body);
 
     }
 

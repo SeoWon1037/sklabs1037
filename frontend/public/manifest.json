@@ -1,21 +1,63 @@
 {
-  "name": "SKLabs - AI 챗봇 · 모의투자 · 중고거래",
+  "name": "SKLabs · 주식 감 잡기",
   "short_name": "SKLabs",
-  "description": "실제 시세로 답하는 AI 챗봇, 모의투자, 실시간 토론, 화장품 성분 분석",
+  "description": "진짜 돈 없이 실제 시세로 주식 감 잡기: 오를까 내릴까 예측, 모의투자, 그때 샀더라면",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#111113",
-  "theme_color": "#111113",
+  "background_color": "#17171c",
+  "theme_color": "#17171c",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "주식 종목", "url": "/stock", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "모의투자", "url": "/mock", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "중고거래", "url": "/market", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "오를까 내릴까",
+      "url": "/predict",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "모의투자",
+      "url": "/mock",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "그때 샀더라면",
+      "url": "/whatif",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

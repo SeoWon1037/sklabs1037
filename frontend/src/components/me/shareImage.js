@@ -3,6 +3,7 @@
 // - 화면의 카드와 같은 내용을 canvas에 직접 그림 (라이브러리 없이)
 // ============================================
 import { TYPES } from '../../lib/personaData'
+import { usd } from '../../lib/market'
 
 const W = 1080
 const H = 1350
@@ -212,7 +213,9 @@ export function drawWhatIfCard(r) {
 
   ctx.font = `500 36px ${FONT}`
   ctx.globalAlpha = 0.9
-  ctx.fillText(`산 날 종가 ${won(r.buyPrice)}  →  최근 종가 ${won(r.nowPrice)}`, 80, 1030)
+  // 🇺🇸 미국 종목은 달러 가격 + 환율 변화 (121)
+  const px = (v) => (r.currency === 'USD' ? usd(v) : won(v))
+  ctx.fillText(`산 날 종가 ${px(r.buyPrice)}  →  최근 종가 ${px(r.nowPrice)}${r.currency === 'USD' ? `  · 환율 ${Number(r.fxRate) >= 0 ? '+' : ''}${Number(r.fxRate).toFixed(1)}%` : ''}`, 80, 1030)
   if (r.bench) ctx.fillText(`같은 돈을 ${r.bench.name}에 넣었다면 ${Number(r.bench.rate) >= 0 ? '+' : ''}${Number(r.bench.rate).toFixed(2)}%`, 80, 1090)
   ctx.globalAlpha = 0.7
   ctx.font = `500 28px ${FONT}`

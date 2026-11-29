@@ -28,6 +28,7 @@ import java.util.TreeMap;
  * - 배당 · 세금 · 수수료는 넣지 않음
  *
  * 틀린 답을 내지 않기 위한 장치
+ * - 🇺🇸 미국 주식은 달러 시세를 그날 환율로 원화로 바꾼 뒤 같은 계산 (toKrw, 검사는 바꾸기 전 달러 시세로 US_MAX_UP · US_MAX_DOWN)
  * - 국내 주식은 하루에 ±30%까지만 움직일 수 있음 → 산 날 뒤로 이웃한 두 거래일의 종가가 그보다 크게 벌어지면
  *   액면분할 · 병합 · 감자처럼 "가격 기준이 바뀐 날"로 보고 계산하지 않음 (Broken 예외에 그 날짜와 다시 해볼 날짜를 담음)
  */
@@ -99,6 +100,17 @@ public final class WhatIfCalc {
      */
     public static Map<String, Object> calc(List<Point> points, LocalDate from, long amount) {
 
+        return calc(points, from, amount, MAX_UP, MAX_DOWN);
+
+    }
+
+    // 🇺🇸 미국 주식은 가격제한폭이 없음 → 하루 3배 넘게 오르거나 1/3 밑으로 떨어지면만 "가격 기준이 바뀐 날"로 봄 (수정주가라 분할은 이미 반영)
+    public static final BigDecimal US_MAX_UP = new BigDecimal("3");
+    public static final BigDecimal US_MAX_DOWN = new BigDecimal("0.33");
+
+    // 검사 없이 (이미 검사한 시세를 원화로 바꾼 뒤) — null이면 건너뜀
+    public static Map<String, Object> calc(List<Point> points, LocalDate from, long amount, BigDecimal maxUp, BigDecimal maxDown) {
+
         checkAmount(amount);
         if (from == null) throw new IllegalArgumentException("날짜를 골라주세요.");
         if (points == null || points.size() < 2) throw new IllegalArgumentException("이 종목은 아직 시세 기록이 부족해요.");
@@ -114,9 +126,9 @@ public final class WhatIfCalc {
         if (buy < 0 || buy >= last) throw new IllegalArgumentException("그 날짜 뒤로는 거래일이 하루도 지나지 않았어요. 더 이른 날짜를 골라주세요.");
 
         // 가격 기준이 바뀐 날 찾기 (가장 최근 것 기준으로 "이 날부터는 가능"을 알려줌)
-        for (int i = last; i > buy; i--) {
+        for (int i = last; maxUp != null && maxDown != null && i > buy; i--) {
             BigDecimal ratio = points.get(i).close().divide(points.get(i - 1).close(), 6, RoundingMode.HALF_UP);
-            if (ratio.compareTo(MAX_UP) > 0 || ratio.compareTo(MAX_DOWN) < 0) {
+            if (ratio.compareTo(maxUp) > 0 || ratio.compareTo(maxDown) < 0) {
                 throw new Broken(points.get(i).date(), points.get(i).date());
             }
         }
@@ -154,6 +166,29 @@ public final class WhatIfCalc {
         out.put("trough", spot(trough, money, b.close()));
         out.put("series", series(points, buy, last, money, b.close()));
         return out;
+
+    }
+
+    /**
+     * 🇺🇸 달러 종가 → 원화 종가 (그날 환율, 그날이 없으면 그 앞의 가장 가까운 날, 그것도 없으면 가장 이른 환율)
+     * - 이렇게 바꾼 원화 시세로 계산하면 "산 날 환율로 달러를 사서, 지금 환율로 원화로 바꾼" 결과가 됨 (환율 효과 포함)
+     */
+    public static List<Point> toKrw(List<Point> usd, TreeMap<LocalDate, BigDecimal> fx) {
+
+        List<Point> out = new ArrayList<>();
+        if (usd == null || fx == null || fx.isEmpty()) return out;
+        for (Point p : usd) {
+            BigDecimal rate = fxOn(fx, p.date());
+            out.add(new Point(p.date(), p.close().multiply(rate).setScale(4, RoundingMode.HALF_UP)));
+        }
+        return out;
+
+    }
+
+    public static BigDecimal fxOn(TreeMap<LocalDate, BigDecimal> fx, LocalDate day) {
+
+        Map.Entry<LocalDate, BigDecimal> e = fx.floorEntry(day);
+        return e != null ? e.getValue() : fx.firstEntry().getValue();
 
     }
 

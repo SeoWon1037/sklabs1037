@@ -32,7 +32,9 @@ const THEME_COLORS = {
   light: { text: '#6e7683', grid: '#f4f5f7', border: '#eceef1', ma: ['#16181c', '#a3aab5'] },
 }
 
-const formatPrice = (value) => Math.round(value).toLocaleString('ko-KR')
+const krwPrice = (value) => Math.round(value).toLocaleString('ko-KR')
+// 🇺🇸 달러 종목은 소수점 2자리 (121)
+const usdPrice = (value) => Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 // 거래량: 32,388,349 → 3,239만
 const formatVolume = (value) =>
@@ -67,7 +69,9 @@ const movingAverage = (candles, n) => {
   return result
 }
 
-function CandleChart({ candles, showMA, height = 480 }) {
+function CandleChart({ candles, showMA, height = 480, usd = false }) {
+
+  const formatPrice = usd ? usdPrice : krwPrice
 
   const containerRef = useRef(null)
   const { theme } = useTheme()
@@ -104,7 +108,8 @@ function CandleChart({ candles, showMA, height = 480 }) {
         tickMarkFormatter: tickFormatter,
       },
       crosshair: { mode: CrosshairMode.Normal },
-      localization: { locale: 'ko-KR', priceFormatter: formatPrice },
+      // 🇺🇸 달러 종목은 전체 포매터를 쓰지 않음 (거래량 칸까지 소수점이 붙어서) → 캔들 · 이동평균선에 소수점 2자리 priceFormat
+      localization: usd ? { locale: 'ko-KR' } : { locale: 'ko-KR', priceFormatter: formatPrice },
     })
 
     // ===== 위 칸(0번 칸): 캔들 =====
@@ -166,7 +171,7 @@ function CandleChart({ candles, showMA, height = 480 }) {
     // 화면을 떠나거나 데이터가 바뀌면 차트 정리
     return () => chart.remove()
 
-  }, [candles, showMA, theme])
+  }, [candles, showMA, theme, formatPrice, usd])
 
   // 범례: 마우스가 가리키는 캔들, 없으면 가장 최근
   const shown = hovered ?? candles[candles.length - 1]

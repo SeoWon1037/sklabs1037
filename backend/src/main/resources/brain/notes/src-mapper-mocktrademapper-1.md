@@ -44,6 +44,18 @@ links: code-mock
            AND S.SYMBOL  = #{symbol}
            AND S.USE_YN  = 'Y'
            AND S.DEL_DAY IS NULL
+           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')   -- 국내 종목만 (121)
+    </select>
+
+    <!-- 🇺🇸 미국 종목인지 (주문 막기) -->
+    <select id="isUsStock" resultType="boolean">
+        SELECT  EXISTS (
+                SELECT  1
+                  FROM T_STOCK S
+                 WHERE 1=1
+                   AND S.ID     = #{stockId}
+                   AND S.MARKET IN ('NYSE','NASDAQ','AMEX','US_ETC')
+        )
     </select>
 
     <!-- 주요 종목 (주문 칸 빠른 선택) -->
@@ -520,17 +532,4 @@ links: code-mock
               ,#{returnRate}
         )
         ON CONFLICT (USER_ID, SNAP_DATE) DO UPDATE
-           SET TOTAL_ASSET = EXCLUDED.TOTAL_ASSET
-              ,RETURN_RATE = EXCLUDED.RETURN_RATE
-              ,INS_DAY     = NOW()
-    </insert>
-
-    <!-- 내 기록 (오래된 날짜부터, 최근 1년) -->
-    <select id="selectSnapshots"
-            resultType="com.sklabs1037.sklabs1037.mock.vo.MockTradeVO">
-        SELECT  N.SNAP_DATE
-               ,N.TOTAL_ASSET
-               ,N.RETURN_RATE
-          FROM T_MOCK_SNAPSHOT N
-         WHERE 1=1
 ```

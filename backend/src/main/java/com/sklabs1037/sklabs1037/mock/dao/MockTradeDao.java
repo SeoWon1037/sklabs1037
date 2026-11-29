@@ -18,8 +18,11 @@ public interface MockTradeDao {
     // 종목 + 최근 종가 (필요한 종목만)
     List<MockTradeVO> selectStocksByIds(List<Long> stockIds);
 
-    // 종목코드 → 종목 번호 (없으면 null)
+    // 종목코드 → 종목 번호 (없으면 null) — 국내 종목만 (🇺🇸 미국 주식 모의투자는 아직 없음)
     Long selectStockIdBySymbol(String symbol);
+
+    // 🇺🇸 미국 종목인지 (달러 가격이라 원화 계좌로 주문하면 금액이 틀어짐 → 주문을 막음)
+    boolean isUsStock(Long stockId);
 
     // 주요 종목 번호들
     List<Long> selectFeaturedStockIds();

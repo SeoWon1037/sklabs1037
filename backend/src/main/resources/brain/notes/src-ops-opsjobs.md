@@ -46,7 +46,7 @@ public class OpsJobs {
 
     // 관리자 화면에서 직접 실행할 수 있는 작업
     public static final List<String> MANUAL_JOBS = List.of(
-            "STOCK_STALE", "STOCK_DAILY", "STOCK_STARTUP", "NEWS_COLLECT", "NEWS_SUMMARY", "MOCK_SNAPSHOT", "MORNING_BRIEF", "AI_LEAGUE", "AI_IMPROVE", "PREDICT_GRADE", "NEWS_QUIZ", "WEEKLY_COACH", "DUEL_SETTLE", "DAILY_IMPROVE", "CALENDAR_ALERT", "BACKUP_CHECK", "DEMO_RESET", "SEASON_CLOSE", "VOICE_MORNING", "PLAN_REMIND", "VOICE_CLOSE", "COUPLE_BIRTHDAY");
+            "STOCK_STALE", "STOCK_DAILY", "STOCK_DAILY_US", "STOCK_STARTUP", "NEWS_COLLECT", "NEWS_SUMMARY", "MOCK_SNAPSHOT", "MORNING_BRIEF", "AI_LEAGUE", "AI_IMPROVE", "PREDICT_GRADE", "NEWS_QUIZ", "WEEKLY_COACH", "DUEL_SETTLE", "DAILY_IMPROVE", "CALENDAR_ALERT", "BACKUP_CHECK", "DEMO_RESET", "SEASON_CLOSE", "VOICE_MORNING", "PLAN_REMIND", "VOICE_CLOSE", "COUPLE_BIRTHDAY");
 
     @Autowired
     private JobRunService jobRunService;
@@ -154,6 +154,12 @@ public class OpsJobs {
             // 평일 20:30 전 종목 수집
             case "STOCK_DAILY" -> () -> {
                 CollectResult r = stockCollectService.collectAll(dailyCount);
+                return JobOutcome.of(r.stocks(), r.failed(), r.summary());
+            };
+
+            // 🇺🇸 화~토 07:30 미국 전 종목 수집
+            case "STOCK_DAILY_US" -> () -> {
+                CollectResult r = stockCollectService.collectAllUs(dailyCount);
                 return JobOutcome.of(r.stocks(), r.failed(), r.summary());
             };
 

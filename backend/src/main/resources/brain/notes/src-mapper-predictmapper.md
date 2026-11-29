@@ -42,6 +42,7 @@ links: code-predict
            AND S.USE_YN        = 'Y'
            AND S.DEL_DAY       IS NULL
            AND S.SECURITY_TYPE = 'STOCK'
+           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')   -- 국내만 (미국은 달러라 시가총액 순서가 섞임, 채점 시각도 국내 장 기준)
            AND S.LAST_CLOSE         IS NOT NULL
            AND S.SHARES_OUTSTANDING IS NOT NULL
          ORDER BY S.LAST_CLOSE * S.SHARES_OUTSTANDING DESC

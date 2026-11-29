@@ -247,6 +247,7 @@ public class JobRunService {
 
     public static final Map<String, String> LABELS = Map.ofEntries(
             Map.entry("STOCK_DAILY", "시세 정기 수집"),
+            Map.entry("STOCK_DAILY_US", "미국 시세 정기 수집"),
             Map.entry("STOCK_STARTUP", "시세 시작 점검"),
             Map.entry("STOCK_STALE", "놓친 시세 따라잡기"),
             Map.entry("NEWS_COLLECT", "뉴스 수집"),

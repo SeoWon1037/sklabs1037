@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReturnChart from '../../components/mock/ReturnChart'
+import { isUs } from '../../lib/market'
 import './MockTradePage.css'
 import SeasonHall from '../../components/mock/SeasonHall'
 
@@ -220,7 +221,8 @@ function MockTradePage() {
     const timer = setTimeout(() => {
       fetch(`/api/stock/search?q=${encodeURIComponent(trimmed)}`)
         .then((res) => res.json())
-        .then((json) => { if (!ignore) setResults({ key: trimmed, items: json.success ? json.stocks : [] }) })
+        // 🇺🇸 미국 종목은 아직 모의투자를 할 수 없어서 검색 결과에서 뺌 (121)
+        .then((json) => { if (!ignore) setResults({ key: trimmed, items: json.success ? json.stocks.filter((x) => !isUs(x.market)) : [] }) })
         .catch(() => { if (!ignore) setResults({ key: trimmed, items: [] }) })
     }, 250)
     return () => { ignore = true; clearTimeout(timer) }

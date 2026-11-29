@@ -16,16 +16,31 @@ links: code-stock
 -->
 <mapper namespace="com.sklabs1037.sklabs1037.stock.dao.StockCollectDao">
 
+    <!--
+        지역 조건 (121 미국 주식): region = 'US' → 나스닥·뉴욕·아멕스 / 'KR' → 그 밖(코스피·코스닥 등) / 없으면 전체
+        - 예전 종목은 MARKET이 비어 있을 수 있어서 COALESCE로 국내로 봄
+    -->
+    <sql id="regionWhere">
+        <if test="region == 'US'">
+        AND MARKET IN ('NYSE','NASDAQ','AMEX','US_ETC')
+        </if>
+        <if test="region == 'KR'">
+        AND COALESCE(MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')
+        </if>
+    </sql>
+
     <!-- 수집 대상 종목 -->
     <select id="selectTargetStocks"
             resultType="com.sklabs1037.sklabs1037.stock.vo.StockCollectVO">
         SELECT  ID AS STOCK_ID
         ,SYMBOL
         ,NAME
+        ,MARKET
         FROM T_STOCK
         WHERE 1=1
         AND USE_YN = 'Y'
         AND DEL_DAY IS NULL
+        <include refid="regionWhere"/>
         ORDER BY ID
     </select>
 
@@ -35,6 +50,7 @@ links: code-stock
         SELECT  ID AS STOCK_ID
         ,SYMBOL
         ,NAME
+        ,MARKET
         FROM T_STOCK
         WHERE 1=1
         AND USE_YN = 'Y'
@@ -48,17 +64,19 @@ links: code-stock
         - 주요 종목 → 시가총액 큰 순
     -->
     <select id="selectStaleStocks"
-            parameterType="java.time.LocalDate"
             resultType="com.sklabs1037.sklabs1037.stock.vo.StockCollectVO">
         SELECT  ID AS STOCK_ID
         ,SYMBOL
         ,NAME
+        ,MARKET
         FROM T_STOCK
         WHERE 1=1
         AND USE_YN = 'Y'
         AND DEL_DAY IS NULL
-        AND (LAST_TRADE_DATE IS NULL OR LAST_TRADE_DATE &lt; #{expected})
-        ORDER BY (FEATURED_YN = 'Y') DESC
+        AND (LAST_TRADE_DATE IS NULL
+             OR LAST_TRADE_DATE &lt; CASE WHEN MARKET IN ('NYSE','NASDAQ','AMEX','US_ETC') THEN #{expectedUs}::DATE ELSE #{expected}::DATE END)
+        ORDER BY (MARKET IN ('NYSE','NASDAQ','AMEX','US_ETC')) ASC NULLS FIRST   -- 국내 먼저
+                ,(FEATURED_YN = 'Y') DESC
                 ,LAST_CLOSE * SHARES_OUTSTANDING DESC NULLS LAST
                 ,ID
     </select>
@@ -78,6 +96,7 @@ links: code-stock
         SELECT  S.ID AS STOCK_ID
         ,S.SYMBOL
         ,S.NAME
+        ,S.MARKET
         FROM T_STOCK S
         LEFT JOIN T_STOCK_PRICE P ON P.STOCK_ID = S.ID
         WHERE 1=1
@@ -91,8 +110,9 @@ links: code-stock
         ,S.MARKET
         ,S.SHARES_OUTSTANDING
         HAVING COUNT(P.ID) &lt; #{minRows}
-        -- 주요 종목 → 코스피 → 상장 주식 수 많은 순 (큰 종목부터 목록에 빨리 나오게)
-        ORDER BY (S.FEATURED_YN = 'Y') DESC
+        -- 국내 → 주요 종목 → 코스피 → 상장 주식 수 많은 순 (큰 종목부터 목록에 빨리 나오게)
+        ORDER BY (S.MARKET IN ('NYSE','NASDAQ','AMEX','US_ETC')) ASC NULLS FIRST
+                ,(S.FEATURED_YN = 'Y') DESC
                 ,(S.MARKET = 'KOSPI') DESC
                 ,S.SHARES_OUTSTANDING DESC NULLS LAST
                 ,S.ID
@@ -261,17 +281,28 @@ links: code-stock
     </update>
 
     <!-- 토스 종목 목록에 없는 종목 전부 빼기 (상장폐지 등) -->
-    <update id="deactivateMissing"
-            parameterType="java.util.List">
+    <update id="deactivateMissing">
         UPDATE T_STOCK
            SET USE_YN  = 'N'
               ,UPT_DAY = NOW()
          WHERE 1=1
            AND USE_YN = 'Y'
            AND DEL_DAY IS NULL
+           <include refid="regionWhere"/>
            AND SYMBOL NOT IN
-        <foreach collection="list" item="s" open="(" separator="," close=")">#{s}</foreach>
+        <foreach collection="symbols" item="s" open="(" separator="," close=")">#{s}</foreach>
     </update>
+
+    <!-- 시세 가격 칸 종류 (미국 가격 $189.25를 넣을 수 있는지: 정수 칸이면 소수점이 잘림) -->
+    <select id="selectPriceColumnType" resultType="java.util.LinkedHashMap">
+        SELECT  DATA_TYPE        AS "dataType"
+               ,NUMERIC_SCALE    AS "scale"
+          FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE 1=1
+           AND TABLE_NAME  = 't_stock_price'
+           AND COLUMN_NAME = 'close_price'
+         LIMIT 1
+    </select>
 
     <!-- 과거 시세를 받은 날 표시 -->
     <update id="markHistoryDone"

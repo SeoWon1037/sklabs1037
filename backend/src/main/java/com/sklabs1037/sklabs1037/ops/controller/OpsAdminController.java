@@ -46,6 +46,7 @@ public class OpsAdminController {
     // 화면에 보여줄 작업 순서 + 언제 도는지
     private static final List<String[]> JOB_SCHEDULE = List.of(
             new String[]{"STOCK_DAILY", "평일 20:30"},
+            new String[]{"STOCK_DAILY_US", "화~토 07:30 (미국 장 마감 뒤)"},
             new String[]{"STOCK_STARTUP", "서버 시작 시"},
             new String[]{"STOCK_STALE", "21:30 감시에서 / 수동"},
             new String[]{"NEWS_COLLECT", "30분마다"},

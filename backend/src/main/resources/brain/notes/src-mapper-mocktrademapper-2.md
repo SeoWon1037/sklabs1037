@@ -6,6 +6,19 @@ links: code-mock
 파일: backend/src/main/resources/mapper/MockTradeMapper.xml · 2/2
 
 ```xml
+           SET TOTAL_ASSET = EXCLUDED.TOTAL_ASSET
+              ,RETURN_RATE = EXCLUDED.RETURN_RATE
+              ,INS_DAY     = NOW()
+    </insert>
+
+    <!-- 내 기록 (오래된 날짜부터, 최근 1년) -->
+    <select id="selectSnapshots"
+            resultType="com.sklabs1037.sklabs1037.mock.vo.MockTradeVO">
+        SELECT  N.SNAP_DATE
+               ,N.TOTAL_ASSET
+               ,N.RETURN_RATE
+          FROM T_MOCK_SNAPSHOT N
+         WHERE 1=1
            AND N.USER_ID   = #{userId}
            AND N.SNAP_DATE <![CDATA[>=]]> CURRENT_DATE - 365
          ORDER BY N.SNAP_DATE

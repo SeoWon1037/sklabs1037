@@ -1,6 +1,8 @@
 package com.sklabs1037.sklabs1037.whatif.service;
 
+import com.sklabs1037.sklabs1037.client.FrankfurterClient;
 import com.sklabs1037.sklabs1037.client.TossApiClient;
+import com.sklabs1037.sklabs1037.stock.service.StockMarkets;
 import com.sklabs1037.sklabs1037.ops.service.UsageStatService;
 import com.sklabs1037.sklabs1037.whatif.dao.WhatIfDao;
 import com.sklabs1037.sklabs1037.whatif.service.WhatIfCalc.Point;
@@ -17,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -32,12 +35,19 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * 계산과 검증은 WhatIfCalc (순수 계산) — 가격 기준이 바뀐 날이 끼면 답을 내지 않음
  * 비교: 같은 날 같은 돈을 KODEX 200에 넣었다면 (계산이 안 되면 비교만 생략)
+ *
+ * 🇺🇸 미국 주식 (121)
+ * - 시세는 달러, 넣는 돈은 원 → 산 날 환율로 달러를 사고 지금 환율로 원화로 바꾼 값 (환율 효과 포함)
+ *   환율은 Frankfurter(유럽중앙은행 고시, 하루 한 번) USD→KRW 일별 값, 그날이 없으면(주말 · 휴일) 그 앞의 가장 가까운 날
+ * - 결과에 currency=USD, 달러 기준 수익률(rateUsd), 산 날 · 지금 환율(buyFx · nowFx), 환율 변화(fxRate)를 더함
+ * - 비교는 S&P 500 ETF(SPY, 없으면 VOO · IVV)에 같은 날 같은 돈 (환율도 같은 방식)
  */
 @Slf4j
 @Service
 public class WhatIfService {
 
     static final String BENCH_SYMBOL = "069500";       // KODEX 200
+    static final List<String> US_BENCH = List.of("SPY", "VOO", "IVV");   // 🇺🇸 S&P 500 ETF
     static final int PAGE_SIZE = 200;                   // 토스 일봉 한 번에 최대
     static final int MAX_PAGES = 8;                     // 한 종목에 200 × 8 = 1,600거래일 ≈ 6년 반
     static final int DAILY_FETCH_LIMIT = 600;           // 하루에 토스를 부르는 횟수 (쪽 단위)
@@ -56,6 +66,9 @@ public class WhatIfService {
 
     @Autowired
     private UsageStatService usageStatService;
+
+    @Autowired
+    private FrankfurterClient frankfurterClient;
 
     // 토스에서 받은 긴 시세 (next: 더 옛날을 받을 때 넘길 before, 더 없으면 null / pages: 지금까지 받은 쪽 수 / until: 이 시각까지 씀)
     private record Cached(List<Point> points, String next, int pages, long until) {
@@ -94,15 +107,21 @@ public class WhatIfService {
         Map<String, Object> stock = whatIfDao.selectStock(symbol);
         if (stock == null) throw new NoSuchElementException("없는 종목이에요. 종목을 다시 골라주세요.");
 
-        List<Point> points = history(symbol, num(stock.get("id")), from);
-        Map<String, Object> out = new LinkedHashMap<>(WhatIfCalc.calc(points, from, amount));
+        String market = stock.get("market") == null ? null : String.valueOf(stock.get("market"));
+        boolean us = StockMarkets.isUs(market);
+
+        List<Point> points = history(symbol, num(stock.get("id")), from, market);
+        Map<String, Object> out = new LinkedHashMap<>(us ? calcUs(points, from, amount) : WhatIfCalc.calc(points, from, amount));
+        out.put("currency", us ? "USD" : "KRW");
 
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("symbol", stock.get("symbol"));
         s.put("name", stock.get("name"));
         s.put("market", stock.get("market"));
         out.put("stock", s);
-        out.put("bench", symbol.equals(BENCH_SYMBOL) ? null : bench(LocalDate.parse(String.valueOf(out.get("buyDate"))), amount));
+        LocalDate buyDate = LocalDate.parse(String.valueOf(out.get("buyDate")));
+        out.put("bench", us ? benchUs(symbol, buyDate, amount)
+                : symbol.equals(BENCH_SYMBOL) ? null : bench(buyDate, amount));
 
         if (count) usageStatService.event("whatif");
         return out;
@@ -116,7 +135,7 @@ public class WhatIfService {
         Map<String, Object> stock = whatIfDao.selectStock(symbol);
         if (stock == null) throw new NoSuchElementException("점검용 종목(" + symbol + ")이 종목 표에 없어요.");
 
-        List<Point> points = history(symbol, num(stock.get("id")), from);
+        List<Point> points = history(symbol, num(stock.get("id")), from, stock.get("market") == null ? null : String.valueOf(stock.get("market")));
         Cached hit = cache.get(symbol);
 
         Map<String, Object> out = new LinkedHashMap<>();
@@ -128,13 +147,107 @@ public class WhatIfService {
 
     }
 
+    // ============================================
+    // 🇺🇸 미국: 달러 시세로 검사 · 달러 가격 → 그날 환율로 원화 시세 → 같은 계산
+    // ============================================
+    Map<String, Object> calcUs(List<Point> usd, LocalDate from, long amount) {
+
+        Map<String, Object> inUsd = WhatIfCalc.calc(usd, from, amount, WhatIfCalc.US_MAX_UP, WhatIfCalc.US_MAX_DOWN);
+        LocalDate buyDate = LocalDate.parse(String.valueOf(inUsd.get("buyDate")));
+        LocalDate nowDate = LocalDate.parse(String.valueOf(inUsd.get("nowDate")));
+
+        TreeMap<LocalDate, BigDecimal> fx = fxSeries(buyDate.minusDays(10));
+        Map<String, Object> out = new LinkedHashMap<>(WhatIfCalc.calc(WhatIfCalc.toKrw(usd, fx), from, amount, null, null));
+
+        // 가격은 달러 그대로 보여 줌 (원화로 바꾼 값은 지금 가치 · 차트에)
+        Map<LocalDate, BigDecimal> usdByDate = new LinkedHashMap<>();
+        for (Point p : usd) usdByDate.put(p.date(), p.close());
+        out.put("buyPrice", inUsd.get("buyPrice"));
+        out.put("nowPrice", inUsd.get("nowPrice"));
+        for (String key : List.of("peak", "trough")) {
+            if (out.get(key) instanceof Map<?, ?> m) {
+                @SuppressWarnings("unchecked") Map<String, Object> spot = new LinkedHashMap<>((Map<String, Object>) m);
+                BigDecimal price = usdByDate.get(LocalDate.parse(String.valueOf(spot.get("date"))));
+                if (price != null) spot.put("price", price);
+                out.put(key, spot);
+            }
+        }
+
+        BigDecimal buyFx = WhatIfCalc.fxOn(fx, buyDate);
+        BigDecimal nowFx = WhatIfCalc.fxOn(fx, nowDate);
+        out.put("rateUsd", inUsd.get("rate"));
+        out.put("buyFx", buyFx.setScale(2, java.math.RoundingMode.HALF_UP));
+        out.put("nowFx", nowFx.setScale(2, java.math.RoundingMode.HALF_UP));
+        out.put("fxRate", nowFx.divide(buyFx, 10, java.math.RoundingMode.HALF_UP).subtract(BigDecimal.ONE)
+                .multiply(BigDecimal.valueOf(100)).setScale(2, java.math.RoundingMode.HALF_UP));
+        return out;
+
+    }
+
+    // 같은 날 같은 돈을 S&P 500 ETF에 넣었다면 (계산할 수 없으면 null)
+    private Map<String, Object> benchUs(String symbol, LocalDate buyDate, long amount) {
+
+        for (String b : US_BENCH) {
+            if (b.equals(symbol)) return null;
+            try {
+                Map<String, Object> stock = whatIfDao.selectStock(b);
+                if (stock == null) continue;
+                Map<String, Object> r = calcUs(history(b, num(stock.get("id")), buyDate, String.valueOf(stock.get("market"))), buyDate, amount);
+                if (Boolean.TRUE.equals(r.get("clamped"))) return null;
+
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("name", stock.get("name"));
+                out.put("value", r.get("value"));
+                out.put("rate", r.get("rate"));
+                out.put("buyDate", r.get("buyDate"));
+                return out;
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+        return null;
+
+    }
+
+    // 💱 USD→KRW 일별 환율 (from부터, 메모리 6시간) — 못 받으면 계산할 수 없다고 알림
+    private TreeMap<LocalDate, BigDecimal> fxCache;
+    private LocalDate fxCacheFrom;
+    private long fxCacheUntil;
+
+    synchronized TreeMap<LocalDate, BigDecimal> fxSeries(LocalDate from) {
+
+        long now = System.currentTimeMillis();
+        if (fxCache != null && now < fxCacheUntil && !fxCacheFrom.isAfter(from)) return fxCache;
+
+        LocalDate start = fxCache != null && now < fxCacheUntil && fxCacheFrom.isBefore(from) ? fxCacheFrom : from;
+        TreeMap<LocalDate, BigDecimal> fx = new TreeMap<>();
+        try {
+            for (Map<String, Object> row : frankfurterClient.series("USD", List.of("KRW"), start)) {
+                Object d = row.get("date");
+                Object r = row.get("rate");
+                if (d == null || r == null) continue;
+                BigDecimal rate = new BigDecimal(String.valueOf(r));
+                if (rate.signum() > 0) fx.put(LocalDate.parse(String.valueOf(d).substring(0, 10)), rate);
+            }
+        } catch (Exception e) {
+            log.warn("환율(USD→KRW) 받기 실패: {}", e.getMessage());
+        }
+        if (fx.isEmpty()) throw new IllegalArgumentException("환율 정보를 불러오지 못해서 미국 주식은 지금 계산할 수 없어요. 잠시 후 다시 해보세요.");
+
+        fxCache = fx;
+        fxCacheFrom = start;
+        fxCacheUntil = now + CACHE_MS;
+        return fx;
+
+    }
+
     // 같은 날 같은 돈을 KODEX 200에 넣었다면 { name, value, rate, buyDate } (계산할 수 없으면 null)
     private Map<String, Object> bench(LocalDate buyDate, long amount) {
 
         try {
             Map<String, Object> stock = whatIfDao.selectStock(BENCH_SYMBOL);
             if (stock == null) return null;
-            Map<String, Object> r = WhatIfCalc.calc(history(BENCH_SYMBOL, num(stock.get("id")), buyDate), buyDate, amount);
+            Map<String, Object> r = WhatIfCalc.calc(history(BENCH_SYMBOL, num(stock.get("id")), buyDate, null), buyDate, amount);
             if (Boolean.TRUE.equals(r.get("clamped"))) return null;   // 같은 날부터 비교할 수 없으면 생략
 
             Map<String, Object> out = new LinkedHashMap<>();
@@ -154,6 +267,13 @@ public class WhatIfService {
     // ============================================
     List<Point> history(String symbol, Long stockId, LocalDate from) {
 
+        return history(symbol, stockId, from, null);
+
+    }
+
+    // market: 미국이면 토스 일봉의 날짜를 뉴욕 날짜로 (StockMarkets.tradeDates)
+    List<Point> history(String symbol, Long stockId, LocalDate from, String market) {
+
         List<Point> db = fromDb(stockId);   // 최근 값은 언제나 DB에서 새로 (매일 채워지는 값)
 
         long now = System.currentTimeMillis();
@@ -169,7 +289,7 @@ public class WhatIfService {
 
         // 처음이면 최신부터, 받던 게 있으면 그 앞 구간부터 이어서
         List<Point> have = hit == null ? List.of() : hit.points();
-        Collected got = collect((before) -> page(symbol, before), from, hit == null ? null : hit.next(), MAX_PAGES - (hit == null ? 0 : hit.pages()));
+        Collected got = collect((before) -> page(symbol, before), from, hit == null ? null : hit.next(), MAX_PAGES - (hit == null ? 0 : hit.pages()), market);
 
         List<Point> all = new ArrayList<>(have);
         all.addAll(got.points());
@@ -210,6 +330,12 @@ public class WhatIfService {
      */
     static Collected collect(PageFetcher fetcher, LocalDate from, String startBefore, int maxPages) {
 
+        return collect(fetcher, from, startBefore, maxPages, null);
+
+    }
+
+    static Collected collect(PageFetcher fetcher, LocalDate from, String startBefore, int maxPages, String market) {
+
         List<Point> all = new ArrayList<>();
         String before = startBefore;
         int pages = 0;
@@ -225,7 +351,7 @@ public class WhatIfService {
             if (page == null) break;
             pages++;
 
-            List<Point> points = toPoints(page.candles());
+            List<Point> points = toPoints(page.candles(), market);
             int had = WhatIfCalc.clean(all).size();
             all.addAll(points);
             List<Point> merged = WhatIfCalc.clean(all);
@@ -277,12 +403,19 @@ public class WhatIfService {
     // 토스 일봉 → 날짜 · 종가 (읽을 수 없는 줄은 건너뜀)
     static List<Point> toPoints(List<Map<String, Object>> candles) {
 
+        return toPoints(candles, null);
+
+    }
+
+    static List<Point> toPoints(List<Map<String, Object>> candles, String market) {
+
         List<Point> out = new ArrayList<>();
         if (candles == null) return out;
-        for (Map<String, Object> c : candles) {
+        List<LocalDate> dates = StockMarkets.tradeDates(candles.stream().map(c -> String.valueOf(c.get("timestamp"))).toList(), market);
+        for (int i = 0; i < candles.size(); i++) {
             try {
-                out.add(new Point(OffsetDateTime.parse(String.valueOf(c.get("timestamp"))).toLocalDate(),
-                        new BigDecimal(String.valueOf(c.get("closePrice")))));
+                if (dates.get(i) == null) continue;
+                out.add(new Point(dates.get(i), new BigDecimal(String.valueOf(candles.get(i).get("closePrice")))));
             } catch (RuntimeException e) {
                 // 날짜나 가격이 이상한 줄
             }
@@ -326,7 +459,8 @@ public class WhatIfService {
     static String symbol(String raw) {
 
         String s = raw == null ? "" : raw.strip().toUpperCase();
-        if (!s.matches("[0-9A-Z]{6}")) throw new IllegalArgumentException("종목을 골라주세요.");
+        // 국내 6자리 종목코드 또는 🇺🇸 미국 티커 (AAPL, BRK.B, BF-B)
+        if (!s.matches("[0-9A-Z]{6}") && !s.matches("[A-Z][A-Z0-9]{0,5}([.\\-][A-Z0-9]{1,3})?")) throw new IllegalArgumentException("종목을 골라주세요.");
         return s;
 
     }

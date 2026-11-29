@@ -117,12 +117,12 @@ public class StockMainServiceImpl implements IStockMainService {
             if (existing.isEmpty()) {
 
                 // 시세가 아직 없는 종목 → 지금 토스에서 받기
-                stockCollectService.collectHistoryNow(stock.getStockId(), stock.getSymbol());
+                stockCollectService.collectHistoryNow(stock.getStockId(), stock.getSymbol(), stock.getMarket());
 
             } else {
 
                 // 마지막 시세가 최근 거래일보다 오래됐으면 (정기 수집을 놓친 날) 최근 며칠치를 바로 받기
-                stockCollectService.refreshIfStale(stock.getStockId(), stock.getSymbol(), existing.get(existing.size() - 1).getTradeDate());
+                stockCollectService.refreshIfStale(stock.getStockId(), stock.getSymbol(), stock.getMarket(), existing.get(existing.size() - 1).getTradeDate());
 
             }
 

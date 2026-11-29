@@ -252,6 +252,7 @@ public class MockTradeServiceImpl implements IMockTradeService {
         if (!"BUY".equals(side) && !"SELL".equals(side)) throw new IllegalArgumentException("매수 / 매도를 선택해주세요.");
         if (quantity < 1) throw new IllegalArgumentException("수량은 1주 이상 입력해주세요.");
         if (quantity > MAX_ORDER_QUANTITY) throw new IllegalArgumentException("한 번에 " + won(MAX_ORDER_QUANTITY) + "주까지 주문할 수 있어요.");
+        if (mockTradeDao.isUsStock(stockId)) throw new IllegalArgumentException("미국 주식 모의투자는 준비 중이에요. 지금은 국내 주식만 주문할 수 있어요.");
 
         MockTradeVO stock = mockPriceService.getPrice(stockId);
         if (stock == null) throw new IllegalArgumentException("주문할 수 없는 종목입니다. (시세가 아직 없어요)");
@@ -451,8 +452,4 @@ public class MockTradeServiceImpl implements IMockTradeService {
 
     }
 
-    @Override
-    public List<Long> findExpiredOrderIds(LocalDate upTo) {
-
-        MockTradeVO param = new MockTradeVO();
 ```

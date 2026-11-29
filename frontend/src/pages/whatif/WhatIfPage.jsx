@@ -6,13 +6,18 @@
 //   액면분할처럼 가격 기준이 바뀐 날이 끼면 답 대신 "이 날부터 다시" 안내
 // - 공유 주소는 /api/og/whatif?… (카톡 미리보기에 결과가 보이게 서버가 만든 작은 페이지 → 열면 이 화면으로)
 // - 백엔드: GET /api/whatif?symbol=&from=&amount= , 종목 검색 GET /api/stock/search?q=
+// - 🇺🇸 미국 종목(121): 넣는 돈은 원, 산 날 환율로 달러를 사서 지금 환율로 바꾼 값 (currency=USD, buyFx · nowFx · fxRate · rateUsd)
 // ============================================
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { drawWhatIfCard, saveCanvas } from '../../components/me/shareImage'
+import { usd } from '../../lib/market'
 import './WhatIfPage.css'
 
 const PICKS = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['035420', 'NAVER'], ['035720', '카카오'], ['005380', '현대차'], ['069500', 'KODEX 200']]
+// 🇺🇸 미국
+const US_PICKS = [['NVDA', '엔비디아'], ['AAPL', '애플'], ['TSLA', '테슬라'], ['MSFT', '마이크로소프트'], ['GOOGL', '알파벳'], ['SPY', 'S&P 500 ETF']]
+const ALL_PICKS = [...PICKS, ...US_PICKS]
 const PERIODS = [['1m', '1달 전', 1], ['3m', '3달 전', 3], ['6m', '6달 전', 6], ['1y', '1년 전', 12], ['3y', '3년 전', 36], ['5y', '5년 전', 60]]
 const AMOUNTS = [[100000, '10만 원'], [1000000, '100만 원'], [10000000, '1,000만 원']]
 
@@ -170,6 +175,10 @@ function WhatIfPage() {
   const saveImage = () => saveCanvas(drawWhatIfCard(result), `sklabs-whatif-${result.stock.symbol}.png`, `${shareText} ${shareUrl}`)
 
   const up = result ? Number(result.profit) >= 0 : true
+  const isUsd = result?.currency === 'USD'
+  // 가격: 미국은 달러 그대로, 국내는 원
+  const price = (v) => (isUsd ? usd(v) : won(v))
+  const fxWon = (v) => `${Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`
 
   return (
     <main className="wi-page">
@@ -185,10 +194,16 @@ function WhatIfPage() {
             {PICKS.map(([symbol, name]) => (
               <button key={symbol} type="button" className={stock.symbol === symbol ? 'wi-chip-on' : ''} aria-pressed={stock.symbol === symbol} onClick={() => pick(symbol, name)}>{name}</button>
             ))}
-            {!PICKS.some(([symbol]) => symbol === stock.symbol) && <button type="button" className="wi-chip-on" aria-pressed="true">{stock.name || stock.symbol}</button>}
+            {!ALL_PICKS.some(([symbol]) => symbol === stock.symbol) && <button type="button" className="wi-chip-on" aria-pressed="true">{stock.name || stock.symbol}</button>}
+          </div>
+          <div className="wi-chips wi-chips-us" role="group" aria-label="미국 종목">
+            <span className="wi-chips-label">미국</span>
+            {US_PICKS.map(([symbol, name]) => (
+              <button key={symbol} type="button" className={stock.symbol === symbol ? 'wi-chip-on' : ''} aria-pressed={stock.symbol === symbol} onClick={() => pick(symbol, name)}>{name}</button>
+            ))}
           </div>
           <div className="wi-search">
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="다른 종목 검색 (이름이나 코드)" aria-label="종목 검색" maxLength={20} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="다른 종목 검색 (이름 · 코드 · 미국 티커)" aria-label="종목 검색" maxLength={20} />
             {keyword && found.length > 0 && (
               <ul className="wi-found">
                 {found.map((s) => (
@@ -250,11 +265,18 @@ function WhatIfPage() {
           <p className="wi-chart-cap"><span>{result.buyDate}</span><span>점선: 넣은 돈 {won(result.amount)}</span><span>{result.nowDate}</span></p>
 
           <dl className="wi-facts">
-            <div><dt>산 날 종가</dt><dd>{won(result.buyPrice)}<small>{result.buyDate}</small></dd></div>
-            <div><dt>최근 종가</dt><dd>{won(result.nowPrice)}<small>{result.nowDate}</small></dd></div>
+            <div><dt>산 날 종가</dt><dd>{price(result.buyPrice)}<small>{result.buyDate}</small></dd></div>
+            <div><dt>최근 종가</dt><dd>{price(result.nowPrice)}<small>{result.nowDate}</small></dd></div>
             <div><dt>가장 높았을 때</dt><dd>{won(result.peak.value)}<small>{result.peak.date}</small></dd></div>
             <div><dt>가장 낮았을 때</dt><dd>{won(result.trough.value)}<small>{result.trough.date}</small></dd></div>
           </dl>
+
+          {isUsd && (
+            <dl className="wi-facts wi-fx">
+              <div><dt>달러 기준 수익률</dt><dd className={Number(result.rateUsd) >= 0 ? 'wi-plus' : 'wi-minus'}>{signed(result.rateUsd)}<small>주가만</small></dd></div>
+              <div><dt>환율 변화</dt><dd className={Number(result.fxRate) >= 0 ? 'wi-plus' : 'wi-minus'}>{signed(result.fxRate)}<small>{fxWon(result.buyFx)} → {fxWon(result.nowFx)}</small></dd></div>
+            </dl>
+          )}
 
           {result.bench && (
             <p className="wi-bench">
@@ -271,7 +293,7 @@ function WhatIfPage() {
           {toast && <p className="wi-toast" role="status">{toast}</p>}
 
           <div className="wi-next">
-            <Link to="/mock" className="wi-btn">가상 3,000만 원으로 지금부터 해보기</Link>
+            <Link to="/mock" className="wi-btn">가상 3,000만 원으로 지금부터 해보기{isUsd ? ' (국내 주식)' : ''}</Link>
             <Link to={`/stock?symbol=${result.stock.symbol}`} className="wi-btn">{result.stock.name} 차트 보기</Link>
           </div>
         </section>
@@ -279,6 +301,7 @@ function WhatIfPage() {
 
       <p className="wi-foot">
         계산 방법: 고른 날(쉬는 날이면 그 뒤 첫 거래일)의 종가로 사서 가장 최근 거래일 종가로 계산해요. 소수점 주식까지 샀다고 가정하고, 배당 · 세금 · 수수료는 넣지 않았어요.
+        미국 주식은 산 날 환율(유럽중앙은행 고시 원/달러)로 달러를 사서 최근 환율로 원화로 바꾼 값이라 환율 변화도 들어가요. 환전 수수료는 넣지 않았어요.
         액면분할처럼 가격 기준이 바뀐 날이 끼어 있으면 틀린 답을 내지 않도록 계산하지 않아요. 과거 수익률이 앞으로의 수익을 뜻하지 않아요.
       </p>
     </main>

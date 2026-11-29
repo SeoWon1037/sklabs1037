@@ -49,6 +49,7 @@ links: code-stock
                AND T.USE_YN         = 'Y'
                AND T.DEL_DAY        IS NULL
                AND T.SECURITY_TYPE  = 'STOCK'
+               AND COALESCE(T.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')   -- 국내만 (원·달러 시가총액이 섞이지 않게)
                AND T.LAST_CLOSE     IS NOT NULL
                AND T.SHARES_OUTSTANDING IS NOT NULL
              ORDER BY T.LAST_CLOSE * T.SHARES_OUTSTANDING DESC
@@ -60,6 +61,7 @@ links: code-stock
            AND S.USE_YN     = 'Y'
            AND S.DEL_DAY    IS NULL
            AND S.LAST_CLOSE IS NOT NULL
+           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')
            AND (
                 S.FEATURED_YN = 'Y'
                 OR S.ID IN (SELECT ID FROM TOP_CAP)
@@ -77,13 +79,28 @@ links: code-stock
         <choose>
             <when test="marketFilter == 'ETF'">
            AND S.SECURITY_TYPE = 'ETF'
+           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')
             </when>
             <when test="marketFilter == 'KOSPI' or marketFilter == 'KOSDAQ'">
            AND S.SECURITY_TYPE = 'STOCK'
            AND S.MARKET        = #{marketFilter}
             </when>
+            <!-- 🇺🇸 미국 (121): 전체 / 나스닥 / 뉴욕 / ETF -->
+            <when test="marketFilter == 'US'">
+           AND S.SECURITY_TYPE IN ('STOCK', 'DEPOSITARY_RECEIPT', 'FOREIGN_STOCK')
+           AND S.MARKET        IN ('NYSE','NASDAQ','AMEX','US_ETC')
+            </when>
+            <when test="marketFilter == 'NASDAQ' or marketFilter == 'NYSE'">
+           AND S.SECURITY_TYPE IN ('STOCK', 'DEPOSITARY_RECEIPT', 'FOREIGN_STOCK')
+           AND S.MARKET        = #{marketFilter}
+            </when>
+            <when test="marketFilter == 'US_ETF'">
+           AND S.SECURITY_TYPE IN ('ETF', 'FOREIGN_ETF')
+           AND S.MARKET        IN ('NYSE','NASDAQ','AMEX','US_ETC')
+            </when>
             <otherwise>
            AND S.SECURITY_TYPE = 'STOCK'
+           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')
             </otherwise>
         </choose>
     </sql>
@@ -133,9 +150,10 @@ links: code-stock
            AND S.DEL_DAY IS NULL
            AND (
                 S.NAME   ILIKE '%' || #{query} || '%'
-                OR S.SYMBOL LIKE #{query} || '%'
+                OR S.SYMBOL LIKE UPPER(#{query}) || '%'
            )
-         ORDER BY (UPPER(S.NAME) = UPPER(#{query})) DESC
+         ORDER BY (S.SYMBOL = UPPER(#{query})) DESC            -- 🇺🇸 티커를 그대로 쳤으면 그 종목 먼저 (AAPL)
+                 ,(UPPER(S.NAME) = UPPER(#{query})) DESC
                  ,(S.NAME ILIKE #{query} || '%') DESC
                  ,(S.FEATURED_YN = 'Y') DESC
                  ,MARKET_CAP DESC NULLS LAST

@@ -42,7 +42,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **push** — 📲 휴대폰·PC 푸시 알림 (클래스 4 · API 5)
 - **qa** — 🤖 AI QA 봇 (클래스 5 · API 5)
 - **quiz** — 📰 오늘의 뉴스 퀴즈 (클래스 4 · API 2)
-- **stock** — 관리자: 토론방 신고 관리 (클래스 26 · API 22)
+- **stock** — 관리자: 토론방 신고 관리 (클래스 27 · API 22)
 - **support** — 📮 문의함 (클래스 4 · API 7)
 - **toss** — 📲 앱인토스(토스 미니앱) 화면이 우리 서버(/api)를 부를 수 있게 허용 (CORS) (클래스 1)
 - **translate** — 🌐 번역 (로그인 없이 누구나) (클래스 3 · API 1)

@@ -6,6 +6,9 @@ links: code-mock
 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 3/3
 
 ```java
+    public Map<String, Object> getQuote(String symbol) {
+
+        Long stockId = (symbol == null) ? null : mockTradeDao.selectStockIdBySymbol(symbol);
         MockTradeVO s = mockPriceService.getPrice(stockId);
 
         return (s == null) ? null : quoteRow(s);

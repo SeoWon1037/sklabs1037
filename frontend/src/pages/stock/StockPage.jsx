@@ -1,7 +1,8 @@
 // ============================================
 // 주식 종목 화면 (주소: /stock) — 토스증권 차트 화면 스타일, 넓은 화면
 // - 왼쪽: 🔍 검색창 + 종목 목록 (기본: 시가총액 상위 30 + 주요 종목, 현재가·등락률·미니 차트)
-//         검색하면 코스피·코스닥 전 종목(ETF 포함) 중에서 찾기
+//         검색하면 코스피·코스닥 전 종목(ETF 포함) + 🇺🇸 미국 종목(121) 중에서 찾기
+// - 🇺🇸 미국 종목: 탭 미국 · 나스닥 · 뉴욕 · 미국 ETF, 가격은 달러($), 모의 매수 · 가격 알림은 아직 국내만
 // - 오른쪽: 종목 헤더 + 탭 (차트·시세 / 종목정보 / 뉴스)
 // - 주소로 바로 열기: /stock?symbol=005930&tab=news
 // - 백엔드 API
@@ -20,14 +21,19 @@ import StockChart from '../../components/stock/StockChart'
 import CandleChart from '../../components/stock/CandleChart'
 import WatchStar from '../../components/stock/WatchStar'
 import PriceAlertPanel from '../../components/alert/PriceAlertPanel'
+import { isUs, marketName, priceText, priceUnit } from '../../lib/market'
 import './StockPage.css'
 
 // 목록 탭 (전체·코스피·코스닥은 주식만, ETF는 따로)
 const MARKET_TABS = [
-  { value: 'ALL', label: '전체' },
+  { value: 'ALL', label: '국내' },
   { value: 'KOSPI', label: '코스피' },
   { value: 'KOSDAQ', label: '코스닥' },
   { value: 'ETF', label: 'ETF' },
+  { value: 'US', label: '미국', us: true },
+  { value: 'NASDAQ', label: '나스닥', us: true },
+  { value: 'NYSE', label: '뉴욕', us: true },
+  { value: 'US_ETF', label: '미국 ETF', us: true },
 ]
 
 // 목록 정렬
@@ -63,6 +69,12 @@ const UP_COLOR = '#f0364a'
 const DOWN_COLOR = '#2563ff'
 
 const formatPrice = (value) => (value == null ? '-' : Math.round(Number(value)).toLocaleString('ko-KR'))
+// 🇺🇸 등락 금액: 미국은 소수점 2자리
+const signedPrice = (value, market) => {
+  const n = Number(value)
+  const text = isUs(market) ? Math.abs(n).toFixed(2) : Math.round(Math.abs(n)).toLocaleString('ko-KR')
+  return n > 0 ? `+${text}` : n < 0 ? `-${text}` : text
+}
 const changeClass = (value) => (Number(value) > 0 ? 'up' : Number(value) < 0 ? 'down' : '')
 const signed = (value, digits = 0) => {
   const n = Number(value)
@@ -351,6 +363,9 @@ function StockPage() {
   const rangeLow = daily.length ? Math.min(...daily.map((c) => c.low)) : null
   const avgVolume = daily.length ? daily.reduce((sum, c) => sum + c.volume, 0) / daily.length : null
   const periodReturn = daily.length > 1 ? ((latest.close - daily[0].close) / daily[0].close) * 100 : null
+  const stockMarket = ready ? detail.stock.market : null
+  const us = isUs(stockMarket)
+  const px = (v) => priceText(v, stockMarket)
 
   // 일별 시세 (최근 20일, 최신부터)
   const dailyRows = daily.slice(-21).map((c, i, arr) => {
@@ -382,7 +397,7 @@ function StockPage() {
                   type="button"
                   role="tab"
                   aria-selected={market === m.value}
-                  className={`stock-market-tab ${market === m.value ? 'stock-market-tab-active' : ''}`}
+                  className={`stock-market-tab ${market === m.value ? 'stock-market-tab-active' : ''} ${m.value === 'US' ? 'stock-market-tab-us' : ''}`}
                   onClick={() => changeMarket(m.value)}
                 >
                   {m.label}
@@ -433,7 +448,7 @@ function StockPage() {
                 >
                   <span className="stock-item-name">
                     <span>{watch.ids.includes(s.stockId) && <span className="watch-mark">★</span>}{s.name}</span>
-                    <small>{s.symbol}{s.securityType === 'ETF' && ' · ETF'}</small>
+                    <small>{s.symbol}{isUs(s.market) && ` · ${marketName(s.market)}`}{(s.securityType === 'ETF' || s.securityType === 'FOREIGN_ETF') && ' · ETF'}</small>
                   </span>
                   <span className="stock-item-chart">
                     {s.prices && (
@@ -441,7 +456,7 @@ function StockPage() {
                     )}
                   </span>
                   <span className="stock-item-price">
-                    {formatPrice(s.closePrice)}
+                    {priceText(s.closePrice, s.market)}
                     <small className={changeClass(s.changeAmount)}>
                       {s.changeRate == null ? '-' : `${signed(s.changeRate, 2)}%`}
                     </small>
@@ -473,19 +488,21 @@ function StockPage() {
                   <div className="detail-name">
                     {detail.stock.name}
                     <WatchStar active={watch.ids.includes(stockId)} onClick={() => toggleWatch(stockId)} />
-                    <span className="detail-code">{detail.stock.symbol} · {detail.stock.market}</span>
+                    <span className="detail-code">{detail.stock.symbol} · {marketName(detail.stock.market)}</span>
                   </div>
                   <div className="detail-price-row">
-                    <span className="detail-price">{formatPrice(latest?.close)}원</span>
+                    <span className="detail-price">{priceUnit(latest?.close, stockMarket)}</span>
                     {change !== null && (
                       <span className={`detail-change ${changeClass(change)}`}>
-                        {arrow(change)} {signed(change)} ({signed(changeRate, 2)}%)
+                        {arrow(change)} {signedPrice(change, stockMarket)} ({signed(changeRate, 2)}%)
                       </span>
                     )}
                     <span className="detail-date">
-                      {latest?.date === today.date && today.time < '15:30'
-                        ? `${latest.date} 장중 기준 (저녁 8시 반에 종가로 바뀌어요)`
-                        : `${latest?.date ?? ''} 종가 기준`}
+                      {us
+                        ? `${latest?.date ?? ''} 미국 종가 기준 (뉴욕 날짜)`
+                        : latest?.date === today.date && today.time < '15:30'
+                          ? `${latest.date} 장중 기준 (저녁 8시 반에 종가로 바뀌어요)`
+                          : `${latest?.date ?? ''} 종가 기준`}
                     </span>
                   </div>
                   {watchMsg && (
@@ -498,9 +515,12 @@ function StockPage() {
 
                 <div className="detail-side">
                   <dl className="detail-range">
-                    <div><dt>{daily.length}일 최고</dt><dd className="up">{formatPrice(rangeHigh)}</dd></div>
-                    <div><dt>{daily.length}일 최저</dt><dd className="down">{formatPrice(rangeLow)}</dd></div>
+                    <div><dt>{daily.length}일 최고</dt><dd className="up">{px(rangeHigh)}</dd></div>
+                    <div><dt>{daily.length}일 최저</dt><dd className="down">{px(rangeLow)}</dd></div>
                   </dl>
+                  {us ? (
+                    <p className="detail-us-note">미국 주식 모의투자 · 가격 알림은 준비 중이에요</p>
+                  ) : (
                   <div className="detail-actions">
                     <button
                       type="button"
@@ -513,11 +533,12 @@ function StockPage() {
                       모의 매수
                     </Link>
                   </div>
+                  )}
                 </div>
               </div>
 
               {/* 목표가 알림 창 */}
-              {alertOpen && latest && (
+              {alertOpen && latest && !us && (
                 <PriceAlertPanel
                   key={stockId}
                   stockId={stockId}
@@ -567,7 +588,7 @@ function StockPage() {
                       </button>
                     </div>
 
-                    <CandleChart candles={chartCandles} showMA={showMA} height={520} />
+                    <CandleChart candles={chartCandles} showMA={showMA} height={520} usd={us} />
                   </div>
 
                   <div className="daily-box">
@@ -589,12 +610,12 @@ function StockPage() {
                         {dailyRows.map((r) => (
                           <tr key={r.date}>
                             <td>{r.date.slice(5).replace('-', '.')}</td>
-                            <td className={changeClass(r.change)}>{formatPrice(r.close)}</td>
-                            <td className={changeClass(r.change)}>{arrow(r.change)} {formatPrice(Math.abs(r.change))}</td>
+                            <td className={changeClass(r.change)}>{px(r.close)}</td>
+                            <td className={changeClass(r.change)}>{arrow(r.change)} {px(Math.abs(r.change))}</td>
                             <td className={changeClass(r.change)}>{signed(r.rate, 2)}%</td>
-                            <td>{formatPrice(r.open)}</td>
-                            <td>{formatPrice(r.high)}</td>
-                            <td>{formatPrice(r.low)}</td>
+                            <td>{px(r.open)}</td>
+                            <td>{px(r.high)}</td>
+                            <td>{px(r.low)}</td>
                             <td>{formatPrice(r.volume)}</td>
                           </tr>
                         ))}
@@ -608,7 +629,7 @@ function StockPage() {
               {tab === 'info' && (
                 <div className="info-box">
                   <div className="info-stats">
-                    <div className="info-stat"><span>시장</span><strong>{detail.stock.market}</strong></div>
+                    <div className="info-stat"><span>시장</span><strong>{marketName(detail.stock.market)}{us && ' · 달러'}</strong></div>
                     <div className="info-stat">
                       <span>{daily.length}거래일 수익률</span>
                       <strong className={changeClass(periodReturn)}>{periodReturn === null ? '-' : `${signed(periodReturn, 2)}%`}</strong>

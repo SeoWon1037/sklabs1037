@@ -60,7 +60,7 @@ topics: spring, mock
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/dao/MockTradeDao.java
 - 모의투자 Dao
 - 메서드 이름 = MockTradeMapper.xml의 id
-- 메서드: selectStocksByIds · selectStockIdBySymbol · selectFeaturedStockIds · insertAccount · selectAccount · selectAccountForUpdate · updateCash · resetAccount · selectHoldings · selectHolding · upsertHolding · deleteHolding · deleteAllHoldings · insertTrade · selectTrades · countTrades · deleteAllTrades · insertOrder · selectOrder · selectOrderForUpdate · updateOrderStatus · selectPendingOrders · countPendingOrders · sumPendingSellQuantity · sumPendingCash · selectMatchableOrders · selectExpiredOrders · deleteAllOrders · selectRankingAccounts · selectRankingHoldings · upsertSnapshot · selectSnapshots · insertSeasonWinner · selectSeasons · selectBenchmarkPrices · deleteSnapshots
+- 메서드: selectStocksByIds · selectStockIdBySymbol · isUsStock · selectFeaturedStockIds · insertAccount · selectAccount · selectAccountForUpdate · updateCash · resetAccount · selectHoldings · selectHolding · upsertHolding · deleteHolding · deleteAllHoldings · insertTrade · selectTrades · countTrades · deleteAllTrades · insertOrder · selectOrder · selectOrderForUpdate · updateOrderStatus · selectPendingOrders · countPendingOrders · sumPendingSellQuantity · sumPendingCash · selectMatchableOrders · selectExpiredOrders · deleteAllOrders · selectRankingAccounts · selectRankingHoldings · upsertSnapshot · selectSnapshots · insertSeasonWinner · selectSeasons · selectBenchmarkPrices · deleteSnapshots
 
 ### ResetRequestDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/dao/ResetRequestDao.java

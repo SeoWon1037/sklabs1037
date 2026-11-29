@@ -9,9 +9,11 @@ import { useId, useState } from 'react'
 // 가로 좌표 기준 크기 (실제 화면 폭에 맞게 늘어남)
 const W = 600
 
-const formatPrice = (value) => Number(value).toLocaleString('ko-KR')
+import { priceUnit } from '../../lib/market'
 
-function StockChart({ points, height = 60, detailed = false, color = '#2563ff' }) {
+function StockChart({ points, height = 60, detailed = false, color = '#2563ff', market }) {
+
+  const formatPrice = (value) => priceUnit(value, market).replace(/원$/, '')
 
   // 그라데이션 id가 차트끼리 겹치지 않게 (특수문자는 제거)
   const gradientId = `grad-${useId().replace(/[^a-zA-Z0-9-_]/g, '')}`
@@ -83,7 +85,7 @@ function StockChart({ points, height = 60, detailed = false, color = '#2563ff' }
           />
           <div className="chart-tooltip" style={{ left: `${Math.min(Math.max(hoverLeft, 12), 88)}%` }}>
             <span>{hovered.date}</span>
-            <strong>{formatPrice(hovered.close)}원</strong>
+            <strong>{priceUnit(hovered.close, market)}</strong>
           </div>
         </>
       )}

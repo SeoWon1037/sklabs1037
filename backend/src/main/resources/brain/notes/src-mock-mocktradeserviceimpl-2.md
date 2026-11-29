@@ -6,6 +6,10 @@ links: code-mock
 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 2/3
 
 ```java
+    @Override
+    public List<Long> findExpiredOrderIds(LocalDate upTo) {
+
+        MockTradeVO param = new MockTradeVO();
         param.setOrderDate(upTo);
 
         return mockTradeDao.selectExpiredOrders(param).stream().map(MockTradeVO::getOrderId).toList();
@@ -511,7 +515,4 @@ links: code-mock
     }
 
     @Override
-    public Map<String, Object> getQuote(String symbol) {
-
-        Long stockId = (symbol == null) ? null : mockTradeDao.selectStockIdBySymbol(symbol);
 ```

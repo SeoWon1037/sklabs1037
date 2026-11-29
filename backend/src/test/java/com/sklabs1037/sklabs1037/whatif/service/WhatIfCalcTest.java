@@ -235,6 +235,11 @@ class WhatIfCalcTest {
         assertEquals("005930", WhatIfService.symbol(" 005930 "));
         assertEquals("0001A0", WhatIfService.symbol("0001a0"));
         assertThrows(IllegalArgumentException.class, () -> WhatIfService.symbol("삼성전자"));
+        assertEquals("AAPL", WhatIfService.symbol(" aapl "));      // 🇺🇸 미국 티커
+        assertEquals("BRK.B", WhatIfService.symbol("brk.b"));
+        assertEquals("BF-B", WhatIfService.symbol("BF-B"));
+        assertThrows(IllegalArgumentException.class, () -> WhatIfService.symbol("AAPL;DROP"));
+        assertThrows(IllegalArgumentException.class, () -> WhatIfService.symbol(""));
         assertThrows(IllegalArgumentException.class, () -> WhatIfService.symbol(null));
         assertEquals("2021-11-10", WhatIfService.date("2021-11-10", today).toString());
         assertThrows(IllegalArgumentException.class, () -> WhatIfService.date("2026-11-10", today));   // 오늘
@@ -355,6 +360,61 @@ class WhatIfCalcTest {
         WhatIfService.Collected got = WhatIfService.collect(stuck, LocalDate.parse("2015-01-01"), null, 8);
         assertEquals(2, calls[0]);
         assertEquals(200, got.points().size());
+
+    }
+
+    // ===== 🇺🇸 미국 (121) =====
+    private static Point pd(String day, String close) {
+        return new Point(LocalDate.parse(day), new BigDecimal(close));
+    }
+
+    @Test
+    void 미국_달러_시세를_그날_환율로_원화() {
+
+        java.util.TreeMap<LocalDate, BigDecimal> fx = new java.util.TreeMap<>();
+        fx.put(LocalDate.parse("2026-01-02"), new BigDecimal("1300"));
+        fx.put(LocalDate.parse("2026-01-09"), new BigDecimal("1400"));   // 그 사이 날은 앞의 가장 가까운 날
+
+        List<Point> usd = List.of(pd("2026-01-05", "100"), pd("2026-01-08", "110"), pd("2026-01-12", "120"));
+        List<Point> krw = WhatIfCalc.toKrw(usd, fx);
+        assertEquals(0, new BigDecimal("130000").compareTo(krw.get(0).close()));
+        assertEquals(0, new BigDecimal("143000").compareTo(krw.get(1).close()));
+        assertEquals(0, new BigDecimal("168000").compareTo(krw.get(2).close()));
+
+        // 환율보다 이른 날은 가장 이른 환율
+        assertEquals(0, new BigDecimal("1300").compareTo(WhatIfCalc.fxOn(fx, LocalDate.parse("2025-12-01"))));
+
+        // 130만 원 → 100달러에 10주 어치(=1,000달러) → 120달러 × 1,400원 = 168만 원 (주가 +20%, 환율 +7.7%)
+        Map<String, Object> r = WhatIfCalc.calc(krw, LocalDate.parse("2026-01-05"), 1_300_000, null, null);
+        assertEquals(1_680_000L, r.get("value"));
+        assertEquals(new BigDecimal("29.23"), r.get("rate"));
+
+    }
+
+    @Test
+    void 미국은_하루_30퍼센트가_넘어도_계산() {
+
+        // 국내 기준(±30%)이면 막히지만 미국 기준(3배 · 1/3)에서는 계산
+        List<Point> pts = weekdays(100, 150, 160);
+        assertThrows(WhatIfCalc.Broken.class, () -> WhatIfCalc.calc(pts, LocalDate.parse("2026-01-05"), 1_000_000));
+        Map<String, Object> r = WhatIfCalc.calc(pts, LocalDate.parse("2026-01-05"), 1_000_000, WhatIfCalc.US_MAX_UP, WhatIfCalc.US_MAX_DOWN);
+        assertEquals(1_600_000L, r.get("value"));
+
+        // 하루에 4배 → 미국 기준으로도 막힘 (분할 반영이 안 된 이상한 값)
+        List<Point> odd = weekdays(100, 400, 410);
+        assertThrows(WhatIfCalc.Broken.class, () -> WhatIfCalc.calc(odd, LocalDate.parse("2026-01-05"), 1_000_000, WhatIfCalc.US_MAX_UP, WhatIfCalc.US_MAX_DOWN));
+
+    }
+
+    @Test
+    void 미국_일봉은_뉴욕_날짜로() {
+
+        List<Map<String, Object>> candles = List.of(
+                new HashMap<>(Map.of("timestamp", "2026-11-25T23:30:00+09:00", "closePrice", "189.25")),
+                new HashMap<>(Map.of("timestamp", "2026-11-24T23:30:00+09:00", "closePrice", "187.5")));
+        List<Point> pts = WhatIfService.toPoints(candles, "NASDAQ");
+        assertEquals("2026-11-24", pts.get(0).date().toString());
+        assertEquals(0, new BigDecimal("189.25").compareTo(pts.get(1).close()));
 
     }
 }

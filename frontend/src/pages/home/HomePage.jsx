@@ -295,8 +295,9 @@ function ProfileCard({ me, predict, ranking }) {
 
   const stat = predict?.me
   const rank = ranking?.me?.rank
+  const acc = stat?.accuracy != null ? Math.round(stat.accuracy) : null
 
-  // 132-1: 이름 → 메뉴(내 정보 · 관리자 · 로그아웃) → 숫자 3칸 (오늘 할 일 목록은 뺌, 숫자 칸이 남는 높이를 채움)
+  // 135 · 138: 이름 → 메뉴(내 정보 · 관리자 · 로그아웃) → 내 기록 세 줄 (오늘 할 일 목록은 뺌)
   return (
     <aside className="ui-card hm-profile" aria-label="내 정보">
       <div className="hm-me">
@@ -313,11 +314,25 @@ function ProfileCard({ me, predict, ranking }) {
         <button type="button" onClick={logout}>로그아웃</button>
       </nav>
 
-      <dl className="hm-stats">
-        <div><dt>예측 적중</dt><dd className="ui-num">{stat?.accuracy != null ? <>{Math.round(stat.accuracy)}<small>%</small></> : '-'}</dd></div>
-        <div><dt>연속 적중</dt><dd className="ui-num">{stat ? <>{stat.streak}<small>개</small></> : '-'}</dd></div>
-        <div><dt>이번 주</dt><dd className="ui-num">{rank ? <>{rank}<small>위</small></> : '-'}</dd></div>
-      </dl>
+      {/* 내 기록 세 줄 (아이콘 · 이름 · 값), 줄들이 남는 높이를 나눠 가짐 */}
+      <ul className="hm-stats">
+        <li>
+          <i className="hm-st-ico hit" aria-hidden="true"><Icon name="target" size={18} /></i>
+          <span className="hm-st-label">예측 적중률<small>지금까지 맞힌 비율</small></span>
+          <b className="ui-num">{acc != null ? <>{acc}<small>%</small></> : '-'}</b>
+          {acc != null && <span className="hm-st-bar" aria-hidden="true"><i style={{ width: `${acc}%` }} /></span>}
+        </li>
+        <li>
+          <i className="hm-st-ico streak" aria-hidden="true"><Icon name="check" size={18} strokeWidth={2.6} /></i>
+          <span className="hm-st-label">연속 적중<small>틀리기 전까지 이어진 수</small></span>
+          <b className="ui-num">{stat ? <>{stat.streak}<small>개</small></> : '-'}</b>
+        </li>
+        <li>
+          <i className="hm-st-ico rank" aria-hidden="true"><Icon name="bars" size={18} /></i>
+          <span className="hm-st-label">이번 주 순위<small>{ranking?.participants ? `${ranking.participants}명 중` : '모의투자 수익률'}</small></span>
+          <b className="ui-num">{rank ? <>{rank}<small>위</small></> : '-'}</b>
+        </li>
+      </ul>
     </aside>
   )
 }

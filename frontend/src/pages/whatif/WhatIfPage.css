@@ -75,7 +75,11 @@
 .wi-btn-primary:hover { filter: none; background: #e9ebee; }
 .wi-error .wi-btn { background: var(--primary); color: var(--primary-text); }
 .wi-toast { margin: 10px 0 0; color: var(--hero-sub); font-size: 13px; }
-.wi-foot { margin: 20px 4px 0; color: var(--text-muted); font-size: 12px; line-height: 1.7; }
+.wi-foot { margin: 16px 0 0; padding: 16px 20px; border-radius: var(--radius); background: var(--bg); color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+.wi-foot h2 { margin: 0 0 6px; color: var(--text-sub); font-size: 13px; font-weight: 700; }
+.wi-foot ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.wi-foot li { position: relative; padding-left: 10px; }
+.wi-foot li::before { content: '·'; position: absolute; left: 0; }
 
 @media (max-width: 640px) {
   .wi-value { font-size: 36px; }
@@ -88,5 +92,6 @@
 @media (min-width: 641px) {
   .wi-page { padding-top: 12px; }
   .wi-form { padding: 24px; }
+  .wi-foot { padding: 18px 24px; }
   .wi-result { padding: 28px 24px 24px; }
 }

@@ -6,6 +6,21 @@ links: code-mock
 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 3/3
 
 ```java
+        row.put("name", s.getName());
+        row.put("price", s.getPrice());
+        row.put("priceSource", s.getPriceSource());
+        row.put("priceTime", s.getPriceTime());
+        row.put("market", s.getMarket());
+        if (s.getUsdPrice() != null) {
+            row.put("usdPrice", s.getUsdPrice());
+            row.put("fxRate", s.getFxRate());
+        }
+
+        return row;
+
+    }
+
+    @Override
     public Map<String, Object> getQuote(String symbol) {
 
         Long stockId = (symbol == null) ? null : mockTradeDao.selectStockIdBySymbol(symbol);

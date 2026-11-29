@@ -28,6 +28,7 @@ links: code-mock
                ,S.NAME
                ,S.LAST_TRADE_DATE AS TRADE_DATE
                ,S.LAST_CLOSE      AS CLOSE_PRICE
+               ,S.MARKET
           FROM T_STOCK S
          WHERE 1=1
            AND S.DEL_DAY IS NULL       -- USE_YN은 안 봄: 상장폐지로 수집에서 빠진 종목도 이미 산 건 마지막 종가로 평가
@@ -44,10 +45,9 @@ links: code-mock
            AND S.SYMBOL  = #{symbol}
            AND S.USE_YN  = 'Y'
            AND S.DEL_DAY IS NULL
-           AND COALESCE(S.MARKET, 'KOSPI') NOT IN ('NYSE','NASDAQ','AMEX','US_ETC')   -- 국내 종목만 (121)
     </select>
 
-    <!-- 🇺🇸 미국 종목인지 (주문 막기) -->
+    <!-- 🇺🇸 미국 종목인지 (127: 지정가 주문만 막음 — 미국은 시장가만) -->
     <select id="isUsStock" resultType="boolean">
         SELECT  EXISTS (
                 SELECT  1
@@ -532,4 +532,5 @@ links: code-mock
               ,#{returnRate}
         )
         ON CONFLICT (USER_ID, SNAP_DATE) DO UPDATE
+           SET TOTAL_ASSET = EXCLUDED.TOTAL_ASSET
 ```

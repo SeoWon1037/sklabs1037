@@ -6,7 +6,6 @@ links: code-mock
 파일: backend/src/main/resources/mapper/MockTradeMapper.xml · 2/2
 
 ```xml
-           SET TOTAL_ASSET = EXCLUDED.TOTAL_ASSET
               ,RETURN_RATE = EXCLUDED.RETURN_RATE
               ,INS_DAY     = NOW()
     </insert>

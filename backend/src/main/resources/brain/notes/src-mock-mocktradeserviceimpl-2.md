@@ -6,6 +6,15 @@ links: code-mock
 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/MockTradeServiceImpl.java · 2/3
 
 ```java
+        if (stock == null || !"LIVE".equals(stock.getPriceSource())) return false;
+        if (!crosses(order.getSide(), stock.getPrice(), order.getLimitPrice())) return false;
+
+        fillLocked(account, order, stock);
+
+        return true;
+
+    }
+
     @Override
     public List<Long> findExpiredOrderIds(LocalDate upTo) {
 
@@ -505,14 +514,4 @@ links: code-mock
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("stockId", s.getStockId());
         row.put("symbol", s.getSymbol());
-        row.put("name", s.getName());
-        row.put("price", s.getPrice());
-        row.put("priceSource", s.getPriceSource());
-        row.put("priceTime", s.getPriceTime());
-
-        return row;
-
-    }
-
-    @Override
 ```

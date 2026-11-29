@@ -26,6 +26,9 @@ public class MockTradeVO {
     private LocalDate tradeDate;        // 최근 종가 날짜
     private BigDecimal closePrice;      // 최근 종가
     private String priceTime;           // 현재가 기준 시각 (토스 timestamp / 종가면 날짜)
+    private String market;              // KOSPI / KOSDAQ / NYSE / NASDAQ / AMEX / US_ETC
+    private BigDecimal usdPrice;        // 🇺🇸 미국 종목: 달러 가격 (price는 원화로 바꾼 값)
+    private BigDecimal fxRate;          // 🇺🇸 미국 종목: 쓴 환율 (원/달러)
 
     // ===== 계좌 =====
     private BigDecimal cash;            // 현금

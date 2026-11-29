@@ -3,7 +3,8 @@
 // - 가상 자금 3,000만 원으로 매수/매도 → 보유 종목, 수익률, 랭킹
 //   · 시장가: 지금 가격으로 바로 체결
 //   · 지정가: 정해둔 가격이 되면 체결 (정규장 1분마다 확인, 그 거래일 장 마감까지 안 되면 자동 취소)
-// - 주문 종목: 주요 종목 칩 + 🔍 검색 (코스피·코스닥 전 종목, ETF 포함)
+// - 주문 종목: 주요 종목 칩 + 🔍 검색 (코스피·코스닥 전 종목, ETF 포함 + 🇺🇸 미국 — 127)
+// - 🇺🇸 미국 주식: 원화 계좌라 달러 가격 × 환율로 사고팖, 시장가만 (지정가는 환율 때문에 기준이 계속 바뀜)
 // - 주소로 종목 골라서 열기: /mock?symbol=005930 (종목 화면 "모의 매수" 버튼, 어떤 종목이든)
 // - PC: 요약 카드 / [수익률 추이 + 보유 종목 + 거래 내역 | 주문 + 미체결 주문 + 수익률 랭킹]
 // - 휴대폰: 요약 → 주문 → 미체결 주문 → 수익률 추이 → 보유 종목 → 거래 내역 → 랭킹 (한 줄씩)
@@ -22,7 +23,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReturnChart from '../../components/mock/ReturnChart'
-import { isUs } from '../../lib/market'
+import { isUs, usd } from '../../lib/market'
 import './MockTradePage.css'
 import SeasonHall from '../../components/mock/SeasonHall'
 
@@ -221,8 +222,7 @@ function MockTradePage() {
     const timer = setTimeout(() => {
       fetch(`/api/stock/search?q=${encodeURIComponent(trimmed)}`)
         .then((res) => res.json())
-        // 🇺🇸 미국 종목은 아직 모의투자를 할 수 없어서 검색 결과에서 뺌 (121)
-        .then((json) => { if (!ignore) setResults({ key: trimmed, items: json.success ? json.stocks.filter((x) => !isUs(x.market)) : [] }) })
+        .then((json) => { if (!ignore) setResults({ key: trimmed, items: json.success ? json.stocks : [] }) })
         .catch(() => { if (!ignore) setResults({ key: trimmed, items: [] }) })
     }, 250)
     return () => { ignore = true; clearTimeout(timer) }
@@ -230,7 +230,8 @@ function MockTradePage() {
   const searching = trimmed.length > 0
 
   const price = Number(selected?.price ?? 0)
-  const isLimit = orderType === 'LIMIT'
+  const selectedUs = isUs(selected?.market)
+  const isLimit = orderType === 'LIMIT' && !selectedUs   // 🇺🇸 미국은 시장가만
   const orderPrice = isLimit ? (Number(limitPrice) || 0) : price   // 수량·금액 계산에 쓰는 가격
   const qty = Number(quantity) || 0
   const cash = Number(data?.account?.cash ?? 0)
@@ -590,7 +591,10 @@ function MockTradePage() {
                       </td>
                       <td data-label="보유">{won(h.quantity)}주</td>
                       <td data-label="평균 단가">{won(h.avgPrice)}</td>
-                      <td data-label="현재가">{won(h.price)}</td>
+                      <td data-label="현재가">
+                        {won(h.price)}
+                        {h.usdPrice != null && <small className="mock-usd-cell">{usd(h.usdPrice)}</small>}
+                      </td>
                       <td data-label="평가금액">{won(h.value)}</td>
                       <td data-label="평가손익" className={tone(h.profit)}>
                         <span>
@@ -688,8 +692,10 @@ function MockTradePage() {
                 <button
                   key={value}
                   type="button"
-                  className={`mock-type-tab ${orderType === value ? 'mock-type-active' : ''}`}
+                  className={`mock-type-tab ${(value === 'LIMIT') === isLimit ? 'mock-type-active' : ''}`}
                   onClick={() => changeOrderType(value)}
+                  disabled={value === 'LIMIT' && selectedUs}
+                  title={value === 'LIMIT' && selectedUs ? '미국 주식은 시장가로만 주문할 수 있어요' : undefined}
                 >
                   {label}
                 </button>
@@ -711,7 +717,7 @@ function MockTradePage() {
                     if (e.key === 'Escape') setQuery('')
                     if (e.key === 'Enter' && results.key === trimmed && results.items[0]) selectStock(results.items[0].symbol)
                   }}
-                  placeholder="종목명 · 종목코드 검색"
+                  placeholder="종목명 · 종목코드 · 미국 티커 검색"
                   aria-label="주문할 종목 검색"
                   maxLength={30}
                 />
@@ -724,7 +730,7 @@ function MockTradePage() {
                     {results.key === trimmed && results.items.map((s) => (
                       <li key={s.stockId}>
                         <button type="button" onClick={() => selectStock(s.symbol)}>
-                          <span>{s.name}{s.securityType === 'ETF' && <em>ETF</em>}</span>
+                          <span>{s.name}{isUs(s.market) && <em>미국</em>}{s.securityType === 'ETF' && <em>ETF</em>}</span>
                           <small>{s.symbol}</small>
                         </button>
                       </li>
@@ -749,6 +755,9 @@ function MockTradePage() {
             <div className="mock-price-box">
               <span className="mock-label">{quoteError ? '시세 없음' : selected ? priceLabel(selected) : '시세를 불러오는 중...'}</span>
               <strong>{quoteError ? '-' : `${won(selected?.price)}원`}</strong>
+              {!quoteError && selected?.usdPrice != null && (
+                <span className="mock-usd">{usd(selected.usdPrice)} × 환율 {won(selected.fxRate)}원</span>
+              )}
               {quoteError && <span className="mock-badge">{quoteError}</span>}
               {selected?.priceSource === 'CLOSE' && (
                 <span className="mock-badge">
@@ -852,7 +861,9 @@ function MockTradePage() {
                 ? (market?.open
                   ? '정규장(09:00~15:30)에 1분마다 가격을 확인해서 체결 · 오늘 장 마감까지 안 되면 자동 취소, 묶어둔 돈은 돌려받아요'
                   : `지금은 장 시간이 아니에요 · ${formatDay(market?.tradingDay)} 정규장(09:00~15:30)에 체결을 기다리고, 그날 장 마감까지 안 되면 자동 취소`)
-                : '시장가 주문 · 수수료·세금 없음 · 주문하는 순간의 가격으로 바로 체결'}
+                : selectedUs
+                  ? '미국 주식 · 시장가만 · 달러 가격 × 환율(유럽중앙은행 고시)로 바로 체결 · 수수료·세금·환전 수수료 없음'
+                  : '시장가 주문 · 수수료·세금 없음 · 주문하는 순간의 가격으로 바로 체결'}
             </p>
           </section>
 

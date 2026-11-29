@@ -137,6 +137,7 @@ public class MockTradeServiceImpl implements IMockTradeService {
             row.put("avgPrice", h.getAvgPrice());
             row.put("price", price);
             row.put("priceSource", p == null ? "AVG" : p.getPriceSource());
+            if (p != null && p.getUsdPrice() != null) row.put("usdPrice", p.getUsdPrice());   // 🇺🇸 달러 가격 (화면 보조 표시)
             row.put("buyAmount", buyAmount);
             row.put("value", value);
             row.put("profit", profit);
@@ -244,7 +245,8 @@ public class MockTradeServiceImpl implements IMockTradeService {
         if (!"BUY".equals(side) && !"SELL".equals(side)) throw new IllegalArgumentException("매수 / 매도를 선택해주세요.");
         if (quantity < 1) throw new IllegalArgumentException("수량은 1주 이상 입력해주세요.");
         if (quantity > MAX_ORDER_QUANTITY) throw new IllegalArgumentException("한 번에 " + won(MAX_ORDER_QUANTITY) + "주까지 주문할 수 있어요.");
-        if (mockTradeDao.isUsStock(stockId)) throw new IllegalArgumentException("미국 주식 모의투자는 준비 중이에요. 지금은 국내 주식만 주문할 수 있어요.");
+        // 🇺🇸 미국 주식은 시장가만 (원화 계좌라 달러 가격 × 환율로 사고팖 → 지정가는 환율 때문에 기준이 계속 바뀜)
+        if (limit && mockTradeDao.isUsStock(stockId)) throw new IllegalArgumentException("미국 주식은 시장가로만 주문할 수 있어요.");
 
         MockTradeVO stock = mockPriceService.getPrice(stockId);
         if (stock == null) throw new IllegalArgumentException("주문할 수 없는 종목입니다. (시세가 아직 없어요)");
@@ -947,6 +949,11 @@ public class MockTradeServiceImpl implements IMockTradeService {
         row.put("price", s.getPrice());
         row.put("priceSource", s.getPriceSource());
         row.put("priceTime", s.getPriceTime());
+        row.put("market", s.getMarket());
+        if (s.getUsdPrice() != null) {
+            row.put("usdPrice", s.getUsdPrice());
+            row.put("fxRate", s.getFxRate());
+        }
 
         return row;
 

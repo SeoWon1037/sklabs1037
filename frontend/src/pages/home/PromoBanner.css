@@ -11,16 +11,18 @@
   display: flex; align-items: center; gap: 22px;
   height: 128px; padding: 0 28px;
   border-radius: var(--radius);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.pb-sk {
   background:
     radial-gradient(120% 140% at 0% 0%, #23262d 0%, transparent 55%),
     linear-gradient(100deg, #12151a 0%, var(--hero) 45%, #1b1418 100%);
   color: var(--hero-text);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transition: transform 0.2s, box-shadow 0.2s;
 }
-.pb:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 30px -16px rgba(255, 85, 103, 0.45); }
-.pb:hover .pb-cta { background: #fff; color: #16181c; }
-.pb:hover .pb-cta svg { transform: translateX(3px); }
+.pb-sk:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 30px -16px rgba(255, 85, 103, 0.45); }
+.pb-sk:hover .pb-cta { background: #fff; color: #16181c; }
+.pb-sk:hover .pb-cta svg { transform: translateX(3px); }
 .pb:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
 /* 동영상 (나중에 가게 홍보) */
@@ -77,11 +79,69 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background 0.15s, color 0.15s; }
 .pb-cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
 
-/* 진행 점 */
-.pb-dots { position: absolute; bottom: 12px; left: 50%; display: flex; gap: 6px; transform: translateX(-50%); }
-.pb-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25);
-  animation: pb-dot 16s linear infinite; animation-delay: calc(var(--i) * 4s); }
-@keyframes pb-dot { 0%, 24% { width: 18px; background: #fff; } 25%, 100% { width: 6px; background: rgba(255, 255, 255, 0.25); } }
+/* ===== 넘기기 점 (배너 아래 가운데) ===== */
+.pb-wrap { position: relative; }
+.pb-slide { animation: pb-in 0.45s ease-out; }
+@keyframes pb-in { from { opacity: 0; transform: translateY(4px); } }
+.pb-pager { position: absolute; bottom: 10px; left: 50%; display: flex; gap: 6px; transform: translateX(-50%); }
+.pb-pager button { position: relative; width: 8px; height: 8px; padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: rgba(128, 128, 128, 0.45); cursor: pointer; transition: width 0.25s; }
+.pb-pager button.on { width: 26px; background: rgba(128, 128, 128, 0.35); }
+.pb-pager button i { position: absolute; inset: 0; border-radius: inherit; background: currentColor; color: #fff; transform-origin: left; animation: pb-fill linear forwards; }
+.pb-wrap:has(.pb-travel) .pb-pager button i { color: #2b3550; }
+@keyframes pb-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pb-pager button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ============================================
+   ✈️ 여행 블로그 (pt-) — 크림색 종이 · 잉크 · 우표 (그라데이션 · 빛 효과 없이)
+   ============================================ */
+.pb-travel {
+  --pt-paper: #f4ecdc;
+  --pt-ink: #2b3550;
+  --pt-rust: #c0583d;
+  --pt-line: rgba(43, 53, 80, 0.22);
+  gap: 26px;
+  background-color: var(--pt-paper);
+  /* 종이 결: 아주 옅은 가로 줄 */
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(120, 96, 60, 0.035) 3px 4px);
+  color: var(--pt-ink);
+  box-shadow: inset 0 0 0 1px rgba(120, 96, 60, 0.18);
+}
+.pb-travel:hover .pt-cta { background: var(--pt-ink); color: var(--pt-paper); }
+.pb-travel:hover .pt-cta svg { transform: translate(2px, -2px); }
+.pt-photo { position: absolute; inset: 0 auto 0 0; z-index: -1; width: 34%; background: center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 55%, transparent); mask-image: linear-gradient(to right, #000 55%, transparent); opacity: 0.9; }
+
+.pt-stamp { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 78px; height: 90px;
+  /* 우표 톱니: 종이색 점선 테두리가 흰 우표 가장자리를 파먹은 것처럼 보임 */
+  border: 5px dotted var(--pt-paper); background: #fffaf0; color: var(--pt-rust); transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 4px #fffaf0, inset 0 0 0 5.5px var(--pt-rust), 0 1px 2px rgba(80, 60, 30, 0.18); }
+.pt-stamp svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 4; }
+.pt-stamp .pt-plane { fill: currentColor; stroke: none; }
+.pt-stamp small { font-family: Georgia, 'Times New Roman', serif; font-size: 9px; font-weight: 700; letter-spacing: 0.14em; }
+
+.pt-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pt-tag { align-self: flex-start; margin-bottom: 6px; padding: 2px 7px; border: 1px solid var(--pt-line); border-radius: 4px; color: var(--pt-rust); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
+.pt-copy b { overflow: hidden; font-family: 'Nanum Myeongjo', 'Noto Serif KR', 'AppleMyungjo', 'Batang', Georgia, serif; font-size: 25px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.pt-copy > span { margin-top: 4px; overflow: hidden; color: rgba(43, 53, 80, 0.72); font-size: 14px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 탑승권 꼬리표: 점선으로 찢는 선 */
+.pt-ticket { display: flex; flex: none; flex-direction: column; justify-content: center; gap: 8px; align-self: stretch; margin: 14px 0; padding: 0 22px; border-left: 2px dashed var(--pt-line); font-family: 'Courier New', ui-monospace, monospace; }
+.pt-route { display: flex; align-items: center; gap: 10px; }
+.pt-route > span { display: flex; flex-direction: column; }
+.pt-route small, .pt-meta { color: rgba(43, 53, 80, 0.6); font-size: 10px; letter-spacing: 0.12em; }
+.pt-route b { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+.pt-route svg { width: 40px; height: 12px; fill: none; stroke: var(--pt-rust); stroke-width: 1.6; stroke-dasharray: 3 2; }
+.pt-route svg path + path { stroke-dasharray: none; }
+.pt-meta { display: flex; gap: 12px; }
+.pt-meta b { color: var(--pt-ink); font-family: var(--font); font-size: 11px; letter-spacing: 0; }
+.pt-barcode { display: block; width: 150px; height: 16px; opacity: 0.75;
+  background: repeating-linear-gradient(90deg, var(--pt-ink) 0 2px, transparent 2px 4px, var(--pt-ink) 4px 5px, transparent 5px 8px, var(--pt-ink) 8px 11px, transparent 11px 12px); }
+
+.pt-cta { display: inline-flex; flex: none; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 18px; border: 1.5px solid var(--pt-ink); border-radius: 999px; color: var(--pt-ink); font-size: 14px; font-weight: 700; transition: background 0.15s, color 0.15s; }
+.pt-cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+
+/* 소인: 오른쪽 위에 살짝 찍힌 도장 */
+.pt-postmark { position: absolute; top: -6px; right: 170px; z-index: -1; width: 120px; height: 60px; fill: none; stroke: rgba(192, 88, 61, 0.22); stroke-width: 1.6; transform: rotate(-8deg); }
 
 /* 휴대폰 */
 @media (max-width: 720px) {
@@ -89,16 +149,25 @@
   .pb-brand { gap: 0; padding-right: 14px; }
   .pb-logo { width: 44px; height: 44px; border-radius: 12px; }
   .pb-name, .pb-cta { display: none; }
+  .pb-travel { gap: 14px; }
+  .pt-ticket, .pt-postmark { display: none; }
+  .pt-stamp { width: 58px; height: 68px; border-width: 4px; }
+  .pt-stamp svg { width: 34px; height: 34px; }
+  .pt-stamp small { font-size: 7px; }
+  .pt-tag { margin-bottom: 4px; font-size: 10.5px; }
+  .pt-copy b { font-size: 18px; }
+  .pt-copy > span { font-size: 12.5px; }
+  .pt-cta { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 0; }
+  .pt-cta svg { width: 18px; height: 18px; }
+  .pb-pager { bottom: 7px; }
   .pb-msg b { font-size: 19px; }
   .pb-msg span { font-size: 13px; }
   .pb-chart { width: 55%; opacity: 0.45; }
-  .pb-dots { bottom: 9px; }
 }
 
 /* 움직임 줄이기: 첫 문구 · 다 그려진 선으로 멈춤 */
 @media (prefers-reduced-motion: reduce) {
-  .pb-track, .pb-glow, .pb-dots i { animation: none; }
+  .pb-track, .pb-glow, .pb-slide, .pb-pager i { animation: none; }
   .pb-line { animation: none; stroke-dashoffset: 0; }
   .pb-area, .pb-candles rect { animation: none; opacity: 1; }
-  .pb-dots { display: none; }
 }

@@ -19,7 +19,7 @@ import Icon from '../../components/ui/Icon'
 import Spark from '../../components/ui/Spark'
 import HomeHero from './HomeHero'
 import { logout, useMe } from '../../lib/me'
-import { agoText, initialOf, signedPct, toneClass, won } from '../../lib/format'
+import { agoText, initialOf, signedPct, signedWon, toneClass, won } from '../../lib/format'
 import { isStandalone } from '../../pwa'
 import { IS_TOSS } from '../../toss/env'
 import './HomePage.css'
@@ -28,7 +28,6 @@ const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(
 
 const NEWS_TABS = [['ALL', '전체'], ['MARKET', '시장'], ['STOCK', '종목']]
 const newsUrl = (tab) => `/api/news?size=6${tab === 'ALL' ? '' : `&category=${tab}`}`
-const signedWon = (v) => `${Number(v) > 0 ? '+' : ''}${won(v)}원`
 
 // ===== 내 모의투자 =====
 function AssetCard({ account, trend }) {
@@ -175,7 +174,7 @@ function NewsCard({ tab, list, now, onTab }) {
               <a href={n.link} target="_blank" rel="noopener noreferrer">
                 <span className="hm-news-title">{n.title}</span>
                 <span className="hm-news-meta">
-                  <i className="ui-tag">{n.stockName || (n.category === 'MARKET' ? '시장' : '종목')}</i>
+                  <i className="ui-tag" data-cat={n.stockName ? 'STOCK' : n.category}>{n.stockName || (n.category === 'MARKET' ? '시장' : '종목')}</i>
                   {n.press && <span>{n.press}</span>}
                   <span>{agoText(n.pubDate, now)}</span>
                 </span>
@@ -214,7 +213,7 @@ function QuotesCard({ quotes }) {
                   <Spark values={(s.prices || []).map((p) => p.close)} width={60} height={24} className="hm-quote-spark" tone={rate > 0 ? 'up' : rate < 0 ? 'down' : 'plain'} />
                   <span className="hm-quote-price">
                     <b className="ui-num">{won(s.closePrice)}</b>
-                    <em className={`ui-num ${toneClass(s.changeRate)}`}>{signedPct(s.changeRate)}</em>
+                    <em className={`ui-num ${toneClass(s.changeRate)}`} aria-label={`등락 ${signedPct(s.changeRate)}`}>{signedPct(s.changeRate)}</em>
                   </span>
                 </Link>
               </li>

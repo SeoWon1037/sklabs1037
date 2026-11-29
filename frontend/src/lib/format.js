@@ -1,6 +1,7 @@
 // 숫자 · 날짜 표시 (여러 화면이 같이 씀)
 export const won = (v) => (v == null ? '-' : Math.round(Number(v)).toLocaleString('ko-KR'))
 export const signedPct = (v) => (v == null ? '-' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`)
+export const signedWon = (v) => (v == null ? '-' : `${Number(v) > 0 ? '+' : ''}${won(v)}원`)
 export const toneClass = (v) => (v == null || Number(v) === 0 ? '' : Number(v) > 0 ? 'ui-up' : 'ui-down')
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']

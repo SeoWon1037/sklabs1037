@@ -34,10 +34,14 @@ const PAGES = [
     flow: {
       name: '서버로 보내기(POST)',
       run: async (page) => {
-        const status = await page.evaluate(async () => {
-          const r = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p: '/qa-post-check', v: 'qa-bot-post-check' }) })
-          return r.status
+        // 화면 안 fetch는 화면 요청 기록(requestfailed)에 섞여 배포 되돌리기를 부를 수 있음 → 화면과 따로 보냄
+        // Origin을 붙여서 실제 화면이 보내는 POST와 똑같이 CORS 검사를 받게 함
+        const res = await page.request.post(BASE + '/api/track', {
+          headers: { Origin: BASE, 'Content-Type': 'application/json' },
+          data: { p: '/qa-post-check', v: 'qa-bot-post-check' },
+          timeout: 15000,
         })
+        const status = res.status()
         if (status === 403) throw new Error('POST가 403으로 막혀요 (CORS 허용 주소 확인)')
         if (status >= 400) throw new Error(`POST 응답이 ${status}이에요`)
         return `POST 응답 ${status}`
@@ -124,7 +128,11 @@ async function checkPage(browser, vp, target) {
     if (url.startsWith(BASE) && res.status() >= 400 && res.status() !== 401) failedRequests.push({ url: url.replace(BASE, ''), status: res.status() })
   })
   page.on('requestfailed', (req) => {
-    if (req.url().startsWith(BASE) && !req.url().includes('/stream')) failedRequests.push({ url: req.url().replace(BASE, ''), status: 0 })
+    const url = req.url()
+    if (!url.startsWith(BASE) || url.includes('/stream')) return
+    // 방문 기록(/api/track)은 화면을 닫을 때 브라우저가 스스로 취소함 → 장애 아님
+    if (url.includes('/api/track') && /ERR_ABORTED|cancel/i.test(req.failure()?.errorText || '')) return
+    failedRequests.push({ url: url.replace(BASE, ''), status: 0, error: req.failure()?.errorText || '' })
   })
 
   const result = { key: `${target.key}-${vp.name}`, page: target.path, name: target.name, viewport: vp.name, width: vp.width }

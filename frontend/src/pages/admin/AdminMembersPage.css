@@ -1,0 +1,17 @@
+/* 👥 회원 현황 (mb-) — 숫자 카드 · 표는 AdminApiPage.css(ap-), 막대 · 목록은 AdminStatsPage.css(stt-) */
+.mb-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #22c55e; vertical-align: 1px; }
+.mb-new { color: var(--up); }
+.ap-summary b small { color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.mb-online { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mb-online li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 13px; }
+.mb-online span { color: var(--text-sub); }
+.mb-online small { color: var(--text-muted); }
+.mb-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mb-search { height: 36px; min-width: 200px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 14px; }
+.mb-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--bg-sub); color: var(--text-sub); font-size: 11px; font-weight: 600; }
+.mb-tag-new { background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+
+@media (max-width: 640px) {
+  .mb-search { flex: 1; min-width: 0; font-size: 16px; }
+  .mb-tools .ui-seg { overflow-x: auto; max-width: 100%; }
+}

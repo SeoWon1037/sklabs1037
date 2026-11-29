@@ -39,6 +39,7 @@ const AppInstallPage = lazyPage(() => import('./pages/app/AppInstallPage'))
 const TossLoginPage = lazyPage(() => import('./pages/toss/TossLoginPage'))
 const AdminOpsPage = lazyPage(() => import('./pages/admin/AdminOpsPage'))
 const AdminStatsPage = lazyPage(() => import('./pages/admin/AdminStatsPage'))
+const AdminMembersPage = lazyPage(() => import('./pages/admin/AdminMembersPage'))
 const AdminServerPage = lazyPage(() => import('./pages/admin/AdminServerPage'))
 const AdminApiPage = lazyPage(() => import('./pages/admin/AdminApiPage'))
 const AdminAiCostPage = lazyPage(() => import('./pages/admin/AdminAiCostPage'))
@@ -118,9 +119,10 @@ function App() {
         <Route path="/app" element={webOnly(<AppInstallPage />)} />
         <Route path="/couple" element={webOnly(<CouplePage />)} />   {/* 관리자 + 지정한 회원 둘만 (서버가 막음) */}
 
-        <Route path="/admin" element={webOnly(<AdminOpsPage />)} />
+        <Route path="/admin" element={webOnly(<AdminMembersPage />)} />
         <Route path="/admin/ops" element={webOnly(<AdminOpsPage />)} />
         <Route path="/admin/stats" element={webOnly(<AdminStatsPage />)} />
+        <Route path="/admin/members" element={webOnly(<AdminMembersPage />)} />
         <Route path="/admin/server" element={webOnly(<AdminServerPage />)} />
         <Route path="/admin/api" element={webOnly(<AdminApiPage />)} />
         <Route path="/admin/ai-cost" element={webOnly(<AdminAiCostPage />)} />

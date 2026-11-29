@@ -13,7 +13,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - DB 바꾸기: resources/db/auto/날짜-순번-설명.sql (IF NOT EXISTS, 서버가 켜질 때 한 번 실행) + ops/service/SchemaExpect 등록
 
 ## 패키지
-- **admin** — 관리자 피드백 대시보드 Controller (클래스 5 · API 3)
+- **admin** — 관리자 피드백 대시보드 Controller (클래스 9 · API 4)
 - **ai** — AI 챗봇 Controller (클래스 14 · API 7)
 - **alert** — 목표가 알림 Controller (로그인한 사람만, 본인 알림만) (클래스 6 · API 4)
 - **autofix** — 🤖 AI 자동 수정 (클래스 6 · API 7)

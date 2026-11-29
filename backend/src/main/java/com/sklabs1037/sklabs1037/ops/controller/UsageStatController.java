@@ -1,5 +1,6 @@
 package com.sklabs1037.sklabs1037.ops.controller;
 
+import com.sklabs1037.sklabs1037.admin.service.AdminMembersService;
 import com.sklabs1037.sklabs1037.admin.service.IAdminFeedbackService;
 import com.sklabs1037.sklabs1037.ops.service.UsageStatService;
 import com.sklabs1037.sklabs1037.user.controller.UserLoginController;
@@ -21,6 +22,7 @@ import java.util.Map;
 /**
  * 📊 사용 통계
  *   POST /api/track          { p: 주소, v: 방문자 번호 }  누구나 (화면 열 때마다, 응답 내용 없음)
+ *                            + 🟢 지금 접속 중 기록 (AdminMembersService, 메모리만, 봇 제외)
  *   GET  /api/admin/stats    관리자: 30일 방문자·페이지뷰 · 인기 화면 · 가입 · 기능별 · 체험 → 가입
  */
 @Slf4j
@@ -33,12 +35,23 @@ public class UsageStatController {
     @Autowired
     private IAdminFeedbackService adminFeedbackService;
 
+    @Autowired
+    private AdminMembersService adminMembersService;
+
     @PostMapping("/api/track")
     public ResponseEntity<Void> track(HttpServletRequest request, @RequestBody(required = false) Map<String, Object> body) {
 
         if (body != null) {
-            usageStatService.pageView(String.valueOf(body.get("p")), body.get("v") == null ? null : String.valueOf(body.get("v")),
-                    request.getHeader("User-Agent"));
+            String path = String.valueOf(body.get("p"));
+            String vid = body.get("v") == null ? null : String.valueOf(body.get("v"));
+            usageStatService.pageView(path, vid, request.getHeader("User-Agent"));
+
+            // 🟢 지금 접속 중 (봇 제외, 회원이면 회원 번호 · 닉네임)
+            if (!UsageStatService.isBot(request.getHeader("User-Agent"))) {
+                HttpSession session = request.getSession(false);
+                UserLoginVO u = session == null ? null : (UserLoginVO) session.getAttribute(UserLoginController.LOGIN_USER);
+                adminMembersService.seen(u == null ? null : u.getId(), u == null ? null : u.getNickname(), path, vid);
+            }
         }
         return ResponseEntity.noContent().build();
 

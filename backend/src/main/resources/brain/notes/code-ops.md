@@ -93,6 +93,7 @@ topics: spring, ops
 ### UsageStatController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/controller/UsageStatController.java
 - 📊 사용 통계
+- + 🟢 지금 접속 중 기록 (AdminMembersService, 메모리만, 봇 제외)
 
 ### AiUsageDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/dao/AiUsageDao.java
@@ -288,7 +289,7 @@ topics: spring, ops
 - → 메모리에 더해 두고 1분마다 DB에 한 번에 저장 (요청마다 DB를 두드리지 않게)
 - 주소는 첫 칸만 (/stock?symbol=005930 → /stock), 관리자 화면 · 봇(검색 로봇 · QA 봇의 헤드리스 브라우저)은 세지 않음
 - 방문자 번호는 서버 비밀값과 섞어 해시한 앞 16자만 저장 (원래 번호 · IP · 회원 번호는 저장 안 함)
-- 메서드: pageView(path, vid, userAgent) · event(key) · flush() · dashboard()
+- 메서드: pageView(path, vid, userAgent) · event(key) · flush() · dashboard() · isBot(ua)
 
 ### JobRunVO · class
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/vo/JobRunVO.java

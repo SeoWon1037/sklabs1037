@@ -145,7 +145,7 @@ public class UsageStatService {
 
     }
 
-    static boolean isBot(String ua) {
+    public static boolean isBot(String ua) {
 
         if (ua == null || ua.isBlank()) return true;
         String u = ua.toLowerCase(Locale.ROOT);

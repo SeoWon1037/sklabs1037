@@ -260,3 +260,12 @@
 .cp-more .cp-bday { margin-top: 16px; }
 .cp-more .cp-private { text-align: center; }
 .cp-more .cp-end { display: block; margin: 14px auto 0; }
+
+/* 📒 가계부 바로가기 (132) */
+.cp-ledger { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 18px 20px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--bg); color: inherit; transition: border-color 0.15s, transform 0.15s; }
+.cp-ledger:hover { border-color: var(--text-muted); transform: translateY(-1px); }
+.cp-ledger > i { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--bg-sub); font-size: 24px; font-style: normal; }
+.cp-ledger > span { flex: 1; min-width: 0; }
+.cp-ledger b { display: block; font-size: 17px; font-weight: 800; }
+.cp-ledger small { display: block; margin-top: 3px; color: var(--text-sub); font-size: 13px; line-height: 1.45; word-break: keep-all; }
+.cp-ledger svg { flex: none; color: var(--text-muted); }

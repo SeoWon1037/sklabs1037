@@ -7,6 +7,7 @@
 // - ⏱ 다음 기념일 · 생일까지 남은 시간은 D-day 대신 일 · 시간 · 분 · 초로 1초마다 (Countdown)
 // - 💌 한마디: POST /api/couple/note { text } → 상대에게 알림 · 푸시로 내용이 감, 최근 5개 표시 (couple.notes)
 // - 🗓️ 함께하는 약속: CouplePlans (약속 잡기 · 목록 · 남은 시간)
+// - 📒 가계부 바로가기 → /couple/ledger (LedgerPage, 둘이 같이 쓰는 가계부)
 // - 🎂 생일: POST /api/couple/birthday { who: me | partner, month, day } → 커플 정보 (couple.birthdays.me / partner: { month, day, dDay })
 // ============================================
 import { useEffect, useState } from 'react'
@@ -213,6 +214,18 @@ function CouplePage() {
 
         </section>
       ) : null}
+
+      {/* 📒 가계부 바로가기 */}
+      {c && (
+        <Link to="/couple/ledger" className="cp-ledger">
+          <i aria-hidden="true">📒</i>
+          <span>
+            <b>가계부 바로가기</b>
+            <small>{c.myName} · {c.partnerName} 둘이 같이 쓰는 가계부 · 매일 수입 · 지출 · 저축 적기</small>
+          </span>
+          <Icon name="chevron" size={22} />
+        </Link>
+      )}
 
       {c && (
         <section className="cp-box cp-more">

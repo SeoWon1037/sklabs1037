@@ -5,7 +5,7 @@ topics: spring, couple
 ## 요약
 💕 커플 맺기 (모두 로그인)
 
-클래스 5개 · API 13개 · DB 표 7개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/couple`
+클래스 8개 · API 20개 · DB 표 11개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/couple`
 
 ## API
 - GET /api/couple/photos → album()
@@ -21,9 +21,16 @@ topics: spring, couple
 - POST /api/couple/note → note()
 - POST /api/couple/birthday → birthday()
 - POST /api/couple/end → end()
+- GET /api/couple/ledger → ledger()
+- POST /api/couple/ledger/tx → saveTx()
+- POST /api/couple/ledger/tx/{id}/delete → deleteTx()
+- POST /api/couple/ledger/category → saveCategory()
+- POST /api/couple/ledger/category/{id}/delete → deleteCategory()
+- POST /api/couple/ledger/asset → saveAsset()
+- POST /api/couple/ledger/asset/{id}/delete → deleteAsset()
 
 ## DB 표
-- T_COUPLE, T_COUPLE_BIRTHDAY, T_COUPLE_HEART, T_COUPLE_NOTE, T_COUPLE_PHOTO, T_NOTIFICATION, T_USER
+- T_COUPLE, T_COUPLE_BIRTHDAY, T_COUPLE_HEART, T_COUPLE_NOTE, T_COUPLE_PHOTO, T_LEDGER_ASSET, T_LEDGER_BOOK, T_LEDGER_CATEGORY, T_LEDGER_TX, T_NOTIFICATION, T_USER
 
 ## 클래스
 
@@ -31,10 +38,20 @@ topics: spring, couple
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/controller/CoupleController.java
 - 💕 커플 맺기 (모두 로그인)
 
+### CoupleLedgerController · Controller
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/controller/CoupleLedgerController.java
+- 📒 커플 가계부 (132~134) — 로그인 + 커플 + 관리자 · 지정 회원만 (/api/couple 은 ProductScope.PRIVATE_API)
+
 ### CoupleDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/dao/CoupleDao.java
 - 💕 커플 맺기 DAO (SQL: resources/mapper/CoupleMapper.xml)
 - 메서드: selectUsersByNickname · selectActive · selectSent · selectReceived · selectCouple · countActive · countPendingBetween · countSentPending · insertRequest · accept · decline · cancel · end · cancelOthers · insertHeart · selectHeartCounts · deleteUnreadHeartNotifications · selectBirthdays · upsertBirthday · deleteBirthday · selectBirthdaysOn · insertNote · selectNotes · countNotesToday · selectActiveCouples · insertPhoto · selectPhotos · selectPhotoData · countPhotos · deletePhoto
+
+### CoupleLedgerDao · DAO (MyBatis)
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/dao/CoupleLedgerDao.java
+- 📒 커플 가계부 DAO (SQL: resources/mapper/CoupleLedgerMapper.xml)
+- 모든 조회 · 수정은 COUPLE_ID 조건을 같이 걸어서 다른 커플 것은 절대 건드리지 않음
+- 메서드: insertBook · selectCategories · selectCategory · countCategoryName · insertCategory · updateCategory · deleteCategory · renameTxCategory · selectAssets · selectAsset · insertAsset · updateAsset · deleteAsset · selectSavingByAssetMonth · selectTxs · selectTx · insertTx · updateTx · deleteTx · selectYearByKind · selectYearByCategory
 
 ### BirthdayRules · Rules (순수 계산)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/service/BirthdayRules.java
@@ -42,6 +59,15 @@ topics: spring, couple
 - 월 · 일만 다룸 (양력). 2월 29일생은 윤년이 아닌 해에는 2월 28일에 챙김
 - dDay: 오늘이 생일이면 0, 지났으면 내년 생일까지
 - 메서드: monthDay(month, day) · inYear(md, year) · next(md, today) · dDay(md, today) · view(name, md, today) · text(name, md, today) · Message(title, body) · anniversaryMessage(label, date, daysLeft) · partnerMessage(name, md, daysLeft)
+
+### CoupleLedgerService · Service
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/service/CoupleLedgerService.java
+- 📒 커플 가계부 (132~134)
+- 원래 엑셀 시트("나의 가계부")의 네 장을 그대로 옮김
+- 거래내역  날짜 · 구분(수입/지출/저축) · 카테고리 · 내용 · 금액 · 결제수단 · 메모 (+ 적은 사람)
+- 월별요약  고른 달의 수입 · 지출 · 저축 · 남은 돈 · 저축률 / 예산 대비 지출 / 연간 월별 / 카테고리별 월 사용액
+- 자산      시작 금액 + 저축 누적 = 현재 금액 (대출/부채는 빼기), 총자산 · 총부채 · 순자산, 유형별, 월말 순자산
+- 메서드: ledger(userId, monthText) · saveTx(userId, Map<String, req, month) · deleteTx(userId, id, month) · saveCategory(userId, Map<String, req, month) · deleteCategory(userId, id, month) · saveAsset(userId, Map<String, req, month) · deleteAsset(userId, id, month)
 
 ### CouplePhotoService · Service
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/couple/service/CouplePhotoService.java

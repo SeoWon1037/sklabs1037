@@ -18,7 +18,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **autofix** — 🤖 AI 자동 수정 (클래스 6 · API 7)
 - **calendar** — 📅 증시 일정 (DB 없이 코드 안의 표 + 규칙, 순수 계산이라 테스트 가능) (클래스 1)
 - **client** — 💸 AI 하루 한도를 다 썼거나 관리자가 긴급 정지 → Claude를 부르지 않음 (클래스 8)
-- **couple** — 💕 커플 맺기 (모두 로그인) (클래스 5 · API 13)
+- **couple** — 💕 커플 맺기 (모두 로그인) (클래스 8 · API 20)
 - **league** — 🤖 AI vs 사람 투자 리그 (클래스 6 · API 1)
 - **me** — 내 활동 · 알림 · 오늘의 SKLabs (모두 로그인) (클래스 10 · API 9)
 - **mock** — ♻️ 모의투자 계좌 초기화 신청 (클래스 14 · API 16)

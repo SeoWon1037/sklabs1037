@@ -108,6 +108,13 @@
 .hm-quote-price em.ui-down { background: rgba(37, 99, 255, 0.12); }
 .hm-quote-price em:not(.ui-up):not(.ui-down) { color: var(--text-muted); }
 
+/* ===== 배너 (지금은 SKLabs 로고, 나중에 가게 홍보 이미지) ===== */
+.hm-banner { display: block; border-radius: var(--radius); overflow: hidden; transition: opacity 0.15s; }
+.hm-banner:hover { opacity: 0.88; }
+.hm-banner img { display: block; width: 100%; height: auto; }
+/* 앱(토스)용 배너: 카드처럼 보이도록 */
+.hm-banner-app { border-radius: var(--radius); }
+
 /* ===== 그때 샀더라면 ===== */
 .hm-whatif { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid var(--border); transition: border-color 0.15s, box-shadow 0.15s; }
 .hm-whatif:hover { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent); }

@@ -408,6 +408,17 @@ function HomePage() {
       <RankCard ranking={ranking} />
 
       <NewsCard tab={newsTab} list={news[newsTab]} now={now} onTab={setNewsTab} />
+
+      {/* SKLabs 블로그 — 글이 있을 때만 보임 (나중에 /api/blog 연결 예정) */}
+      {/* <BlogCard /> */}
+
+      {/* 배너: 앱(토스)에서는 뉴스 바로 아래 — 웹에서는 오른쪽 칸(hm-side 안)에 표시 */}
+      {IS_TOSS && (
+        <Link to="/sponsors" className="hm-banner hm-banner-app" aria-label="SKLabs 소개 및 후원">
+          <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
+        </Link>
+      )}
+
       <div className="hm-side">
         <QuotesCard quotes={quotes} />
         <Link to="/whatif" className="ui-card hm-whatif">
@@ -417,6 +428,12 @@ function HomePage() {
           </span>
           <Icon name="chevron" size={22} />
         </Link>
+        {/* 배너 — 웹 오른쪽 칸 / 나중에 가게 홍보 이미지로 교체 예정 */}
+        {!IS_TOSS && (
+          <Link to="/sponsors" className="hm-banner" aria-label="SKLabs 소개 및 후원">
+            <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
+          </Link>
+        )}
       </div>
 
       <AppCard />

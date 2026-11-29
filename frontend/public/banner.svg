@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 180">
+  <!-- 배경 -->
+  <rect width="340" height="180" rx="20" fill="#16181c"/>
+
+  <!-- 로고 아이콘 (파비콘 그대로, 60×60) -->
+  <g transform="translate(48,60)">
+    <rect width="60" height="60" rx="13" fill="#fff"/>
+    <path d="M16.5 9.75h18.4l13.1 13.1v28.3a3.75 3.75 0 0 1-3.75 3.75H16.5a3.75 3.75 0 0 1-3.75-3.75V13.5a3.75 3.75 0 0 1 3.75-3.75z" fill="#16181c"/>
+    <path d="M34.9 9.75v13.1h13.1z" fill="#4b5563"/>
+    <polyline points="16,47 23,40 28,44 40,32" fill="none" stroke="#f0364a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- SKLabs 텍스트 -->
+  <text x="128" y="102" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="-0.5">SKLabs</text>
+
+  <!-- 슬로건 -->
+  <text x="128" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14" font-weight="500" fill="#6b7280">주식 감 잡기</text>
+
+  <!-- 구분선 -->
+  <line x1="30" y1="155" x2="310" y2="155" stroke="#2a2d33" stroke-width="1"/>
+
+  <!-- 하단 태그라인 -->
+  <text x="30" y="170" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="11" fill="#4b5563">1인 개발 · 무료 서비스</text>
+  <text x="310" y="170" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="11" fill="#4b5563" text-anchor="end">sklabs1037.com</text>
+</svg>

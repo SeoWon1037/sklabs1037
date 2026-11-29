@@ -13,6 +13,9 @@ public interface IStockMainService {
     // 기본 목록 (시가총액 상위 limit개 + 주요 종목) + 최근 N거래일 미니 차트 데이터
     List<StockMainVO> getDashboard(int days, int limit);
 
+    // 홈 "오늘의 시세" 탭: KR(국내) · US(미국) 시가총액 상위 limit개 + 미니 차트
+    List<StockMainVO> getTop(String market, int limit, int days);
+
     // 목록 탭 (ALL / KOSPI / KOSDAQ / ETF) offset부터 limit개 + 미니 차트 → { stocks, total }
     Map<String, Object> getPage(String market, String sort, int offset, int limit, int days);
 

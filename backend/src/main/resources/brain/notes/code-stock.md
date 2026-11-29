@@ -5,10 +5,12 @@ topics: spring, stock
 ## 요약
 주식 종목 화면 Controller
 
-클래스 17개 · API 7개 · DB 표 4개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/stock`
+클래스 18개 · API 9개 · DB 표 4개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/stock`
 
 ## API
 - GET /api/stock/dashboard → dashboard()
+- GET /api/stock/top → top()
+- GET /api/stock/fx → fx()
 - GET /api/stock/list → list()
 - GET /api/stock/search → search()
 - GET /api/stock/detail → detail()
@@ -56,6 +58,15 @@ topics: spring, stock
 - (이력은 주요 종목 → 코스피 → 큰 종목 순이라 목록이 위에서부터 차례로 채워짐)
 - 평일 20:30 STOCK_DAILY: 종목 목록 동기화 → 전 종목(약 3,900개) 최근 daily-count일 수집 (겹치는 날짜는 UPSERT) → 상장 주식 수
 
+### FxService · Service
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/FxService.java
+- 💱 홈 "오늘의 시세 · 환율" 탭 (131)
+- 달러 · 엔(100엔) · 유로 · 위안 · 파운드 · 홍콩달러 · 호주달러 · 캐나다달러를 원화로 + 최근 한 달 추이(작은 그래프)
+- (홈 시세 칸이 4칸 × 2줄이라 8개 — 한국 · 미국 탭과 높이가 같음)
+- 외부 호출은 1번: base=USD 로 KRW와 각 통화를 받아서 원화 환율을 계산
+- (예: 100엔 = USD/KRW ÷ USD/JPY × 100) — KRW 기준으로 받아 뒤집으면 자릿수가 모자라 부정확
+- 메서드: rates()
+
 ### IStockCollectService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/IStockCollectService.java
 - 시세 수집 Service
@@ -84,7 +95,7 @@ topics: spring, stock
 - → 전 종목(약 3,000개)이 등록돼 있어도 화면에는 일부만, 나머지는 검색으로
 - 검색: 이름 일부 / 종목코드 앞자리 (미니 차트 없이)
 - 상세: 종목 정보 + 일봉 (주봉/월봉은 화면에서 일봉을 묶어서 계산)
-- 메서드: getDashboard(days, limit) · getPage(market, sort, offset, limit, days) · search(query, limit) · getDetail(symbol)
+- 메서드: getDashboard(days, limit) · getTop(market, limit, days) · getPage(market, sort, offset, limit, days) · search(query, limit) · getDetail(symbol)
 
 ### StockMarkets · class
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/StockMarkets.java

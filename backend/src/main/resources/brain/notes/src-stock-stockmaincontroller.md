@@ -29,6 +29,8 @@ import java.util.Map;
  * API 목록
  *   GET /api/stock/dashboard?days=20&limit=30  → { success, baseDate, stocks: [...] }   시가총액 상위 + 주요 종목 + 미니 차트
  *   GET /api/stock/list?market=ALL&sort=CAP&page=1 → { success, stocks, total, page, hasMore } 목록 탭 (ALL·KOSPI·KOSDAQ·ETF · 미국 US·NASDAQ·NYSE·US_ETF, 정렬 CAP·UP·DOWN·VALUE, 50개씩)
+ *   GET /api/stock/top?market=KR|US&limit=8&days=10 → { success, stocks }    홈 "오늘의 시세" 국내 · 미국 탭 (131, 60초 캐시)
+ *   GET /api/stock/fx                       → { success, rates: [...] }          홈 "오늘의 시세" 환율 탭 (131, 1시간 캐시)
  *   GET /api/stock/search?q=카카오             → { success, stocks: [...] }            종목 검색 (최대 20개)
  *   GET /api/stock/detail?symbol=005930   → { success, stock: {...}, candles: [...] } 종목 상세 + 일봉
  *
@@ -41,6 +43,9 @@ public class StockMainController {
 
     @Autowired
     private IStockMainService stockMainService;
+
+    @Autowired
+    private com.sklabs1037.sklabs1037.stock.service.FxService fxService;
 
     // 종목 목록 + 미니 차트
     @GetMapping("/dashboard")
@@ -68,6 +73,49 @@ public class StockMainController {
             return fail(HttpStatus.INTERNAL_SERVER_ERROR, "시세 정보를 불러오지 못했습니다.");
 
         }
+
+    }
+
+    // 🏠 홈 "오늘의 시세" 국내 · 미국 탭 (131)
+    @GetMapping("/top")
+    public ResponseEntity<Map<String, Object>> top(@RequestParam(defaultValue = "KR") String market,
+                                                   @RequestParam(defaultValue = "8") int limit,
+                                                   @RequestParam(defaultValue = "10") int days) {
+
+        String safeMarket = "US".equals(market) ? "US" : "KR";
+        int safeLimit = Math.max(1, Math.min(limit, 12));
+        int safeDays = Math.max(5, Math.min(days, 30));
+
+        try {
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", true);
+            body.put("stocks", stockMainService.getTop(safeMarket, safeLimit, safeDays));
+
+            return ResponseEntity.ok(body);
+
+        } catch (Exception e) {
+
+            log.error("홈 상위 종목 조회 오류: {}", market, e);
+            return fail(HttpStatus.INTERNAL_SERVER_ERROR, "시세 정보를 불러오지 못했습니다.");
+
+        }
+
+    }
+
+    // 💱 홈 "오늘의 시세" 환율 탭 (131)
+    @GetMapping("/fx")
+    public ResponseEntity<Map<String, Object>> fx() {
+
+        List<Map<String, Object>> rates = fxService.rates();
+
+        if (rates.isEmpty()) return fail(HttpStatus.SERVICE_UNAVAILABLE, "환율을 불러오지 못했습니다.");
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("success", true);
+        body.put("rates", rates);
+
+        return ResponseEntity.ok(body);
 
     }
 

@@ -31,7 +31,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **qa** — 🤖 AI QA 봇 (클래스 5 · API 5)
 - **quiz** — 📰 오늘의 뉴스 퀴즈 (클래스 4 · API 2)
 - **sponsor** — 💛 후원자 (클래스 4 · API 4)
-- **stock** — 주식 종목 화면 Controller (클래스 17 · API 7)
+- **stock** — 주식 종목 화면 Controller (클래스 18 · API 9)
 - **support** — 📮 문의함 (클래스 4 · API 7)
 - **toss** — 📲 /api 를 부를 수 있는 화면 주소 (CORS) (클래스 1)
 - **user** — ✅ 가입 동의 API (로그인한 회원) (클래스 33 · API 23)

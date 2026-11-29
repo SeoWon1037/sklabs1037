@@ -93,25 +93,33 @@
 .hm-news-meta .ui-tag[data-cat="MARKET"] { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
 .hm-news-meta .ui-tag[data-cat="STOCK"] { background: rgba(5, 150, 105, 0.14); color: #059669; }
 
-/* ===== 오늘의 시세 ===== */
-.hm-quote-list { margin: 0; padding: 0; list-style: none; }
-.hm-quote-list li + li { border-top: 1px solid var(--border); }
-.hm-quote-list a { display: flex; align-items: center; gap: 12px; min-height: 56px; }
-.hm-quote-list a:hover .hm-quote-name { text-decoration: underline; text-underline-offset: 3px; }
-.hm-quote-name { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.hm-quote-spark { flex: none; width: 64px; height: 28px; }
-.hm-quote-price { flex: none; min-width: 90px; text-align: right; }
-.hm-quote-price b { display: block; font-size: 15px; font-weight: 700; }
-/* 등락 뱃지 */
-.hm-quote-price em { display: inline-block; margin-top: 3px; padding: 2px 6px; border-radius: 6px; font-size: 12px; font-style: normal; font-weight: 700; }
-.hm-quote-price em.ui-up { background: rgba(240, 54, 74, 0.12); }
-.hm-quote-price em.ui-down { background: rgba(37, 99, 255, 0.12); }
-.hm-quote-price em:not(.ui-up):not(.ui-down) { color: var(--text-muted); }
+/* ===== 홍보 띠 (PromoBanner.css) ===== */
+.hm-promo-app { margin-top: 0; }
 
-/* ===== 배너 (지금은 SKLabs 로고, 나중에 가게 홍보 이미지) ===== */
-.hm-banner { display: none; border-radius: var(--radius); overflow: hidden; transition: opacity 0.15s; }   /* 휴대폰: 숨김 (앱 전용은 IS_TOSS 조건으로 제어) */
-.hm-banner:hover { opacity: 0.88; }
-.hm-banner img { display: block; width: 100%; height: auto; }
+/* ===== 오늘의 시세 (한국 · 미국 · 환율) ===== */
+.hm-market .ui-card-head { flex-wrap: wrap; row-gap: 10px; }
+.hm-mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hm-mk-grid li:nth-child(n + 7) { display: none; }   /* 휴대폰: 6개 */
+.hm-mk-grid a, .hm-mk-grid li > div { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 0; overflow: hidden;
+  border: 1px solid transparent; border-radius: 16px; background: var(--bg-sub); transition: border-color 0.15s, transform 0.15s; }
+.hm-mk-grid a:hover { border-color: var(--border); transform: translateY(-2px); }
+.hm-mk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hm-mk-name { min-width: 0; overflow: hidden; font-size: 14px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.hm-mk-name small { display: block; margin-top: 2px; overflow: hidden; color: var(--text-muted); font-size: 11.5px; font-weight: 500; text-overflow: ellipsis; }
+.hm-mk-rate { flex: none; padding: 2px 6px; border-radius: 6px; font-size: 12px; font-style: normal; font-weight: 700; }
+.hm-mk-rate.ui-up { background: rgba(240, 54, 74, 0.12); }
+.hm-mk-rate.ui-down { background: rgba(37, 99, 255, 0.12); }
+.hm-mk-rate:not(.ui-up):not(.ui-down) { color: var(--text-muted); }
+.hm-mk-mid { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
+.hm-mk-mid b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.hm-mk-mid span { font-size: 12px; font-weight: 600; }
+.hm-mk-spark { display: block; width: calc(100% + 28px); height: 36px; margin: auto -14px 0; }
+.hm-mk-foot { margin: 12px 0 0; font-size: 12px; }
+.hm-mk-foot a { color: var(--text-sub); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 600px) {
+  .hm-mk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .hm-mk-grid li:nth-child(n + 7) { display: block; }
+}
 
 /* ===== 그때 샀더라면 ===== */
 .hm-whatif { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid var(--border); transition: border-color 0.15s, box-shadow 0.15s; }
@@ -119,6 +127,7 @@
 .hm-whatif b { display: block; font-size: 18px; font-weight: 700; }
 .hm-whatif span span { display: block; margin-top: 4px; color: var(--text-sub); font-size: 14px; line-height: 1.5; word-break: keep-all; }
 .hm-whatif svg { flex: none; color: var(--primary); }
+.hm-whatif-ico, .hm-whatif-art { display: none; }
 
 /* ===== 앱으로 받기 ===== */
 .hm-app { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -134,26 +143,24 @@
 @media (min-width: 1024px) {
   .ui-page.hm { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 16px; max-width: 1160px; padding: 20px 20px 48px; }
   .hm .hm-side { grid-template-rows: 1fr auto; gap: 16px; }
-  /* 왼쪽 칸(1열): 예측·모의투자·뉴스·앱 */
-  .ui-page.hm > .hh,
-  .ui-page.hm > .ui-card.hm-asset,
-  .ui-page.hm > .ui-card.hm-news { grid-column: 1; }
-  /* 오른쪽 칸(2열): 배너(1행) → 내 정보(2행) → 순위(3행) → 시세+그때(4행) */
-  .hm-banner-top { grid-column: 2; grid-row: 1; }
-  .ui-card.hm-profile { grid-column: 2; grid-row: 2; }
-  .ui-card.hm-rank { grid-column: 2; grid-row: 3; }
-  .hm .hm-side { grid-column: 2; grid-row: 4; }
+  /* 131 자리 정리 — 같은 줄의 두 칸은 높이가 같게(stretch), 빈 곳이 생기지 않게 */
+  .hm-promo                   { grid-column: 1 / -1; grid-row: 1; }
+  .ui-page.hm > .hh           { grid-column: 1; grid-row: 2; }
+  .ui-card.hm-profile         { grid-column: 2; grid-row: 2; }
+  .ui-card.hm-asset           { grid-column: 1; grid-row: 3; }
+  .ui-card.hm-rank            { grid-column: 2; grid-row: 3; }
+  .ui-card.hm-news            { grid-column: 1; grid-row: 4; }
+  .hm .hm-side                { grid-column: 2; grid-row: 4; }
+  .ui-card.hm-market          { grid-column: 1 / -1; grid-row: 5; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
 
-  /* 앱으로 받기: 두 칸을 다 쓰는 한 줄 + QR 코드 */
-  .ui-card.hm-app { grid-column: 1 / -1; padding: 20px 24px; }
-  .hm-app-narrow, .hm-app-go { display: none; }
-  .hm-app-wide { display: block; }
-  .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
-
-  /* 배너: 웹 오른쪽 칸 1행 맨 위 */
-  .hm-banner-top { display: block; }
+  /* 앱으로 받기: 오른쪽 칸 아래 (글 + QR 코드) */
+  .ui-card.hm-app { padding: 18px 20px; }
+  .hm-app b { font-size: 16px; }
+  .hm-app-text > span { font-size: 13px; }
+  .hm-app-go { display: none; }
+  .hm-app-qr { display: block; flex: none; width: 84px; height: 84px; padding: 5px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
 
   /* 내 정보 */
   .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px 22px 0; }
@@ -235,11 +242,22 @@
   .hm-news-meta { flex: none; margin-top: 0; font-size: 13px; }
   .hm-news-meta span:last-child { min-width: 56px; text-align: right; }
 
-  /* 오늘의 시세 */
-  .ui-card.hm-quotes { display: flex; flex-direction: column; padding-bottom: 10px; }
-  .hm-quote-list { display: flex; flex: 1; flex-direction: column; }
-  .hm-quote-list li { display: flex; flex: 1; }
-  .hm-quote-list a { flex: 1; }
-  .ui-card.hm-whatif { padding: 20px 24px; }
-  .hm-whatif b { font-size: 17px; }
+  /* 그때 샀더라면: 뉴스 옆 칸을 채우는 큰 카드 */
+  .ui-card.hm-whatif { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 24px; overflow: hidden;
+    background: radial-gradient(130% 90% at 100% 0%, color-mix(in srgb, var(--up) 14%, transparent), transparent 60%), var(--bg); }
+  .hm-whatif-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: auto; border-radius: 14px;
+    background: var(--bg-sub); color: var(--up); font-family: var(--font-num); font-size: 24px; font-style: normal; font-weight: 800; }
+  .hm-whatif > span { display: flex; flex: 1; flex-direction: column; }
+  .hm-whatif > span > b { margin-top: 18px; }
+  /* 1년 전 100만 원 → 지금 ? */
+  .hm-whatif .hm-whatif-art { display: flex; align-items: flex-end; gap: 10px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--bg-sub); }
+  .hm-whatif .hm-whatif-art > span { display: flex; flex: none; flex-direction: column; margin: 0; }
+  .hm-whatif .hm-whatif-art small { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+  .hm-whatif .hm-whatif-art b { margin-top: 2px; font-size: 18px; font-weight: 800; }
+  .hm-whatif .hm-whatif-art > span:last-child b { color: var(--up); }
+  .hm-whatif .hm-whatif-art svg { flex: 1; min-width: 0; height: 36px; overflow: visible; }
+  .hm-whatif .hm-whatif-art path { fill: none; stroke: var(--up); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+  .ui-card.hm-whatif > svg { position: absolute; top: 24px; right: 20px; }
+  .hm-mk-spark { height: 44px; }
+  .hm-whatif b { font-size: 20px; }
 }

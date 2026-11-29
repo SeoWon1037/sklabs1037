@@ -1,14 +1,17 @@
 // ============================================
 // 홈 (주소: /) — 주식 감 잡기
-// 휴대폰(한 줄로):  오늘의 예측 → 내 모의투자 → 이번 주 순위 → 뉴스 → 오늘의 시세 → 그때 샀더라면 → 앱으로 받기
-// 넓은 화면(1024~): 네이버 메인처럼 넓은 왼쪽 + 오른쪽 칸, 같은 줄은 위아래가 맞게
-//    1줄  오늘의 예측      | 내 정보 (로그인 전에는 로그인 안내)
-//    2줄  내 모의투자      | 이번 주 순위
-//    3줄  뉴스             | 오늘의 시세 + 그때 샀더라면
-//    4줄  앱으로 받기 (QR 코드 — 이미 앱으로 열었으면 숨김)
+// 휴대폰(한 줄로):  홍보 띠 → 오늘의 예측 → 내 모의투자 → 이번 주 순위 → 뉴스 → 오늘의 시세 → 그때 샀더라면 → 앱으로 받기
+// 넓은 화면(1024~): 넓은 왼쪽 + 오른쪽 340 칸, 같은 줄은 위아래가 맞게 (131에서 정리)
+//    1줄  🎬 SKLabs 홍보 띠 (두 칸을 꽉 채움 — 나중에 가게 홍보 자리)
+//    2줄  오늘의 예측      | 내 정보 (로그인 전에는 로그인 안내)
+//    3줄  내 모의투자      | 이번 주 순위
+//    4줄  뉴스             | 그때 샀더라면 + 앱으로 받기(QR)
+//    5줄  오늘의 시세 [한국 · 미국 · 환율] (두 칸을 꽉 채움, 4칸 × 2줄)
 // - API (따로따로 불러서 먼저 온 칸부터 보여 줌)
 //    GET /api/predict · /api/mock/account · /api/mock/ranking?size=5&period=WEEK
-//    GET /api/stock/dashboard?days=10&limit=30   시세 + 작은 그래프 (예측 종목의 그래프도 여기서 찾음)
+//    GET /api/stock/dashboard?days=10&limit=30   한국 시세 + 작은 그래프 (예측 종목의 그래프도 여기서 찾음, 서버 60초 캐시)
+//    GET /api/stock/top?market=US&limit=8        미국 탭을 처음 누를 때만 (서버 60초 캐시)
+//    GET /api/stock/fx                           환율 탭을 처음 누를 때만 (서버 1시간 캐시)
 //    GET /api/news?size=6[&category=MARKET|STOCK] 뉴스 (탭을 누를 때 그 탭 것만)
 //    GET /api/mock/history                        내 자산 추이 (로그인하고 계좌가 있을 때만 — 로그인 전에는 부르지 않음)
 //    POST /api/predict/vote { itemId, pick }      홈에서 바로 예측
@@ -18,9 +21,11 @@ import { Link } from 'react-router-dom'
 import Icon from '../../components/ui/Icon'
 import Spark from '../../components/ui/Spark'
 import HomeHero from './HomeHero'
+import PromoBanner from './PromoBanner'
 import { logout, useMe } from '../../lib/me'
 import { agoText, initialOf, signedPct, signedWon, toneClass, won } from '../../lib/format'
 import { isStandalone } from '../../pwa'
+import { priceText } from '../../lib/market'
 import { IS_TOSS } from '../../toss/env'
 import './HomePage.css'
 
@@ -187,39 +192,81 @@ function NewsCard({ tab, list, now, onTab }) {
   )
 }
 
-// ===== 오늘의 시세 =====
-function QuotesCard({ quotes }) {
+// ===== 오늘의 시세 (한국 · 미국 · 환율) =====
+const MARKET_TABS = [['KR', '한국 주식'], ['US', '미국 주식'], ['FX', '환율']]
+const FX_FLAG = { USD: '🇺🇸', JPY: '🇯🇵', EUR: '🇪🇺', CNY: '🇨🇳', GBP: '🇬🇧', HKD: '🇭🇰', AUD: '🇦🇺', CAD: '🇨🇦' }
+const FX_UNIT = { USD: '달러', JPY: '엔', EUR: '유로', CNY: '위안', GBP: '파운드', HKD: '홍콩달러', AUD: '호주달러', CAD: '캐나다달러' }
+const fxNum = (v) => (v == null ? '-' : Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+const fxSigned = (v) => (v == null ? '' : `${Number(v) > 0 ? '▲' : Number(v) < 0 ? '▼' : ''}${fxNum(Math.abs(Number(v)))}`)
 
-  const top = (quotes?.stocks || []).slice(0, 4)
+function MarketCard({ tab, onTab, kr, us, fx }) {
+
+  const data = tab === 'KR' ? kr : tab === 'US' ? us : fx
+  const rows = tab === 'FX'
+    ? (fx || []).map((r) => ({
+        key: r.code,
+        name: `${FX_FLAG[r.code] || ''} ${r.name}`,
+        sub: `${r.unit}${FX_UNIT[r.code] || ''} · ${r.code}/KRW`,
+        price: `${fxNum(r.rate)}원`,
+        rate: r.changeRate,
+        extra: fxSigned(r.change),
+        points: r.points,
+      }))
+    : (data || []).slice(0, 8).map((s) => ({
+        key: s.symbol,
+        to: `/stock?symbol=${s.symbol}`,
+        name: s.name,
+        sub: s.symbol,
+        price: tab === 'US' ? priceText(s.closePrice, s.market) : `${won(s.closePrice)}원`,
+        rate: s.changeRate,
+        points: (s.prices || []).map((p) => p.close),
+      }))
 
   return (
-    <section className="ui-card hm-quotes">
+    <section className="ui-card hm-market">
       <div className="ui-card-head">
         <h2 className="ui-card-title">오늘의 시세</h2>
-        <Link to="/stock" className="ui-card-more">전체 종목</Link>
+        <div className="ui-seg" role="tablist" aria-label="시세 종류">
+          {MARKET_TABS.map(([value, label]) => (
+            <button key={value} type="button" role="tab" aria-selected={tab === value} className={tab === value ? 'on' : ''} onClick={() => onTab(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {quotes === undefined && <div className="ui-skel hm-skel hm-skel-tall" />}
-      {quotes !== undefined && top.length === 0 && <p className="ui-sub">시세를 불러오지 못했어요.</p>}
+      {data === undefined && <div className="ui-skel hm-skel hm-skel-tall" />}
+      {data !== undefined && rows.length === 0 && <p className="ui-sub">{tab === 'FX' ? '환율을' : '시세를'} 불러오지 못했어요.</p>}
 
-      {top.length > 0 && (
-        <ul className="hm-quote-list">
-          {top.map((s) => {
-            const rate = Number(s.changeRate)
-            return (
-              <li key={s.symbol}>
-                <Link to={`/stock?symbol=${s.symbol}`}>
-                  <span className="hm-quote-name">{s.name}</span>
-                  <Spark values={(s.prices || []).map((p) => p.close)} width={60} height={24} className="hm-quote-spark" tone={rate > 0 ? 'up' : rate < 0 ? 'down' : 'plain'} />
-                  <span className="hm-quote-price">
-                    <b className="ui-num">{won(s.closePrice)}</b>
-                    <em className={`ui-num ${toneClass(s.changeRate)}`} aria-label={`등락 ${signedPct(s.changeRate)}`}>{signedPct(s.changeRate)}</em>
-                  </span>
-                </Link>
-              </li>
+      {rows.length > 0 && (
+        <ul className="hm-mk-grid" role="tabpanel">
+          {rows.map((r) => {
+            const n = Number(r.rate)
+            const tone = n > 0 ? 'up' : n < 0 ? 'down' : 'plain'
+            const body = (
+              <>
+                <span className="hm-mk-top">
+                  <span className="hm-mk-name">{r.name}<small>{r.sub}</small></span>
+                  <em className={`ui-num hm-mk-rate ${toneClass(r.rate)}`} aria-label={`등락 ${signedPct(r.rate)}`}>{signedPct(r.rate)}</em>
+                </span>
+                <span className="hm-mk-mid">
+                  <b className="ui-num">{r.price}</b>
+                  {r.extra && <span className={`ui-num ${toneClass(r.rate)}`}>{r.extra}</span>}
+                </span>
+                <Spark values={r.points} width={200} height={40} area className="hm-mk-spark" tone={tone} />
+              </>
             )
+            return <li key={r.key}>{r.to ? <Link to={r.to}>{body}</Link> : <div>{body}</div>}</li>
           })}
         </ul>
+      )}
+
+      {data !== undefined && rows.length > 0 && (
+        <p className="hm-mk-foot ui-muted">
+          {tab === 'FX'
+            ? <>유럽중앙은행 고시 기준 · {fx?.[0]?.date} · 하루 한 번 바뀌어요</>
+            : <>최근 거래일 종가 기준 · 시가총액 상위 · <Link to="/stock">전체 종목 보기</Link></>}
+        </p>
       )}
     </section>
   )
@@ -329,9 +376,24 @@ function HomePage() {
   const [account, setAccount] = useState(undefined)
   const [ranking, setRanking] = useState(undefined)
   const [quotes, setQuotes] = useState(undefined)
+  const [marketTab, setMarketTab] = useState('KR')
+  const [usTop, setUsTop] = useState(undefined)      // 미국 탭: 처음 누를 때만 받음
+  const [fxRates, setFxRates] = useState(undefined)  // 환율 탭: 처음 누를 때만 받음
   const [newsTab, setNewsTab] = useState('ALL')
   const [news, setNews] = useState({})                // 탭별로 받아 둔 뉴스 { ALL: [...], MARKET: [...] }
-  const [trend, setTrend] = useState(null)            // 내 자산 추이 (값 배열)
+  const [trend, setTrend] = useState(null)            // 오늘의 시세: 미국 · 환율 탭은 처음 누를 때만 받음 (한국은 대시보드 것을 그대로)
+  useEffect(() => {
+    let ignore = false
+    if (marketTab === 'US' && usTop === undefined) {
+      getJson('/api/stock/top?market=US&limit=8&days=10').then((json) => { if (!ignore) setUsTop(json?.success ? json.stocks : null) })
+    }
+    if (marketTab === 'FX' && fxRates === undefined) {
+      getJson('/api/stock/fx').then((json) => { if (!ignore) setFxRates(json?.success ? json.rates : null) })
+    }
+    return () => { ignore = true }
+  }, [marketTab, usTop, fxRates])
+
+  // 내 자산 추이 (값 배열)
   const [now, setNow] = useState(() => Date.now())
 
   // 칸마다 따로 불러서, 먼저 온 칸부터 보여 줌
@@ -354,6 +416,18 @@ function HomePage() {
     })
     return () => { ignore = true }
   }, [newsTab, news])
+
+  // 오늘의 시세: 미국 · 환율 탭은 처음 누를 때만 받음 (한국은 대시보드 것을 그대로)
+  useEffect(() => {
+    let ignore = false
+    if (marketTab === 'US' && usTop === undefined) {
+      getJson('/api/stock/top?market=US&limit=8&days=10').then((json) => { if (!ignore) setUsTop(json?.success ? json.stocks : null) })
+    }
+    if (marketTab === 'FX' && fxRates === undefined) {
+      getJson('/api/stock/fx').then((json) => { if (!ignore) setFxRates(json?.success ? json.rates : null) })
+    }
+    return () => { ignore = true }
+  }, [marketTab, usTop, fxRates])
 
   // 내 자산 추이: 로그인하고 계좌가 있을 때만 (로그인 전에 부르면 401이 남음)
   const hasAccount = Boolean(account?.loggedIn && account.account)
@@ -401,15 +475,10 @@ function HomePage() {
     <main className="ui-page hm">
       <h1 className="hm-h1">SKLabs 주식 감 잡기</h1>
 
+      {/* 🎬 홍보 띠: 웹은 맨 위 (두 칸 꽉), 토스 앱은 뉴스 아래 */}
+      {!IS_TOSS && <PromoBanner className="hm-promo" />}
+
       <HomeHero predict={predict} series={series} now={now} onVote={vote} />
-
-      {/* 배너: 웹 오른쪽 칸 맨 위 (1행) / 앱은 뉴스 아래에 별도 표시 */}
-      {!IS_TOSS && (
-        <Link to="/sponsors" className="hm-banner hm-banner-top" aria-label="SKLabs 소개 및 후원">
-          <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
-        </Link>
-      )}
-
       <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
 
       <AssetCard account={account} trend={trend} />
@@ -420,26 +489,26 @@ function HomePage() {
       {/* SKLabs 블로그 — 글이 있을 때만 보임 (나중에 /api/blog 연결 예정) */}
       {/* <BlogCard /> */}
 
-      {/* 배너: 앱(토스)에서는 뉴스 바로 아래 — 웹에서는 오른쪽 칸(hm-side 안)에 표시 */}
-      {IS_TOSS && (
-        <Link to="/sponsors" className="hm-banner hm-banner-app" aria-label="SKLabs 소개 및 후원">
-          <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
-        </Link>
-      )}
+      {IS_TOSS && <PromoBanner className="hm-promo-app" />}
+
+      <MarketCard tab={marketTab} onTab={setMarketTab} kr={quotes === undefined ? undefined : (quotes?.stocks || null)} us={usTop} fx={fxRates} />
 
       <div className="hm-side">
-        <QuotesCard quotes={quotes} />
         <Link to="/whatif" className="ui-card hm-whatif">
           <span>
+            <i className="hm-whatif-ico" aria-hidden="true">₩</i>
+            <span className="hm-whatif-art" aria-hidden="true">
+              <span><small>1년 전</small><b className="ui-num">100만 원</b></span>
+              <svg viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M2 34 C30 32 40 20 62 22 S96 8 118 4" /></svg>
+              <span><small>지금</small><b className="ui-num">?</b></span>
+            </span>
             <b>그때 샀더라면</b>
             <span>1년 전에 삼성전자를 100만 원어치 샀다면 지금 얼마일까요?</span>
           </span>
           <Icon name="chevron" size={22} />
         </Link>
-        {/* 배너는 맨 위(hm-banner-top)로 이동 */}
+        <AppCard />
       </div>
-
-      <AppCard />
 
     </main>
   )

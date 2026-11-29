@@ -1,0 +1,104 @@
+/* ============================================
+   🎬 홈 맨 위 홍보 띠 (pb-) — 131
+   - 밝은/어두운 화면 모두 검정 판(--hero)
+   - 문구 4개: 16초에 한 바퀴 (한 문구 4초) / 주가 선: 8초마다 다시 그려짐
+   ============================================ */
+.pb-wrap { min-width: 0; }
+
+.pb {
+  --h: 30px;   /* 바뀌는 문구 한 줄 높이 */
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: 22px;
+  height: 128px; padding: 0 28px;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, #23262d 0%, transparent 55%),
+    linear-gradient(100deg, #12151a 0%, var(--hero) 45%, #1b1418 100%);
+  color: var(--hero-text);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.pb:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 30px -16px rgba(255, 85, 103, 0.45); }
+.pb:hover .pb-cta { background: #fff; color: #16181c; }
+.pb:hover .pb-cta svg { transform: translateX(3px); }
+.pb:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* 동영상 (나중에 가게 홍보) */
+.pb-video { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+
+/* 배경 그래프 */
+.pb-chart {
+  position: absolute; top: 0; right: 0; z-index: -1;
+  width: 58%; height: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 45%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 45%);
+}
+.pb-line { fill: none; stroke: #ff5567; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: pb-draw 8s ease-in-out infinite; }
+.pb-area { opacity: 0; animation: pb-area 8s ease-in-out infinite; }
+.pb-candles rect { fill: rgba(255, 85, 103, 0.55); transform-box: fill-box; transform-origin: center bottom; animation: pb-candle 8s ease-out infinite; }
+.pb-candles rect.dn { fill: rgba(123, 164, 255, 0.55); }
+.pb-candles rect:nth-child(2) { animation-delay: 0.25s; }
+.pb-candles rect:nth-child(3) { animation-delay: 0.5s; }
+.pb-candles rect:nth-child(4) { animation-delay: 0.75s; }
+.pb-candles rect:nth-child(5) { animation-delay: 1s; }
+.pb-glow { position: absolute; top: -40%; right: 6%; z-index: -1; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 85, 103, 0.22), transparent 65%); animation: pb-glow 8s ease-in-out infinite; }
+
+@keyframes pb-draw { 0% { stroke-dashoffset: 1; } 30% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes pb-area { 0%, 15% { opacity: 0; } 35%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pb-candle { 0%, 5% { transform: scaleY(0); opacity: 0; } 18%, 85% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes pb-glow { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.05); } }
+
+/* 로고 + 이름 */
+.pb-brand { display: flex; flex: none; align-items: center; gap: 14px; padding-right: 22px; border-right: 1px solid rgba(255, 255, 255, 0.12); }
+.pb-logo { display: block; width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6); }
+.pb-name { display: flex; flex-direction: column; font-family: var(--font-num); font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+.pb-name small { margin-top: 4px; color: var(--hero-sub); font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+
+/* 바뀌는 문구 */
+.pb-msgs { position: relative; flex: 1; min-width: 0; height: calc(var(--h) * 2); overflow: hidden; }
+.pb-track { display: block; animation: pb-roll 16s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.pb-msg { display: flex; flex-direction: column; justify-content: center; height: calc(var(--h) * 2); }
+.pb-msg b { overflow: hidden; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: var(--h); white-space: nowrap; text-overflow: ellipsis; }
+.pb-msg span { overflow: hidden; color: var(--hero-sub); font-size: 15px; font-weight: 500; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+
+@keyframes pb-roll {
+  0%, 21%  { transform: translateY(0); }
+  25%, 46% { transform: translateY(calc(var(--h) * -2)); }
+  50%, 71% { transform: translateY(calc(var(--h) * -4)); }
+  75%, 96% { transform: translateY(calc(var(--h) * -6)); }
+  100%     { transform: translateY(calc(var(--h) * -8)); }
+}
+
+/* 버튼 */
+.pb-cta { display: inline-flex; flex: none; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 18px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 14px; font-weight: 700; backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background 0.15s, color 0.15s; }
+.pb-cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+
+/* 진행 점 */
+.pb-dots { position: absolute; bottom: 12px; left: 50%; display: flex; gap: 6px; transform: translateX(-50%); }
+.pb-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25);
+  animation: pb-dot 16s linear infinite; animation-delay: calc(var(--i) * 4s); }
+@keyframes pb-dot { 0%, 24% { width: 18px; background: #fff; } 25%, 100% { width: 6px; background: rgba(255, 255, 255, 0.25); } }
+
+/* 휴대폰 */
+@media (max-width: 720px) {
+  .pb { --h: 24px; gap: 14px; height: 104px; padding: 0 18px; }
+  .pb-brand { gap: 0; padding-right: 14px; }
+  .pb-logo { width: 44px; height: 44px; border-radius: 12px; }
+  .pb-name, .pb-cta { display: none; }
+  .pb-msg b { font-size: 19px; }
+  .pb-msg span { font-size: 13px; }
+  .pb-chart { width: 55%; opacity: 0.45; }
+  .pb-dots { bottom: 9px; }
+}
+
+/* 움직임 줄이기: 첫 문구 · 다 그려진 선으로 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .pb-track, .pb-glow, .pb-dots i { animation: none; }
+  .pb-line { animation: none; stroke-dashoffset: 0; }
+  .pb-area, .pb-candles rect { animation: none; opacity: 1; }
+  .pb-dots { display: none; }
+}

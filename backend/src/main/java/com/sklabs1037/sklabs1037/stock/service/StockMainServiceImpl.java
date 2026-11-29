@@ -14,6 +14,8 @@ import java.util.*;
  * - 검색: 이름 일부 / 종목코드 앞자리 (미니 차트 없이)
  * - 상세: 종목 정보 + 일봉 (주봉/월봉은 화면에서 일봉을 묶어서 계산)
  *   시세가 아직 없는 종목(새로 등록된 종목)은 열 때 바로 토스에서 받아옴
+ * - ⚡ 홈(131): 모든 방문자가 부르는 대시보드 · 상위 종목은 60초 동안 담아 둠
+ *   (시세는 정기 수집 때만 바뀜 → 방문자가 몰려도 DB 조회는 1분에 1번)
  */
 @Service
 public class StockMainServiceImpl implements IStockMainService {
@@ -24,8 +26,51 @@ public class StockMainServiceImpl implements IStockMainService {
     @Autowired
     private IStockCollectService stockCollectService;
 
+    // ⚡ 홈 공용 캐시 (꺼내 쓰는 쪽은 읽기만)
+    private static final long CACHE_MS = 60_000L;
+    private record Cached(long at, List<StockMainVO> list) { }
+    private final Map<String, Cached> cache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private List<StockMainVO> cached(String key, java.util.function.Supplier<List<StockMainVO>> load) {
+
+        long now = System.currentTimeMillis();
+        Cached hit = cache.get(key);
+        if (hit != null && now - hit.at() < CACHE_MS) return hit.list();
+
+        List<StockMainVO> fresh = load.get();
+        cache.put(key, new Cached(now, fresh));
+        return fresh;
+
+    }
+
     @Override
     public List<StockMainVO> getDashboard(int days, int limit) {
+
+        return cached("dash:" + days + ":" + limit, () -> loadDashboard(days, limit));
+
+    }
+
+    // 홈 "오늘의 시세" 탭: 국내(KR) · 미국(US) 시가총액 상위 limit개 + 미니 차트 (전체 건수는 세지 않음)
+    @Override
+    public List<StockMainVO> getTop(String market, int limit, int days) {
+
+        return cached("top:" + market + ":" + limit + ":" + days, () -> {
+
+            StockMainVO param = new StockMainVO();
+            param.setMarketFilter("US".equals(market) ? "US" : "ALL");
+            param.setSortKey("CAP");
+            param.setOffset(0);
+            param.setLimit(limit);
+
+            List<StockMainVO> stocks = stockMainDao.selectStockPage(param);
+            attachPrices(stocks, days);
+            return stocks;
+
+        });
+
+    }
+
+    private List<StockMainVO> loadDashboard(int days, int limit) {
 
         // 1. 시가총액 상위 + 주요 종목의 최신 시세
         StockMainVO listParam = new StockMainVO();
@@ -111,18 +156,19 @@ public class StockMainServiceImpl implements IStockMainService {
         if (stock == null) return null;
 
         List<StockMainVO> existing = stockMainDao.selectCandles(param);
+        boolean changed = false;   // ⚡ 131: 새로 받은 게 있을 때만 일봉을 다시 조회 (예전엔 매번 2번 조회)
 
         try {
 
             if (existing.isEmpty()) {
 
                 // 시세가 아직 없는 종목 → 지금 토스에서 받기
-                stockCollectService.collectHistoryNow(stock.getStockId(), stock.getSymbol(), stock.getMarket());
+                changed = stockCollectService.collectHistoryNow(stock.getStockId(), stock.getSymbol(), stock.getMarket()) > 0;
 
             } else {
 
                 // 마지막 시세가 최근 거래일보다 오래됐으면 (정기 수집을 놓친 날) 최근 며칠치를 바로 받기
-                stockCollectService.refreshIfStale(stock.getStockId(), stock.getSymbol(), stock.getMarket(), existing.get(existing.size() - 1).getTradeDate());
+                changed = stockCollectService.refreshIfStale(stock.getStockId(), stock.getSymbol(), stock.getMarket(), existing.get(existing.size() - 1).getTradeDate());
 
             }
 
@@ -133,7 +179,7 @@ public class StockMainServiceImpl implements IStockMainService {
         // 화면에서 쓰기 편한 짧은 이름으로
         List<Map<String, Object>> candles = new ArrayList<>();
 
-        for (StockMainVO c : stockMainDao.selectCandles(param)) {
+        for (StockMainVO c : changed ? stockMainDao.selectCandles(param) : existing) {
 
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("date", c.getTradeDate().toString());

@@ -4,10 +4,9 @@
 // 넓은 화면(1024~): 넓은 왼쪽 + 오른쪽 340 칸, 같은 줄은 위아래가 맞게 (131 · 132에서 정리)
 //    1줄  🎬 SKLabs 홍보 띠 (두 칸을 꽉 채움 — 나중에 가게 홍보 자리)
 //    2줄  오늘의 시세 [한국 · 미국 · 환율] (두 칸을 꽉 채움, 4칸 × 2줄)
-//    3줄  내 모의투자      | 내 정보 (로그인 전에는 로그인 안내)
-//    4줄  뉴스             | 이번 주 순위
-//    5줄  오늘의 예측      | 그때 샀더라면
-//    6줄  앱으로 받기 (두 칸, QR — 이미 앱으로 열었으면 숨김)
+//    3줄~ 왼쪽 줄기: 내 모의투자 → 뉴스 → 오늘의 예측
+//          오른쪽 줄기: 내 정보(네이버처럼 작게, 로그인 전에는 로그인 안내) → 이번 주 순위 → 그때 샀더라면 → 앱으로 받기(QR)
+//          두 줄기의 바닥 선은 순위 칸이 남는 높이를 채워서 맞춤 (139)
 // - API (따로따로 불러서 먼저 온 칸부터 보여 줌)
 //    GET /api/predict · /api/mock/account · /api/mock/ranking?size=5&period=WEEK
 //    GET /api/stock/dashboard?days=10&limit=30   한국 시세 + 작은 그래프 (예측 종목의 그래프도 여기서 찾음, 서버 60초 캐시)
@@ -297,42 +296,30 @@ function ProfileCard({ me, predict, ranking }) {
   const rank = ranking?.me?.rank
   const acc = stat?.accuracy != null ? Math.round(stat.accuracy) : null
 
-  // 135 · 138: 이름 → 메뉴(내 정보 · 관리자 · 로그아웃) → 내 기록 세 줄 (오늘 할 일 목록은 뺌)
+  // 139: 네이버 메인처럼 작게 — 이름 · 메일 · 로그아웃 한 줄 → 내 기록 한 줄 → 아래 메뉴 탭
   return (
     <aside className="ui-card hm-profile" aria-label="내 정보">
       <div className="hm-me">
         <span className="ui-avatar ui-avatar-me ui-avatar-lg" aria-hidden="true">{initialOf(me.user.nickname)}</span>
         <div className="hm-me-who">
-          <p className="hm-me-name">{me.user.nickname}{me.admin && <i className="ui-tag">관리자</i>}</p>
+          <p className="hm-me-name">{me.user.nickname}<span>님</span>{me.admin && <i className="ui-tag">관리자</i>}</p>
           {me.user.email && <p className="hm-me-mail">{me.user.email}</p>}
         </div>
+        <button type="button" className="hm-logout" onClick={logout}>로그아웃</button>
       </div>
 
-      <nav className="hm-me-links" aria-label="내 메뉴">
-        <Link to="/mypage">내 정보</Link>
-        {me.admin ? <Link to="/admin">관리자</Link> : <Link to="/support?from=%2F">문의하기</Link>}
-        <button type="button" onClick={logout}>로그아웃</button>
-      </nav>
-
-      {/* 내 기록 세 줄 (아이콘 · 이름 · 값), 줄들이 남는 높이를 나눠 가짐 */}
-      <ul className="hm-stats">
-        <li>
-          <i className="hm-st-ico hit" aria-hidden="true"><Icon name="target" size={18} /></i>
-          <span className="hm-st-label">예측 적중률<small>지금까지 맞힌 비율</small></span>
-          <b className="ui-num">{acc != null ? <>{acc}<small>%</small></> : '-'}</b>
-          {acc != null && <span className="hm-st-bar" aria-hidden="true"><i style={{ width: `${acc}%` }} /></span>}
-        </li>
-        <li>
-          <i className="hm-st-ico streak" aria-hidden="true"><Icon name="check" size={18} strokeWidth={2.6} /></i>
-          <span className="hm-st-label">연속 적중<small>틀리기 전까지 이어진 수</small></span>
-          <b className="ui-num">{stat ? <>{stat.streak}<small>개</small></> : '-'}</b>
-        </li>
-        <li>
-          <i className="hm-st-ico rank" aria-hidden="true"><Icon name="bars" size={18} /></i>
-          <span className="hm-st-label">이번 주 순위<small>{ranking?.participants ? `${ranking.participants}명 중` : '모의투자 수익률'}</small></span>
-          <b className="ui-num">{rank ? <>{rank}<small>위</small></> : '-'}</b>
-        </li>
+      <ul className="hm-mini" aria-label="내 기록">
+        <li><Icon name="target" size={14} /><span>적중</span><b className="ui-num">{acc != null ? `${acc}%` : '-'}</b></li>
+        <li><Icon name="check" size={14} strokeWidth={2.6} /><span>연속</span><b className="ui-num">{stat ? `${stat.streak}개` : '-'}</b></li>
+        <li><Icon name="bars" size={14} /><span>이번 주</span><b className="ui-num">{rank ? `${rank}위` : '-'}</b></li>
       </ul>
+
+      <nav className="hm-me-tabs" aria-label="내 메뉴">
+        <Link to="/mypage">내 정보</Link>
+        <Link to="/predict">예측</Link>
+        <Link to="/mock">모의투자</Link>
+        {me.admin ? <Link to="/admin">관리자</Link> : <Link to="/support?from=%2F">문의</Link>}
+      </nav>
     </aside>
   )
 }
@@ -470,19 +457,22 @@ function HomePage() {
       {/* 오늘의 시세 (두 칸 꽉) */}
       <MarketCard tab={marketTab} onTab={setMarketTab} kr={quotes === undefined ? undefined : (quotes?.stocks || null)} us={usTop} fx={fxRates} />
 
-      <AssetCard account={account} trend={trend} />
-      <ProfileCard me={me} predict={predict} ranking={ranking} />
+      {/* 넓은 화면: 왼쪽 줄기 · 오른쪽 줄기 (휴대폰은 묶음을 풀고 order로 순서) */}
+      <div className="hm-col hm-col-main">
+        <AssetCard account={account} trend={trend} />
+        <NewsCard tab={newsTab} list={news[newsTab]} now={now} onTab={setNewsTab} />
 
-      <NewsCard tab={newsTab} list={news[newsTab]} now={now} onTab={setNewsTab} />
-      <RankCard ranking={ranking} />
+        {/* SKLabs 블로그 — 글이 있을 때만 보임 (나중에 /api/blog 연결 예정) */}
+        {/* <BlogCard /> */}
 
-      {/* SKLabs 블로그 — 글이 있을 때만 보임 (나중에 /api/blog 연결 예정) */}
-      {/* <BlogCard /> */}
+        {IS_TOSS && <PromoBanner className="hm-promo-app" />}
 
-      {IS_TOSS && <PromoBanner className="hm-promo-app" />}
+        <HomeHero predict={predict} series={series} now={now} onVote={vote} />
+      </div>
 
-      <HomeHero predict={predict} series={series} now={now} onVote={vote} />
-      <div className="hm-side">
+      <div className="hm-col hm-col-side">
+        <ProfileCard me={me} predict={predict} ranking={ranking} />
+        <RankCard ranking={ranking} />
         <Link to="/whatif" className="ui-card hm-whatif">
           <span>
             <i className="hm-whatif-ico" aria-hidden="true">₩</i>
@@ -496,9 +486,8 @@ function HomePage() {
           </span>
           <Icon name="chevron" size={22} />
         </Link>
+        <AppCard />
       </div>
-
-      <AppCard />
 
     </main>
   )

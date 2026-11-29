@@ -7,8 +7,16 @@
 
 .ui-page.hm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ui-page.hm > * { min-width: 0; margin-top: 0; }
-.hm .hm-side { display: grid; gap: 12px; }
-.hm .hm-side > .ui-card { margin-top: 0; }
+.hm-col { display: contents; }   /* 휴대폰: 묶음을 풀고 order로 순서 */
+.hm-promo { order: 0; }
+.ui-card.hm-market { order: 1; }
+.ui-card.hm-asset { order: 2; }
+.ui-card.hm-news { order: 3; }
+.ui-card.hm-rank { order: 4; }
+.hm-promo-app { order: 4; }
+.ui-page.hm .hh { order: 5; }
+.ui-card.hm-whatif { order: 6; }
+.ui-card.hm-app { order: 7; }
 .hm-profile { display: none; }         /* 휴대폰: 상단바의 내 메뉴가 대신함 */
 .hm-wide-only { display: none; }
 .hm-skel { height: 96px; }
@@ -142,52 +150,46 @@
    ============================================ */
 @media (min-width: 1024px) {
   .ui-page.hm { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 16px; max-width: 1160px; padding: 20px 20px 48px; }
-  .hm .hm-side { grid-template-rows: 1fr; gap: 16px; }
-  /* 131 자리 정리 — 같은 줄의 두 칸은 높이가 같게(stretch), 빈 곳이 생기지 않게 */
-  .hm-promo                   { grid-column: 1 / -1; grid-row: 1; }
-  .ui-card.hm-market          { grid-column: 1 / -1; grid-row: 2; }
-  .ui-card.hm-asset           { grid-column: 1; grid-row: 3; }
-  .ui-card.hm-profile         { grid-column: 2; grid-row: 3; }
-  .ui-card.hm-news            { grid-column: 1; grid-row: 4; }
-  .ui-card.hm-rank            { grid-column: 2; grid-row: 4; }
-  .ui-page.hm > .hh           { grid-column: 1; grid-row: 5; }
-  .hm .hm-side                { grid-column: 2; grid-row: 5; }
-  .ui-card.hm-app             { grid-column: 1 / -1; grid-row: 6; }
+  .hm-promo                   { grid-column: 1 / -1; }
+  .ui-card.hm-market          { grid-column: 1 / -1; }
+  .hm-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; order: 2; }   /* 홍보 띠(0) · 시세(1) 다음 */
+  .hm-col > * { margin-top: 0; }
+  .hm-col-main { grid-column: 1; }
+  .hm-col-side { grid-column: 2; }
+  /* 바닥 선 맞춤: 오른쪽은 순위 칸이, 왼쪽은 예측 판이 남는 높이를 채움 */
+  .hm-col-side > .ui-card.hm-rank { flex: 1; }
+  .hm-col-main > :last-child { flex: 1; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
 
-  /* 앱으로 받기: 두 칸을 다 쓰는 한 줄 + QR 코드 */
-  .ui-card.hm-app { padding: 20px 24px; }
-  .hm-app-narrow, .hm-app-go { display: none; }
-  .hm-app-wide { display: block; }
-  .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+  /* 앱으로 받기: 오른쪽 줄기 맨 아래 (글 + QR 코드) */
+  .ui-card.hm-app { padding: 18px 20px; }
+  .hm-app b { font-size: 16px; }
+  .hm-app-text > span { font-size: 13px; }
+  .hm-app-go { display: none; }
+  .hm-app-qr { display: block; flex: none; width: 84px; height: 84px; padding: 5px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
 
   /* 내 정보 */
-  .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px; }
-  .hm-skel-fill { flex: 1; height: auto; }
+  /* 내 정보: 네이버 메인처럼 작게 (이름 줄 → 기록 한 줄 → 메뉴 탭) */
+  .ui-card.hm-profile { display: flex; flex-direction: column; padding: 20px 20px 0; overflow: hidden; }
+  .hm-skel-fill { height: 150px; margin-bottom: 20px; }
   .hm-me { display: flex; align-items: center; gap: 12px; }
-  .hm-me-who { min-width: 0; }
-  .hm-me-name { margin: 0; overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
-  .hm-me-name .ui-tag { margin-left: 6px; vertical-align: 2px; }
+  .hm-me-who { flex: 1; min-width: 0; }
+  .hm-me-name { display: flex; align-items: center; gap: 2px; margin: 0; overflow: hidden; font-size: 17px; font-weight: 800; white-space: nowrap; }
+  .hm-me-name > span { color: var(--text-sub); font-size: 14px; font-weight: 600; }
+  .hm-me-name .ui-tag { margin-left: 6px; }
   .hm-me-mail { margin: 2px 0 0; overflow: hidden; color: var(--text-muted); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
-  /* 메뉴: 이름 바로 아래 세 칸 버튼 */
-  .hm-me-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
-  .hm-me-links a, .hm-me-links button { display: grid; place-items: center; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text-sub); font: inherit; font-size: 14px; font-weight: 600; transition: background 0.15s, color 0.15s; }
-  .hm-me-links a:hover, .hm-me-links button:hover { background: var(--bg-sub); color: var(--text); }
-  /* 내 기록 세 줄: 줄마다 높이를 나눠 가져서 왼쪽 모의투자 칸과 위아래 선이 같음 */
-  .hm-stats { display: flex; flex: 1; flex-direction: column; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-  .hm-stats li { position: relative; display: flex; flex: 1; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; overflow: hidden; border-radius: 14px; background: var(--bg-sub); }
-  .hm-st-ico { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-style: normal; }
-  .hm-st-ico.hit { background: color-mix(in srgb, var(--up) 15%, transparent); color: var(--up); }
-  .hm-st-ico.streak { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-  .hm-st-ico.rank { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #f59e0b; }
-  .hm-st-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
-  .hm-st-label small { display: block; margin-top: 2px; overflow: hidden; color: var(--text-muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
-  .hm-stats b { flex: none; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-  .hm-stats b small { margin-left: 1px; font-family: var(--font); font-size: 13px; font-weight: 700; }
-  /* 적중률 막대: 줄 맨 아래 얇게 */
-  .hm-st-bar { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: color-mix(in srgb, var(--up) 12%, transparent); }
-  .hm-st-bar i { display: block; height: 100%; background: var(--up); }
+  .hm-logout { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 16px; background: transparent; color: var(--text-sub); font: inherit; font-size: 12.5px; font-weight: 600; }
+  .hm-logout:hover { background: var(--bg-sub); color: var(--text); }
+  .hm-mini { display: flex; margin: 14px 0 0; padding: 0; list-style: none; }
+  .hm-mini li { display: flex; flex: 1; align-items: center; justify-content: center; gap: 5px; color: var(--text-sub); font-size: 12.5px; }
+  .hm-mini li + li { box-shadow: inset 1px 0 0 var(--border); }
+  .hm-mini svg { color: var(--text-muted); }
+  .hm-mini b { color: var(--text); font-size: 13.5px; font-weight: 800; }
+  .hm-me-tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 16px -20px 0; border-top: 1px solid var(--border); background: var(--bg-sub); }
+  .hm-me-tabs a { display: grid; place-items: center; height: 48px; color: var(--text-sub); font-size: 14px; font-weight: 700; }
+  .hm-me-tabs a + a { box-shadow: inset 1px 0 0 var(--border); }
+  .hm-me-tabs a:hover { color: var(--text); }
 
   /* 로그인 전 */
   .ui-card.hm-guest { justify-content: center; padding: 24px; }
@@ -246,7 +248,7 @@
   /* 그때 샀더라면: 뉴스 옆 칸을 채우는 큰 카드 */
   .ui-card.hm-whatif { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 24px; overflow: hidden;
     background: radial-gradient(130% 90% at 100% 0%, color-mix(in srgb, var(--up) 14%, transparent), transparent 60%), var(--bg); }
-  .hm-whatif-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: auto; border-radius: 14px;
+  .hm-whatif-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
     background: var(--bg-sub); color: var(--up); font-family: var(--font-num); font-size: 24px; font-style: normal; font-weight: 800; }
   .hm-whatif > span { display: flex; flex: 1; flex-direction: column; }
   .hm-whatif > span > b { margin-top: 18px; }

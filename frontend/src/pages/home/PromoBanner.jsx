@@ -1,13 +1,13 @@
 // ============================================
 // 🎬 홈 맨 위 홍보 띠 (131 · 136)
-// - 여러 장이 7초마다 번갈아 나옴 (아래 점을 눌러 고를 수 있음, 마우스를 올리면 멈춤)
+// - 한 칸에서 여러 장이 7초마다 옆으로 밀려 넘어감 (아래 점으로 고르기, 휴대폰은 손가락으로 밀기, 마우스를 올리면 멈춤)
 //   1) ✈️ 추천 블로그: 친구의 여행 후기 블로그 — 종이 탑승권 · 우표 느낌 (실명 · 얼굴 사진 없음)
 //   2) SKLabs: 문구 4개가 바뀌고 주가 선이 그려지는 움직이는 배너
 // - 새 홍보를 넣을 때: SLIDES 에 한 줄 추가 (link 가 https:// 로 시작하면 새 창으로 열림)
 // - 여행 블로그에 사진을 넣고 싶으면 TRAVEL.photo 에 그림 주소 (얼굴이 나오지 않는 여행지 사진만)
 // - "움직임 줄이기"를 켠 사람에게는 넘기지 않고 첫 장만 (점으로는 넘길 수 있음)
 // ============================================
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './PromoBanner.css'
 
@@ -132,14 +132,23 @@ function PromoBanner({ className = '' }) {
 
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const touch = useRef(null)
+  const count = SLIDES.length
 
   useEffect(() => {
-    if (paused || SLIDES.length < 2 || reducedMotion()) return undefined
-    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL_MS)
+    if (paused || count < 2 || reducedMotion()) return undefined
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL_MS)
     return () => clearTimeout(t)
-  }, [index, paused])
+  }, [index, paused, count])
 
-  const { Slide, key } = SLIDES[index]
+  // 휴대폰: 옆으로 40px 넘게 밀면 다음 / 이전 장
+  const onTouchStart = (e) => { touch.current = e.touches[0].clientX; setPaused(true) }
+  const onTouchEnd = (e) => {
+    const dx = e.changedTouches[0].clientX - (touch.current ?? e.changedTouches[0].clientX)
+    if (Math.abs(dx) > 40) setIndex((i) => (i + (dx < 0 ? 1 : -1) + count) % count)
+    touch.current = null
+    setPaused(false)
+  }
 
   return (
     <div
@@ -151,14 +160,24 @@ function PromoBanner({ className = '' }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
     >
-      <div className="pb-slide" key={key}><Slide /></div>
+      <div className="pb-viewport">
+        <div className="pb-rail" style={{ transform: `translateX(-${index * 100}%)` }}>
+          {SLIDES.map(({ key, Slide }, i) => (
+            <div className="pb-slide" key={key} aria-hidden={i !== index} inert={i !== index}>
+              <Slide />
+            </div>
+          ))}
+        </div>
+      </div>
 
-      {SLIDES.length > 1 && (
+      {count > 1 && (
         <div className="pb-pager">
           {SLIDES.map((s, i) => (
             <button key={s.key} type="button" className={i === index ? 'on' : ''} aria-label={`${i + 1}번째 배너: ${s.label}`} aria-current={i === index} onClick={() => setIndex(i)}>
-              {i === index && !paused && <i style={{ animationDuration: `${INTERVAL_MS}ms` }} />}
+              {i === index && !paused && <i key={index} style={{ animationDuration: `${INTERVAL_MS}ms` }} />}
             </button>
           ))}
         </div>

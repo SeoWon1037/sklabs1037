@@ -81,8 +81,9 @@
 
 /* ===== 넘기기 점 (배너 아래 가운데) ===== */
 .pb-wrap { position: relative; }
-.pb-slide { animation: pb-in 0.45s ease-out; }
-@keyframes pb-in { from { opacity: 0; transform: translateY(4px); } }
+.pb-viewport { overflow: hidden; border-radius: var(--radius); }
+.pb-rail { display: flex; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+.pb-slide { flex: 0 0 100%; min-width: 0; }
 .pb-pager { position: absolute; bottom: 10px; left: 50%; display: flex; gap: 6px; transform: translateX(-50%); }
 .pb-pager button { position: relative; width: 8px; height: 8px; padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: rgba(128, 128, 128, 0.45); cursor: pointer; transition: width 0.25s; }
 .pb-pager button.on { width: 26px; background: rgba(128, 128, 128, 0.35); }
@@ -167,7 +168,8 @@
 
 /* 움직임 줄이기: 첫 문구 · 다 그려진 선으로 멈춤 */
 @media (prefers-reduced-motion: reduce) {
-  .pb-track, .pb-glow, .pb-slide, .pb-pager i { animation: none; }
+  .pb-track, .pb-glow, .pb-pager i { animation: none; }
+  .pb-rail { transition: none; }
   .pb-line { animation: none; stroke-dashoffset: 0; }
   .pb-area, .pb-candles rect { animation: none; opacity: 1; }
 }

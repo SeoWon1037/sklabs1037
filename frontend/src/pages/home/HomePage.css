@@ -21,6 +21,13 @@
 .hm-start-facts li { padding: 12px; border-radius: 14px; background: var(--bg-sub); }
 .hm-start-facts b { display: block; font-size: 14px; font-weight: 700; }
 .hm-start-facts span { display: block; margin-top: 4px; color: var(--text-sub); font-size: 12px; line-height: 1.45; word-break: keep-all; }
+/* 📱 좁은 휴대폰(400px 이하): 세 칸이 두세 줄로 꺾이지 않게 한 줄씩 (제목 · 설명 나란히) — 125 */
+@media (max-width: 400px) {
+  .hm-start-facts { grid-template-columns: 1fr; gap: 6px; }
+  .hm-start-facts li { display: flex; align-items: baseline; gap: 10px; padding: 11px 14px; }
+  .hm-start-facts b { flex: none; width: 64px; font-size: 13.5px; }
+  .hm-start-facts span { margin-top: 0; font-size: 13px; }
+}
 
 /* ===== 내 모의투자 ===== */
 .hm-asset-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }

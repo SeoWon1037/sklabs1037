@@ -36,6 +36,17 @@ a {
   text-decoration: none;
 }
 
+/* ============================================
+   📱 줄바꿈 기본 (125)
+   - 한글은 낱말 중간에서 끊지 않음(keep-all), 긴 영문 · 주소는 넘치지 않게 아무 데서나(anywhere)
+   - 문단은 마지막 줄에 한 낱말만 떨어지지 않게(pretty), 제목은 줄 길이를 고르게(balance)
+   - 버튼 · 탭 · 작은 표시는 두 줄로 꺾이지 않게 (넘치면 각 화면에서 글을 줄임)
+   ============================================ */
+body { word-break: keep-all; overflow-wrap: anywhere; }
+p, li, dd, figcaption, small { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+.ui-btn, .ui-tag, .ui-seg button, nav a, [role='tab'] { white-space: nowrap; }
+
 /* 회색 바탕 위에 흰 카드를 쓰는 화면 (홈 · 예측 · 모의투자 · 종목 · 그때 샀더라면 · 내 정보 · 로그인 · 약관)
    - 그 밖의 화면(관리자 · 문의 등)은 흰 바탕 그대로
    - 상단바 · 하단 정보가 같이 쓰는 값: --canvas(바탕색) · --hd-line(휴대폰 상단바 아래 선) · --ft-bg(하단 정보 바탕) */

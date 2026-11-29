@@ -50,9 +50,9 @@ function AssetCard({ account, trend }) {
         <div className="hm-start">
           <p className="hm-start-lead">가상의 3,000만 원으로 실제 시세에 맞춰 사고팔아 보세요.</p>
           <ul className="hm-start-facts">
-            <li><b>실제 시세</b><span>진짜 주가 그대로 사고팔아요</span></li>
-            <li><b>가상의 돈</b><span>잃어도 내 돈은 그대로예요</span></li>
-            <li><b>매주 순위</b><span>수익률로 순위가 매겨져요</span></li>
+            <li><b>실제 시세</b><span>진짜 주가로 사고팔기</span></li>
+            <li><b>가상의 돈</b><span>잃어도 내 돈은 그대로</span></li>
+            <li><b>매주 순위</b><span>수익률로 겨루기</span></li>
           </ul>
           <Link to={account?.loggedIn === false ? '/login' : '/mock'} className="ui-btn ui-btn-block hm-cta">
             {account?.loggedIn === false ? '로그인하고 시작하기' : '모의투자 시작하기'}

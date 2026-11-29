@@ -9,6 +9,7 @@ import './AdminTabs.css'
 
 const TABS = [
   { to: '/admin', label: '회원', end: true },   // /admin 첫 화면 = 회원 현황 (122)
+  { to: '/admin/sponsors', label: '후원자' },
   { to: '/admin/ops', label: '운영 상태' },
   { to: '/admin/stats', label: '사용 통계' },
   { to: '/admin/server', label: '서버 상태' },

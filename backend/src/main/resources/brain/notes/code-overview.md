@@ -1,7 +1,7 @@
 key: code-overview
 title: Spring 코드 · 전체 구조
 topics: spring, 구조
-links: code-admin, code-alert, code-autofix, code-calendar, code-client, code-couple, code-league, code-me, code-mock, code-news, code-og, code-ops, code-plan, code-predict, code-push, code-qa, code-quiz, code-stock, code-support, code-toss, code-user, code-whatif
+links: code-admin, code-alert, code-autofix, code-calendar, code-client, code-couple, code-league, code-me, code-mock, code-news, code-og, code-ops, code-plan, code-predict, code-push, code-qa, code-quiz, code-sponsor, code-stock, code-support, code-toss, code-user, code-whatif
 ---
 ## 요약
 SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지 지도. 패키지마다 "Spring 코드 · ○○ 패키지" 노트가 따로 있어요.
@@ -30,6 +30,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **push** — 📲 휴대폰·PC 푸시 알림 (클래스 4 · API 5)
 - **qa** — 🤖 AI QA 봇 (클래스 5 · API 5)
 - **quiz** — 📰 오늘의 뉴스 퀴즈 (클래스 4 · API 2)
+- **sponsor** — 💛 후원자 (클래스 4 · API 4)
 - **stock** — 주식 종목 화면 Controller (클래스 17 · API 7)
 - **support** — 📮 문의함 (클래스 4 · API 7)
 - **toss** — 📲 /api 를 부를 수 있는 화면 주소 (CORS) (클래스 1)

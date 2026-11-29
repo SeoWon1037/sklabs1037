@@ -40,6 +40,8 @@ const TossLoginPage = lazyPage(() => import('./pages/toss/TossLoginPage'))
 const AdminOpsPage = lazyPage(() => import('./pages/admin/AdminOpsPage'))
 const AdminStatsPage = lazyPage(() => import('./pages/admin/AdminStatsPage'))
 const AdminMembersPage = lazyPage(() => import('./pages/admin/AdminMembersPage'))
+const AdminSponsorsPage = lazyPage(() => import('./pages/admin/AdminSponsorsPage'))
+const SponsorsPage = lazyPage(() => import('./pages/sponsors/SponsorsPage'))
 const AdminServerPage = lazyPage(() => import('./pages/admin/AdminServerPage'))
 const AdminApiPage = lazyPage(() => import('./pages/admin/AdminApiPage'))
 const AdminAiCostPage = lazyPage(() => import('./pages/admin/AdminAiCostPage'))
@@ -63,7 +65,7 @@ const TITLES = {
   '/': 'SKLabs · 주식 감 잡기', '/predict': '오를까 내릴까 · SKLabs', '/mock': '모의투자 · SKLabs', '/whatif': '그때 샀더라면 · SKLabs',
   '/stock': '종목 · SKLabs', '/mypage': '내 정보 · SKLabs', '/login': '로그인 · SKLabs', '/signup': '회원가입 · SKLabs',
   '/terms': '이용약관 · SKLabs', '/privacy': '개인정보처리방침 · SKLabs', '/support': '문의하기 · SKLabs', '/status': '서비스 상태 · SKLabs',
-  '/about': '만든 사람 · SKLabs', '/app': '앱 설치 · SKLabs', '/couple': '커플 · SKLabs', '/admin': '관리자 · SKLabs',
+  '/about': '만든 사람 · SKLabs', '/sponsors': '후원해 주신 분들 · SKLabs', '/app': '앱 설치 · SKLabs', '/couple': '커플 · SKLabs', '/admin': '관리자 · SKLabs',
 }
 const titleOf = (pathname) => {
   if (TITLES[pathname]) return TITLES[pathname]
@@ -116,6 +118,7 @@ function App() {
         <Route path="/support" element={<SupportPage />} />
         <Route path="/status" element={<StatusPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/sponsors" element={<SponsorsPage />} />
         <Route path="/app" element={webOnly(<AppInstallPage />)} />
         <Route path="/couple" element={webOnly(<CouplePage />)} />   {/* 관리자 + 지정한 회원 둘만 (서버가 막음) */}
 
@@ -123,6 +126,7 @@ function App() {
         <Route path="/admin/ops" element={webOnly(<AdminOpsPage />)} />
         <Route path="/admin/stats" element={webOnly(<AdminStatsPage />)} />
         <Route path="/admin/members" element={webOnly(<AdminMembersPage />)} />
+        <Route path="/admin/sponsors" element={webOnly(<AdminSponsorsPage />)} />
         <Route path="/admin/server" element={webOnly(<AdminServerPage />)} />
         <Route path="/admin/api" element={webOnly(<AdminApiPage />)} />
         <Route path="/admin/ai-cost" element={webOnly(<AdminAiCostPage />)} />

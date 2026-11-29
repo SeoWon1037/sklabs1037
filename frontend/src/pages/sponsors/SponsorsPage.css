@@ -1,0 +1,18 @@
+/* 💛 후원자 (sps-) */
+.sps-page { max-width: 720px; }
+.sps-hero { padding: 8px 4px 16px; }
+.sps-hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+.sps-hero p { margin: 0; color: var(--text-sub); font-size: 14px; line-height: 1.6; word-break: keep-all; text-wrap: pretty; }
+.sps-card { margin-bottom: 12px; }
+.sps-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 28px 8px; color: var(--text-sub); font-size: 14px; text-align: center; }
+.sps-empty b { color: var(--text); font-size: 15px; }
+.sps-list { margin: 0; padding: 0; list-style: none; }
+.sps-list li { padding: 14px 0; border-bottom: 1px solid var(--line, var(--border)); }
+.sps-list li:last-child { border-bottom: none; }
+.sps-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sps-row b { font-size: 15px; }
+.sps-row a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.sps-row small { flex: none; color: var(--text-muted); font-size: 12px; }
+.sps-list p { margin: 4px 0 0; color: var(--text-sub); font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.sps-how h2 { margin: 0 0 6px; font-size: 17px; }
+.sps-how p { margin: 0 0 14px; color: var(--text-sub); font-size: 14px; line-height: 1.6; word-break: keep-all; text-wrap: pretty; }

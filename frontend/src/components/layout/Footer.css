@@ -1,8 +1,26 @@
-/* 하단 정보 (ft-) */
+/* 하단 정보 (ft-) — 125 정리: 도움말 한 줄 · 약관 한 줄 · 안내 한 줄 · 저작권 한 줄 */
 .ft { margin-top: 24px; padding: 24px 20px 32px; border-top: 1px solid var(--border); background: var(--ft-bg, var(--bg-sub)); }
 .ft-inner { max-width: 1120px; margin: 0 auto; }
-.ft-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; }
-.ft-links a { color: var(--text-sub); font-size: 13px; }
-.ft-links a:hover { color: var(--text); }
+.ft-links,
+.ft-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 0 0 8px; }
+.ft-links a,
+.ft-legal a { color: var(--text-sub); font-size: 13px; white-space: nowrap; }
+/* 항목 사이 가는 세로선 (줄 맨 앞에는 안 생김) */
+.ft-links a + a::before,
+.ft-legal a + a::before { content: ''; display: inline-block; width: 1px; height: 10px; margin: 0 10px; background: var(--border); vertical-align: -1px; }
+.ft-links a:hover,
+.ft-legal a:hover { color: var(--text); }
 .ft-strong { color: var(--text) !important; font-weight: 700; }
-.ft-text { margin: 4px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.6; word-break: keep-all; }
+.ft-text,
+.ft-copy { margin: 10px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+.ft-copy { margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .ft { padding: 20px 16px 24px; }
+  /* 휴대폰: 도움말 링크를 한 줄에 고르게 나눠서 (넘치면 가로로 밀어 봄) */
+  .ft-links { flex-wrap: nowrap; justify-content: space-between; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .ft-links::-webkit-scrollbar { display: none; }
+  .ft-links a { font-size: 12.5px; }
+  .ft-links a + a::before { display: none; }
+  .ft-legal a { font-size: 12.5px; }
+}

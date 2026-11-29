@@ -24,7 +24,26 @@ const VIEWPORTS = [
 
 // 점검할 화면 (key는 서버 보고서·캡처 이름)
 const PAGES = [
-  { key: 'home', name: '홈', path: '/' },
+  {
+    key: 'home',
+    name: '홈',
+    path: '/',
+    // 기능 흐름 (125): 사이트에서 서버로 보내는 요청(POST)이 막히지 않는지
+    // - 119~124 사이 CORS 설정에 사이트 주소가 빠져서 로그인 · 투표 · 주문이 전부 403이었는데, 화면만 보는 점검으로는 못 잡았음
+    // - 화면 안에서 보내야 브라우저가 Origin을 붙여서 실제 사용자와 같은 조건이 됨
+    flow: {
+      name: '서버로 보내기(POST)',
+      run: async (page) => {
+        const status = await page.evaluate(async () => {
+          const r = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p: '/qa-post-check', v: 'qa-bot-post-check' }) })
+          return r.status
+        })
+        if (status === 403) throw new Error('POST가 403으로 막혀요 (CORS 허용 주소 확인)')
+        if (status >= 400) throw new Error(`POST 응답이 ${status}이에요`)
+        return `POST 응답 ${status}`
+      },
+    },
+  },
   { key: 'predict', name: '오를까 내릴까', path: '/predict' },
   { key: 'mock', name: '모의투자', path: '/mock' },
   {
@@ -74,6 +93,7 @@ const PAGES = [
     },
   },
   { key: 'privacy', name: '개인정보처리방침', path: '/privacy' },
+  { key: 'sponsors', name: '후원해 주신 분들', path: '/sponsors' },
 ]
 
 // 흔하고 사용자에게 안 보이는 콘솔 메시지는 빼기

@@ -15,3 +15,14 @@
   .mb-search { flex: 1; min-width: 0; font-size: 16px; }
   .mb-tools .ui-seg { overflow-x: auto; max-width: 100%; }
 }
+
+/* 💛 후원자 관리 (spa-) */
+.spa-form { display: grid; grid-template-columns: 1fr 1.6fr 1.4fr auto auto; gap: 8px; margin-bottom: 12px; }
+.spa-form input { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 14px; min-width: 0; }
+.spa-form .ui-btn { height: 40px; }
+.spa-hidden td { color: var(--text-muted); }
+button.mb-tag { border: 0; cursor: pointer; }
+@media (max-width: 640px) {
+  .spa-form { grid-template-columns: 1fr; }
+  .spa-form input { font-size: 16px; }
+}

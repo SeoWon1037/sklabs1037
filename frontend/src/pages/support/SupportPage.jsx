@@ -30,11 +30,13 @@ function SupportPage() {
 
   const [params] = useSearchParams()
   const from = params.get('from') || ''
+  // 💛 후원 문의 (/sponsors → ?topic=sponsor): 종류 '기타' + 제목 미리 채움 (125)
+  const sponsor = params.get('topic') === 'sponsor'
 
   const [mine, setMine] = useState(null)
   const [login, setLogin] = useState(true)
-  const [kind, setKind] = useState('BUG')
-  const [title, setTitle] = useState('')
+  const [kind, setKind] = useState(sponsor ? 'OTHER' : 'BUG')
+  const [title, setTitle] = useState(sponsor ? '후원 문의' : '')
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')

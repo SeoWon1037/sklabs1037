@@ -12,7 +12,8 @@ import { Link } from 'react-router-dom'
 import './PromoBanner.css'
 
 const TRAVEL = {
-  link: 'https://blog.naver.com/kanglim2',
+  // 모바일 블로그 · 글 목록 탭(tab=1). 스레드에서 복사한 주소의 fbclid · utm_* (클릭 한 번용 추적 값)는 뺌
+  link: 'https://m.blog.naver.com/kanglim2?tab=1',
   photo: null,   // 예: '/promo/travel-1.jpg' (얼굴 없는 여행지 사진)
 }
 

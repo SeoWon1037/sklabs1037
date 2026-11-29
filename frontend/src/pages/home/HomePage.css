@@ -163,30 +163,24 @@
   .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
 
   /* 내 정보 */
-  .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px 22px 0; }
-  .hm-skel-fill { flex: 1; height: auto; margin-bottom: 22px; }
+  .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px; }
+  .hm-skel-fill { flex: 1; height: auto; }
   .hm-me { display: flex; align-items: center; gap: 12px; }
   .hm-me-who { min-width: 0; }
   .hm-me-name { margin: 0; overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
   .hm-me-name .ui-tag { margin-left: 6px; vertical-align: 2px; }
   .hm-me-mail { margin: 2px 0 0; overflow: hidden; color: var(--text-muted); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
-  .hm-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0 0; border-radius: 14px; background: var(--bg-sub); }
-  .hm-stats div { padding: 12px 0 13px; text-align: center; }
+  /* 메뉴: 이름 바로 아래 세 칸 버튼 */
+  .hm-me-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+  .hm-me-links a, .hm-me-links button { display: grid; place-items: center; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text-sub); font: inherit; font-size: 14px; font-weight: 600; transition: background 0.15s, color 0.15s; }
+  .hm-me-links a:hover, .hm-me-links button:hover { background: var(--bg-sub); color: var(--text); }
+  /* 숫자 3칸: 남는 높이를 채워서 왼쪽 모의투자 칸과 위아래 선이 같음 */
+  .hm-stats { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); margin: 14px 0 0; border-radius: 16px; background: var(--bg-sub); }
+  .hm-stats div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 0; text-align: center; }
   .hm-stats div + div { box-shadow: inset 1px 0 0 var(--border); }
-  .hm-stats dt { color: var(--text-muted); font-size: 12px; font-weight: 500; }
-  .hm-stats dd { margin: 3px 0 0; font-size: 20px; font-weight: 800; }
-  .hm-stats small { margin-left: 1px; font-family: var(--font); font-size: 13px; font-weight: 600; }
-  .hm-todo { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 4px; margin: 0; padding: 12px 0; list-style: none; }
-  .hm-todo a { display: flex; align-items: center; gap: 10px; min-height: 32px; color: var(--text-sub); font-size: 14px; font-weight: 500; }
-  .hm-todo a:hover { color: var(--text); }
-  .hm-todo i { display: grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
-  .hm-todo .done i { border-color: var(--primary); background: var(--primary); color: var(--primary-text); }
-  .hm-me-links { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -22px; border-top: 1px solid var(--border); }
-  .hm-me-links a, .hm-me-links button { display: grid; place-items: center; height: 52px; padding: 0; border: 0; background: transparent; color: var(--text-sub); font-size: 14px; font-weight: 600; }
-  .hm-me-links > * + * { box-shadow: inset 1px 0 0 var(--border); }
-  .hm-me-links a:hover, .hm-me-links button:hover { color: var(--text); }
-  .hm-me-links > :first-child { border-bottom-left-radius: var(--radius); }
-  .hm-me-links > :last-child { border-bottom-right-radius: var(--radius); }
+  .hm-stats dt { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+  .hm-stats dd { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+  .hm-stats small { margin-left: 2px; font-family: var(--font); font-size: 15px; font-weight: 700; }
 
   /* 로그인 전 */
   .ui-card.hm-guest { justify-content: center; padding: 24px; }

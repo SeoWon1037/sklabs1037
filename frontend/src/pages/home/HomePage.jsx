@@ -274,7 +274,7 @@ function MarketCard({ tab, onTab, kr, us, fx }) {
 }
 
 // ===== 내 정보 (넓은 화면 오른쪽 칸) =====
-function ProfileCard({ me, predict, account, ranking }) {
+function ProfileCard({ me, predict, ranking }) {
 
   if (!me.ready) {
     return <aside className="ui-card hm-profile" aria-busy="true"><div className="ui-skel hm-skel hm-skel-fill" /></aside>
@@ -294,13 +294,9 @@ function ProfileCard({ me, predict, account, ranking }) {
   }
 
   const stat = predict?.me
-  const items = predict?.items || []
-  const leftCount = items.filter((i) => !i.myPick).length
-  const acc = account?.loggedIn ? account.account : null
-  const holdCount = account?.holdings?.length || 0
-  const waiting = account?.pendingOrders?.length || 0
   const rank = ranking?.me?.rank
 
+  // 132-1: 이름 → 메뉴(내 정보 · 관리자 · 로그아웃) → 숫자 3칸 (오늘 할 일 목록은 뺌, 숫자 칸이 남는 높이를 채움)
   return (
     <aside className="ui-card hm-profile" aria-label="내 정보">
       <div className="hm-me">
@@ -311,40 +307,17 @@ function ProfileCard({ me, predict, account, ranking }) {
         </div>
       </div>
 
-      <dl className="hm-stats">
-        <div><dt>예측 적중</dt><dd className="ui-num">{stat?.accuracy != null ? <>{Math.round(stat.accuracy)}<small>%</small></> : '-'}</dd></div>
-        <div><dt>연속 적중</dt><dd className="ui-num">{stat ? <>{stat.streak}<small>개</small></> : '-'}</dd></div>
-        <div><dt>이번 주</dt><dd className="ui-num">{rank ? <>{rank}<small>위</small></> : '-'}</dd></div>
-      </dl>
-
-      <ul className="hm-todo" aria-label="오늘 할 일">
-        {items.length > 0 && (
-          <li className={leftCount === 0 ? 'done' : ''}>
-            <Link to="/predict">
-              <i aria-hidden="true">{leftCount === 0 && <Icon name="check" size={12} strokeWidth={3} />}</i>
-              <span>{leftCount === 0 ? '오늘의 예측을 다 골랐어요' : `오늘의 예측이 ${leftCount}개 남았어요`}</span>
-            </Link>
-          </li>
-        )}
-        {account !== undefined && (
-          <li className={acc && holdCount > 0 ? 'done' : ''}>
-            <Link to="/mock">
-              <i aria-hidden="true">{acc && holdCount > 0 && <Icon name="check" size={12} strokeWidth={3} />}</i>
-              <span>
-                {!acc ? '모의투자를 아직 시작하지 않았어요'
-                  : waiting > 0 ? `체결을 기다리는 주문이 ${waiting}건 있어요`
-                    : holdCount > 0 ? `${holdCount}종목을 가지고 있어요` : '아직 가진 종목이 없어요'}
-              </span>
-            </Link>
-          </li>
-        )}
-      </ul>
-
       <nav className="hm-me-links" aria-label="내 메뉴">
         <Link to="/mypage">내 정보</Link>
         {me.admin ? <Link to="/admin">관리자</Link> : <Link to="/support?from=%2F">문의하기</Link>}
         <button type="button" onClick={logout}>로그아웃</button>
       </nav>
+
+      <dl className="hm-stats">
+        <div><dt>예측 적중</dt><dd className="ui-num">{stat?.accuracy != null ? <>{Math.round(stat.accuracy)}<small>%</small></> : '-'}</dd></div>
+        <div><dt>연속 적중</dt><dd className="ui-num">{stat ? <>{stat.streak}<small>개</small></> : '-'}</dd></div>
+        <div><dt>이번 주</dt><dd className="ui-num">{rank ? <>{rank}<small>위</small></> : '-'}</dd></div>
+      </dl>
     </aside>
   )
 }
@@ -483,7 +456,7 @@ function HomePage() {
       <MarketCard tab={marketTab} onTab={setMarketTab} kr={quotes === undefined ? undefined : (quotes?.stocks || null)} us={usTop} fx={fxRates} />
 
       <AssetCard account={account} trend={trend} />
-      <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
+      <ProfileCard me={me} predict={predict} ranking={ranking} />
 
       <NewsCard tab={newsTab} list={news[newsTab]} now={now} onTab={setNewsTab} />
       <RankCard ranking={ranking} />

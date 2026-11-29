@@ -402,6 +402,14 @@ function HomePage() {
       <h1 className="hm-h1">SKLabs 주식 감 잡기</h1>
 
       <HomeHero predict={predict} series={series} now={now} onVote={vote} />
+
+      {/* 배너: 웹 오른쪽 칸 맨 위 (1행) / 앱은 뉴스 아래에 별도 표시 */}
+      {!IS_TOSS && (
+        <Link to="/sponsors" className="hm-banner hm-banner-top" aria-label="SKLabs 소개 및 후원">
+          <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
+        </Link>
+      )}
+
       <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
 
       <AssetCard account={account} trend={trend} />
@@ -428,12 +436,7 @@ function HomePage() {
           </span>
           <Icon name="chevron" size={22} />
         </Link>
-        {/* 배너 — 웹 오른쪽 칸 / 나중에 가게 홍보 이미지로 교체 예정 */}
-        {!IS_TOSS && (
-          <Link to="/sponsors" className="hm-banner" aria-label="SKLabs 소개 및 후원">
-            <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
-          </Link>
-        )}
+        {/* 배너는 맨 위(hm-banner-top)로 이동 */}
       </div>
 
       <AppCard />

@@ -109,11 +109,9 @@
 .hm-quote-price em:not(.ui-up):not(.ui-down) { color: var(--text-muted); }
 
 /* ===== 배너 (지금은 SKLabs 로고, 나중에 가게 홍보 이미지) ===== */
-.hm-banner { display: block; border-radius: var(--radius); overflow: hidden; transition: opacity 0.15s; }
+.hm-banner { display: none; border-radius: var(--radius); overflow: hidden; transition: opacity 0.15s; }   /* 휴대폰: 숨김 (앱 전용은 IS_TOSS 조건으로 제어) */
 .hm-banner:hover { opacity: 0.88; }
 .hm-banner img { display: block; width: 100%; height: auto; }
-/* 앱(토스)용 배너: 카드처럼 보이도록 */
-.hm-banner-app { border-radius: var(--radius); }
 
 /* ===== 그때 샀더라면 ===== */
 .hm-whatif { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid var(--border); transition: border-color 0.15s, box-shadow 0.15s; }
@@ -136,6 +134,15 @@
 @media (min-width: 1024px) {
   .ui-page.hm { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 16px; max-width: 1160px; padding: 20px 20px 48px; }
   .hm .hm-side { grid-template-rows: 1fr auto; gap: 16px; }
+  /* 왼쪽 칸(1열): 예측·모의투자·뉴스·앱 */
+  .ui-page.hm > .hh,
+  .ui-page.hm > .ui-card.hm-asset,
+  .ui-page.hm > .ui-card.hm-news { grid-column: 1; }
+  /* 오른쪽 칸(2열): 배너(1행) → 내 정보(2행) → 순위(3행) → 시세+그때(4행) */
+  .hm-banner-top { grid-column: 2; grid-row: 1; }
+  .ui-card.hm-profile { grid-column: 2; grid-row: 2; }
+  .ui-card.hm-rank { grid-column: 2; grid-row: 3; }
+  .hm .hm-side { grid-column: 2; grid-row: 4; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
 
@@ -144,6 +151,9 @@
   .hm-app-narrow, .hm-app-go { display: none; }
   .hm-app-wide { display: block; }
   .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+
+  /* 배너: 웹 오른쪽 칸 1행 맨 위 */
+  .hm-banner-top { display: block; }
 
   /* 내 정보 */
   .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px 22px 0; }

@@ -77,14 +77,13 @@
 .hm-news-list li { position: relative; }
 .hm-news-list li + li { border-top: 1px solid var(--border); }
 .hm-news-list li:nth-child(n + 5) { display: none; }
-.hm-news-list a { display: block; padding: 13px 0 13px 10px; transition: background 0.1s; }
+.hm-news-list a { display: block; padding: 13px 0; transition: background 0.1s; }
 .hm-news-list li:first-child a { padding-top: 0; }
 .hm-news-list li:nth-child(4) a { padding-bottom: 0; }
-/* 왼쪽 색상 바 */
-.hm-news-list li::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 0; width: 3px; border-radius: 2px; background: var(--border); transition: background 0.15s; }
+/* 왼쪽 색상 바: 카드 왼쪽 패딩 바깥(음수)에 배치해 글자를 밀지 않음 */
+.hm-news-list li::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: -20px; width: 3px; border-radius: 2px; background: transparent; transition: background 0.15s; }
 .hm-news-list li:first-child::before { top: 0; }
-.hm-news-list li:nth-child(4)::before { bottom: 0; }
-.hm-news-list a:hover li::before,
+.hm-news-list li:last-child::before { bottom: 0; }
 .hm-news-list li:has(a:hover)::before { background: var(--primary); }
 .hm-news-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 15px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 .hm-news-list a:hover .hm-news-title { text-decoration: underline; text-underline-offset: 3px; }

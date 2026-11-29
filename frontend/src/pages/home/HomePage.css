@@ -142,25 +142,25 @@
    ============================================ */
 @media (min-width: 1024px) {
   .ui-page.hm { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 16px; max-width: 1160px; padding: 20px 20px 48px; }
-  .hm .hm-side { grid-template-rows: 1fr auto; gap: 16px; }
+  .hm .hm-side { grid-template-rows: 1fr; gap: 16px; }
   /* 131 자리 정리 — 같은 줄의 두 칸은 높이가 같게(stretch), 빈 곳이 생기지 않게 */
   .hm-promo                   { grid-column: 1 / -1; grid-row: 1; }
-  .ui-page.hm > .hh           { grid-column: 1; grid-row: 2; }
-  .ui-card.hm-profile         { grid-column: 2; grid-row: 2; }
+  .ui-card.hm-market          { grid-column: 1 / -1; grid-row: 2; }
   .ui-card.hm-asset           { grid-column: 1; grid-row: 3; }
-  .ui-card.hm-rank            { grid-column: 2; grid-row: 3; }
+  .ui-card.hm-profile         { grid-column: 2; grid-row: 3; }
   .ui-card.hm-news            { grid-column: 1; grid-row: 4; }
-  .hm .hm-side                { grid-column: 2; grid-row: 4; }
-  .ui-card.hm-market          { grid-column: 1 / -1; grid-row: 5; }
+  .ui-card.hm-rank            { grid-column: 2; grid-row: 4; }
+  .ui-page.hm > .hh           { grid-column: 1; grid-row: 5; }
+  .hm .hm-side                { grid-column: 2; grid-row: 5; }
+  .ui-card.hm-app             { grid-column: 1 / -1; grid-row: 6; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
 
-  /* 앱으로 받기: 오른쪽 칸 아래 (글 + QR 코드) */
-  .ui-card.hm-app { padding: 18px 20px; }
-  .hm-app b { font-size: 16px; }
-  .hm-app-text > span { font-size: 13px; }
-  .hm-app-go { display: none; }
-  .hm-app-qr { display: block; flex: none; width: 84px; height: 84px; padding: 5px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+  /* 앱으로 받기: 두 칸을 다 쓰는 한 줄 + QR 코드 */
+  .ui-card.hm-app { padding: 20px 24px; }
+  .hm-app-narrow, .hm-app-go { display: none; }
+  .hm-app-wide { display: block; }
+  .hm-app-qr { display: block; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
 
   /* 내 정보 */
   .ui-card.hm-profile { display: flex; flex-direction: column; padding: 22px 22px 0; }

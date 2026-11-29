@@ -1,12 +1,13 @@
 // ============================================
 // 홈 (주소: /) — 주식 감 잡기
-// 휴대폰(한 줄로):  홍보 띠 → 오늘의 예측 → 내 모의투자 → 이번 주 순위 → 뉴스 → 오늘의 시세 → 그때 샀더라면 → 앱으로 받기
-// 넓은 화면(1024~): 넓은 왼쪽 + 오른쪽 340 칸, 같은 줄은 위아래가 맞게 (131에서 정리)
+// 휴대폰(한 줄로):  홍보 띠 → 오늘의 시세 → 내 모의투자 → 뉴스 → 이번 주 순위 → 오늘의 예측 → 그때 샀더라면 → 앱으로 받기
+// 넓은 화면(1024~): 넓은 왼쪽 + 오른쪽 340 칸, 같은 줄은 위아래가 맞게 (131 · 132에서 정리)
 //    1줄  🎬 SKLabs 홍보 띠 (두 칸을 꽉 채움 — 나중에 가게 홍보 자리)
-//    2줄  오늘의 예측      | 내 정보 (로그인 전에는 로그인 안내)
-//    3줄  내 모의투자      | 이번 주 순위
-//    4줄  뉴스             | 그때 샀더라면 + 앱으로 받기(QR)
-//    5줄  오늘의 시세 [한국 · 미국 · 환율] (두 칸을 꽉 채움, 4칸 × 2줄)
+//    2줄  오늘의 시세 [한국 · 미국 · 환율] (두 칸을 꽉 채움, 4칸 × 2줄)
+//    3줄  내 모의투자      | 내 정보 (로그인 전에는 로그인 안내)
+//    4줄  뉴스             | 이번 주 순위
+//    5줄  오늘의 예측      | 그때 샀더라면
+//    6줄  앱으로 받기 (두 칸, QR — 이미 앱으로 열었으면 숨김)
 // - API (따로따로 불러서 먼저 온 칸부터 보여 줌)
 //    GET /api/predict · /api/mock/account · /api/mock/ranking?size=5&period=WEEK
 //    GET /api/stock/dashboard?days=10&limit=30   한국 시세 + 작은 그래프 (예측 종목의 그래프도 여기서 찾음, 서버 60초 캐시)
@@ -478,21 +479,21 @@ function HomePage() {
       {/* 🎬 홍보 띠: 웹은 맨 위 (두 칸 꽉), 토스 앱은 뉴스 아래 */}
       {!IS_TOSS && <PromoBanner className="hm-promo" />}
 
-      <HomeHero predict={predict} series={series} now={now} onVote={vote} />
-      <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
+      {/* 오늘의 시세 (두 칸 꽉) */}
+      <MarketCard tab={marketTab} onTab={setMarketTab} kr={quotes === undefined ? undefined : (quotes?.stocks || null)} us={usTop} fx={fxRates} />
 
       <AssetCard account={account} trend={trend} />
-      <RankCard ranking={ranking} />
+      <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
 
       <NewsCard tab={newsTab} list={news[newsTab]} now={now} onTab={setNewsTab} />
+      <RankCard ranking={ranking} />
 
       {/* SKLabs 블로그 — 글이 있을 때만 보임 (나중에 /api/blog 연결 예정) */}
       {/* <BlogCard /> */}
 
       {IS_TOSS && <PromoBanner className="hm-promo-app" />}
 
-      <MarketCard tab={marketTab} onTab={setMarketTab} kr={quotes === undefined ? undefined : (quotes?.stocks || null)} us={usTop} fx={fxRates} />
-
+      <HomeHero predict={predict} series={series} now={now} onVote={vote} />
       <div className="hm-side">
         <Link to="/whatif" className="ui-card hm-whatif">
           <span>
@@ -507,8 +508,9 @@ function HomePage() {
           </span>
           <Icon name="chevron" size={22} />
         </Link>
-        <AppCard />
       </div>
+
+      <AppCard />
 
     </main>
   )

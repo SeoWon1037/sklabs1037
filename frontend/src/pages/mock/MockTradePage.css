@@ -292,12 +292,14 @@
   color: var(--hero-text);
 }
 
-/* ===== 2단 배치 ===== */
+/* ===== 2단 배치 =====
+   - 132: 두 칸의 아래 끝을 맞춤 (stretch + 각 칸의 마지막 카드가 남는 높이를 채움)
+     → 왼쪽 거래 내역이 짧아도 오른쪽 랭킹과 바닥 선이 같음 */
 .mock-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 .mock-col-main,
 .mock-col-side {
@@ -305,6 +307,10 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+.mock-col-main > :last-child,
+.mock-col-side > :last-child {
+  flex: 1;
 }
 
 /* ===== 주문 ===== */

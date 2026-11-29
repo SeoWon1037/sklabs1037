@@ -5,11 +5,10 @@ topics: spring, og
 ## 요약
 🔗 공유용 주소 — 카카오톡 등에 붙이면 내용이 담긴 미리보기 카드가 뜨고, 누르면 진짜 화면으로 넘어감
 
-클래스 2개 · API 2개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/og`
+클래스 2개 · API 1개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/og`
 
 ## API
 - GET /api/og/whatif → whatIf()
-- GET /api/og/market/{id} → market()
 
 ## 클래스
 

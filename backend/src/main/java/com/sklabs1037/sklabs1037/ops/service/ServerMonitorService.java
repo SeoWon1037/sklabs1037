@@ -1,9 +1,8 @@
 package com.sklabs1037.sklabs1037.ops.service;
 
-import com.sklabs1037.sklabs1037.dm.service.DmLiveHub;
 import com.sklabs1037.sklabs1037.me.service.NotificationService;
 import com.sklabs1037.sklabs1037.ops.dao.ServerMonitorDao;
-import com.sklabs1037.sklabs1037.stock.service.BoardLiveHub;
+import com.sklabs1037.sklabs1037.admin.service.AdminMembersService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -40,10 +39,7 @@ public class ServerMonitorService {
     private ServerMonitorDao dao;
 
     @Autowired
-    private BoardLiveHub boardLiveHub;
-
-    @Autowired
-    private DmLiveHub dmLiveHub;
+    private AdminMembersService adminMembersService;   // 🟢 지금 접속 중 (최근 5분, 123: 닫은 토론방 · 메시지 SSE 대신)
 
     @Autowired
     private OpsAlertService opsAlertService;
@@ -121,7 +117,7 @@ public class ServerMonitorService {
         long diskTotal = root.getTotalSpace();
         long diskUsed = diskTotal - root.getUsableSpace();
         int threads = ManagementFactory.getThreadMXBean().getThreadCount();
-        int live = boardLiveHub.totalConnections() + dmLiveHub.totalConnections();
+        int live = adminMembersService.onlineCount();
 
         // ----- DB 서버 -----
         boolean dbOk = false;
@@ -185,8 +181,6 @@ public class ServerMonitorService {
         app.put("cpus", Runtime.getRuntime().availableProcessors());
         app.put("java", System.getProperty("java.version"));
         app.put("os", System.getProperty("os.name") + " " + System.getProperty("os.arch"));
-        app.put("boardLive", boardLiveHub.totalConnections());
-        app.put("dmLive", dmLiveHub.totalConnections());
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("now", all.isEmpty() ? null : all.get(all.size() - 1));

@@ -3,26 +3,11 @@ title: Spring 코드 · stock 패키지
 topics: spring, stock
 ---
 ## 요약
-관리자: 토론방 신고 관리
+주식 종목 화면 Controller
 
-클래스 27개 · API 22개 · DB 표 11개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/stock`
+클래스 17개 · API 7개 · DB 표 4개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/stock`
 
 ## API
-- GET /api/admin/reports → list()
-- GET /api/admin/reports/count → count()
-- POST /api/admin/reports/{postId} → handle()
-- GET /api/stock/board/stream → stream()
-- GET /api/stock/board → list()
-- GET /api/stock/board/recent → recent()
-- POST /api/stock/board → writePost()
-- DELETE /api/stock/board/{postId} → deletePost()
-- POST /api/stock/board/{postId}/like → like()
-- POST /api/stock/board/{postId}/report → report()
-- GET /api/stock/board/{postId}/comments → comments()
-- POST /api/stock/board/{postId}/comments → writeComment()
-- DELETE /api/stock/board/comments/{commentId} → deleteComment()
-- GET /api/stock/brief → get()
-- POST /api/stock/brief → make()
 - GET /api/stock/dashboard → dashboard()
 - GET /api/stock/list → list()
 - GET /api/stock/search → search()
@@ -32,21 +17,9 @@ topics: spring, stock
 - DELETE /api/watchlist → remove()
 
 ## DB 표
-- T_NEWS, T_STOCK, T_STOCK_BRIEF, T_STOCK_COMMENT, T_STOCK_DOC, T_STOCK_POST, T_STOCK_POST_LIKE, T_STOCK_POST_REPORT, T_STOCK_PRICE, T_USER, T_WATCHLIST
+- T_STOCK, T_STOCK_DOC, T_STOCK_PRICE, T_WATCHLIST
 
 ## 클래스
-
-### BoardReportAdminController · Controller
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/controller/BoardReportAdminController.java
-- 관리자: 토론방 신고 관리
-
-### StockBoardController · Controller
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/controller/StockBoardController.java
-- 종목 토론방 Controller
-
-### StockBriefController · Controller
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/controller/StockBriefController.java
-- 🧾 종목 한 장 요약
 
 ### StockMainController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/controller/StockMainController.java
@@ -56,17 +29,6 @@ topics: spring, stock
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/controller/WatchlistController.java
 - 관심 종목 Controller
 - 추가/삭제는 로그인한 사람만, 본인 목록만
-
-### StockBoardDao · DAO (MyBatis)
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/dao/StockBoardDao.java
-- 종목 토론방 Dao
-- 메서드 이름 = StockBoardMapper.xml의 id
-- 메서드: selectPostList · selectRecentPostList · countPost · selectOpinionCount · selectPost · countRecentPost · insertPost · deletePost · selectCommentList · selectComment · countRecentComment · insertComment · deleteComment · insertLike · deleteLike · countLike · insertReport · countOpenReport · selectReportedPosts · countReportedPosts · handleReports · selectPostAny
-
-### StockBriefDao · DAO (MyBatis)
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/dao/StockBriefDao.java
-- 🧾 종목 한 장 요약 DAO (SQL: resources/mapper/StockBriefMapper.xml)
-- 메서드: selectStock · selectCloses · selectNews · selectBoardCounts · selectRecentPosts · selectBrief · upsertBrief
 
 ### StockCollectDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/dao/StockCollectDao.java
@@ -94,20 +56,6 @@ topics: spring, stock
 - (이력은 주요 종목 → 코스피 → 큰 종목 순이라 목록이 위에서부터 차례로 채워짐)
 - 평일 20:30 STOCK_DAILY: 종목 목록 동기화 → 전 종목(약 3,900개) 최근 daily-count일 수집 (겹치는 날짜는 UPSERT) → 상장 주식 수
 
-### BoardLiveHub · Component
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/BoardLiveHub.java
-- 실시간 토론방 (SSE: Server-Sent Events)
-- 왜 WebSocket이 아니라 SSE인지
-- 토론방은 "글 쓰기"는 지금처럼 POST로 보내고, 서버 → 화면 방향으로 "새 글 왔어요" 알림만 있으면 됨 (한 방향)
-- SSE는 그냥 HTTP 응답을 끊지 않고 조금씩 보내는 방식 → nginx·세션·로그인을 그대로 쓰고, 끊기면 브라우저가 알아서 다시 붙음
-- WebSocket은 양방향(채팅·게임)에 맞고, 프로토콜이 달라서 nginx 업그레이드 설정·별도 인증·재접속 코드가 더 필요
-
-### IStockBoardService · interface
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/IStockBoardService.java
-- 종목 토론방 Service
-- 입력값이 잘못되면 IllegalArgumentException (메시지를 그대로 화면에 보여줌)
-- 삭제 권한이 없으면 SecurityException
-
 ### IStockCollectService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/IStockCollectService.java
 - 시세 수집 Service
@@ -119,19 +67,6 @@ topics: spring, stock
 ### IWatchlistService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/IWatchlistService.java
 - 관심 종목 Service
-
-### StockBoardServiceImpl · Service
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/StockBoardServiceImpl.java
-- 종목 토론방 Service 구현
-- 메서드: getPosts(stockId, page, size, viewerId, sort) · getRecentPosts(size) · countPosts(stockId) · getOpinionCount(stockId) · writePost(userId, stockId, opinion, content) · deletePost(userId, admin, postId) · getComments(postId) · writeComment(userId, postId, content) · deleteComment(userId, admin, commentId) · toggleLike(userId, postId) · report(userId, postId, reason, memo) · getReportedPosts() · countReportedPosts() · handleReport(adminId, postId, action)
-
-### StockBriefService · Service
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/StockBriefService.java
-- 🧾 종목 한 장 요약 (종목 상세 맨 위)
-- 재료: 최근 7일 이 종목 뉴스 제목 · 토론방 분위기(오를 것/내릴 것, 최근 글) · 가격 흐름(서버가 계산한 1일/5일/20일 등락)
-- Claude가 write_brief 도구로 📰 뉴스 · 💬 토론 분위기 · 📈 가격 흐름 한 줄씩 (투자 판단 · 전망 금지)
-- 종목마다 3시간 저장 → 그 사이엔 누구나 저장된 요약을 봄 / 새로 만들기는 로그인 · 하루 전체 300번까지
-- 메서드: get(stockId) · make(stockId)
 
 ### StockCollectServiceImpl · Service
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/service/StockCollectServiceImpl.java
@@ -169,10 +104,6 @@ topics: spring, stock
 - 여러 종목 시세 수집 결과
 - stocks: 대상 종목 수 / saved: 저장한 일봉 건수 / failed: 실패한 종목 수 / firstError: 첫 실패 이유 (운영 화면·메일용)
 - skipped: 토스에 더 이상 없는 종목 (상장폐지·코드 변경 → "stock-not-found") → 실패로 안 치고 수집 대상에서 뺌
-
-### StockBoardVO · class
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/vo/StockBoardVO.java
-- 종목 토론방 VO (글 + 댓글 같이 사용)
 
 ### StockCollectVO · class
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/stock/vo/StockCollectVO.java

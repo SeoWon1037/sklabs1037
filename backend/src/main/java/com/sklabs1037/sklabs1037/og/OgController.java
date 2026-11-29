@@ -1,12 +1,10 @@
 package com.sklabs1037.sklabs1037.og;
 
-import com.sklabs1037.sklabs1037.market.service.MarketService;
 import com.sklabs1037.sklabs1037.whatif.service.WhatIfService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,7 +16,6 @@ import java.util.Map;
 /**
  * 🔗 공유용 주소 — 카카오톡 등에 붙이면 내용이 담긴 미리보기 카드가 뜨고, 누르면 진짜 화면으로 넘어감
  *   GET /api/og/whatif?s=005930&d=2024-11-08&a=1000000   → "삼성전자를 100만 원어치 샀더라면 지금 286만 원 (+185.90%)"
- *   GET /api/og/market/{id}                              → 상품 제목 · 가격 · 첫 사진
  * - 계산이 안 되거나 없는 상품이어도 오류 대신 기본 소개 카드로 (링크는 그대로 열림)
  * - HTML 만들기 · 이스케이프는 OgPage
  */
@@ -30,8 +27,6 @@ public class OgController {
     @Autowired
     private WhatIfService whatIfService;
 
-    @Autowired
-    private MarketService marketService;
 
     @Value("${app.frontend-url:https://sklabs1037.com}")
     private String siteUrl;
@@ -51,20 +46,6 @@ public class OgController {
         } catch (RuntimeException e) {
             return OgPage.html(siteUrl, path, "⏳ 그때 샀더라면 · SKLabs", "그때 그 주식을 샀다면 지금 얼마가 됐을까요? 종목과 날짜, 금액만 고르면 바로 알려드려요.", null);
         }
-
-    }
-
-    @GetMapping(value = "/market/{id}", produces = "text/html;charset=UTF-8")
-    public String market(@PathVariable Long id) {
-
-        String path = "/market/" + id;
-        try {
-            Map<String, Object> it = marketService.ogItem(id);
-            if (it != null) return OgPage.html(siteUrl, path, it.get("title") + " · " + it.get("price"), String.valueOf(it.get("desc")), (String) it.get("image"));
-        } catch (RuntimeException e) {
-            log.info("상품 미리보기 실패 ({}): {}", id, e.getMessage());
-        }
-        return OgPage.html(siteUrl, "/market", "🛍️ 중고거래 · SKLabs", "안 쓰는 물건을 사고팔아요. 사진 한 장이면 올릴 수 있어요.", null);
 
     }
 

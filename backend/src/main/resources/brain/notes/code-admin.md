@@ -52,7 +52,7 @@ topics: spring, admin
 - 회원 수 · 오늘/7일/30일 가입 · 탈퇴 · 가입 경로 · 30일 가입 추이 · 회원 목록(가입 순번)
 - 접속 중: /api/track(화면 열 때마다)에서 seen → Presence(메모리) — 최근 5분 안에 화면을 연 회원 · 손님
 - 손님은 브라우저 무작위 번호를 해시한 값만 메모리에 둠 (DB · 로그에 남기지 않음)
-- 메서드: seen(userId, nickname, path, visitorId) · clean() · dashboard()
+- 메서드: seen(userId, nickname, path, visitorId) · onlineCount() · clean() · dashboard()
 
 ### IAdminFeedbackService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/admin/service/IAdminFeedbackService.java

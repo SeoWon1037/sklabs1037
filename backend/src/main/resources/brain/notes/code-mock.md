@@ -3,13 +3,11 @@ title: Spring 코드 · mock 패키지
 topics: spring, mock
 ---
 ## 요약
-🩺 포트폴리오 AI 진단 (로그인)
+♻️ 모의투자 계좌 초기화 신청
 
-클래스 17개 · API 18개 · DB 표 12개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/mock`
+클래스 14개 · API 16개 · DB 표 11개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/mock`
 
 ## API
-- GET /api/mock/diagnosis → last()
-- POST /api/mock/diagnosis → diagnose()
 - GET /api/mock/reset-request → mine()
 - POST /api/mock/reset-request → request()
 - POST /api/mock/reset-request/cancel → cancel()
@@ -28,13 +26,9 @@ topics: spring, mock
 - GET /api/mock/history → history()
 
 ## DB 표
-- T_AI_TRADER, T_MOCK_ACCOUNT, T_MOCK_DIAGNOSIS, T_MOCK_HOLDING, T_MOCK_ORDER, T_MOCK_RESET_REQUEST, T_MOCK_SEASON, T_MOCK_SNAPSHOT, T_MOCK_TRADE, T_STOCK, T_STOCK_PRICE, T_USER
+- T_AI_TRADER, T_MOCK_ACCOUNT, T_MOCK_HOLDING, T_MOCK_ORDER, T_MOCK_RESET_REQUEST, T_MOCK_SEASON, T_MOCK_SNAPSHOT, T_MOCK_TRADE, T_STOCK, T_STOCK_PRICE, T_USER
 
 ## 클래스
-
-### MockDiagnosisController · Controller
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/controller/MockDiagnosisController.java
-- 🩺 포트폴리오 AI 진단 (로그인)
 
 ### MockResetController · Controller
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/controller/MockResetController.java
@@ -50,11 +44,6 @@ topics: spring, mock
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/controller/MockTradeController.java
 - 모의투자 Controller
 - → { success, loggedIn, account, holdings, pendingOrders, stocks, market }
-
-### DiagnosisDao · DAO (MyBatis)
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/dao/DiagnosisDao.java
-- 🩺 포트폴리오 AI 진단 기록 DAO (SQL: resources/mapper/DiagnosisMapper.xml)
-- 메서드: selectLast · countToday · insertDiagnosis
 
 ### MockTradeDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/dao/MockTradeDao.java
@@ -79,15 +68,6 @@ topics: spring, mock
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/scheduler/MockSeasonScheduler.java
 - 🏆 모의투자 주간 시즌 마감 (토요일 09:00)
 - 작업 내용: MockSeasonService.closeWeek / 기록·실패 메일: OpsJobs → JobRunService
-
-### DiagnosisService · Service
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/DiagnosisService.java
-- 🩺 포트폴리오 AI 진단 (모의투자 화면)
-- 1. 서버가 숫자를 계산하고 규칙으로 점검 (분산 · 현금 비중 · 매도 승률 · 손익비 · 거래 빈도) → 좋음/주의/위험
-- 2. Claude가 write_diagnosis 도구로 한 줄 요약 · 관찰 3개 · 해볼 습관 2개
-- 종목 추천, "사라/팔아라" 금지 (습관 · 위험 관리 관점만)
-- 3. 하루 3번까지, 마지막 결과는 저장해서 다시 열어도 보임
-- 메서드: last(userId) · diagnose(userId)
 
 ### IMockTradeService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/mock/service/IMockTradeService.java

@@ -5,7 +5,7 @@ topics: spring, client
 ## 요약
 💸 AI 하루 한도를 다 썼거나 관리자가 긴급 정지 → Claude를 부르지 않음
 
-클래스 9개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/client`
+클래스 8개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/client`
 
 ## 클래스
 
@@ -59,14 +59,6 @@ topics: spring, client
 - ★ 토스는 토큰을 새로 받으면 예전 토큰이 무효가 됨
 - → 여기서 토큰을 한 번 받아 만료 전까지 재사용 (스케줄러, AI 챗봇이 같이 사용)
 - 사용하는 API
-
-### VoyageClient · Component
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/client/VoyageClient.java
-- Voyage AI 임베딩 클라이언트 (문장 → 숫자 1024개 벡터)
-- POST https://api.voyageai.com/v1/embeddings
-- Claude API에는 임베딩이 없어서, Anthropic이 권하는 Voyage를 씀
-- input_type: 문서는 "document", 질문은 "query" (검색 정확도가 올라감)
-- 무료 사용(결제 수단 없음)은 분당 요청·토큰 제한이 작아서
 
 ### WeatherClient · Component
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/client/WeatherClient.java

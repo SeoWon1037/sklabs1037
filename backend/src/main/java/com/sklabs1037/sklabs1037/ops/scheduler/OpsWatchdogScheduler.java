@@ -76,22 +76,6 @@ public class OpsWatchdogScheduler {
 
     }
 
-    // AI 뉴스 요약 (07:30, 16:30) 확인 → 메일만
-    @Scheduled(cron = "0 0 8,17 * * *", zone = "Asia/Seoul")
-    public void checkNewsSummary() {
-
-        if (!jobRunService.backgroundEnabled()) return;   // 로컬 PC에서는 감시·메일 안 함
-
-        if (com.sklabs1037.sklabs1037.ops.config.ProductScope.retiredJob("NEWS_SUMMARY")) return;   // 📦 닫은 기능
-
-        if (succeededSince("NEWS_SUMMARY", ZonedDateTime.now(KST).minusHours(1).toOffsetDateTime())) return;
-
-        opsAlertService.alert("WATCH_NEWS_SUMMARY", "AI 뉴스 요약이 안 됐어요",
-                "최근 1시간 안에 AI 뉴스 요약 성공 기록이 없어요.\n"
-                        + "Claude 비용이 드는 작업이라 자동으로 다시 돌리지 않아요. 필요하면 운영 화면에서 \"지금 실행\"을 눌러주세요.");
-
-    }
-
     // AI 투자 리그 매매 (09:10) 확인 → 없으면 한 번 다시 (2026-10-20 하루 종일 안 돈 일이 계기)
     @Scheduled(cron = "0 40 9 * * MON-FRI", zone = "Asia/Seoul")
     public void checkAiLeague() {

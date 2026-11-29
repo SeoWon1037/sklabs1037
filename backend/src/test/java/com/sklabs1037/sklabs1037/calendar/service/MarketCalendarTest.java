@@ -58,14 +58,4 @@ class MarketCalendarTest {
         assertFalse(MarketCalendar.isTradingDay(LocalDate.of(2026, 12, 25)));
 
     }
-
-    @Test
-    void 아침_브리핑에_사흘_일정() {
-
-        String s = com.sklabs1037.sklabs1037.brief.service.MorningBriefService.calendarLines(LocalDate.of(2026, 12, 9));
-        assertTrue(s.contains("내일 04:00 · 🇺🇸 FOMC 금리 결정"), s);
-        assertTrue(s.contains("선물·옵션 동시만기일"), s);
-        assertEquals("", com.sklabs1037.sklabs1037.brief.service.MorningBriefService.calendarLines(LocalDate.of(2026, 12, 14)));
-
-    }
 }

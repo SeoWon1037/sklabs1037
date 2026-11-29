@@ -5,14 +5,13 @@ topics: spring, news
 ## 요약
 메인 화면(뉴스 목록) Controller
 
-클래스 15개 · API 2개 · DB 표 3개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/news`
+클래스 10개 · API 1개 · DB 표 2개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/news`
 
 ## API
 - GET /api/news → list()
-- GET /api/news/summary → summary()
 
 ## DB 표
-- T_NEWS, T_NEWS_SUMMARY, T_STOCK
+- T_NEWS, T_STOCK
 
 ## 클래스
 
@@ -27,6 +26,7 @@ topics: spring, news
 - 메인 화면(뉴스 목록) Controller
 - category, stockId 는 선택 (없으면 전체)
 - stockId 가 없으면 시장 요약
+- 로그인 없이 볼 수 있는 공개 API
 
 ### NewsCollectDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/dao/NewsCollectDao.java
@@ -40,19 +40,6 @@ topics: spring, news
 - 메서드 이름 = NewsListMapper.xml의 id
 - 메서드: selectNewsList
 
-### NewsSummaryDao · DAO (MyBatis)
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/dao/NewsSummaryDao.java
-- AI 뉴스 요약 Dao
-- 메서드 이름 = NewsSummaryMapper.xml의 id
-- 메서드: selectTargetStocks · selectRecentTitles · upsertSummary · deleteSummary · countSummarySince · selectSummary
-
-### NewsSummaryScheduler · Component
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/scheduler/NewsSummaryScheduler.java
-- AI 뉴스 요약 스케줄러
-- 매일 07:30, 16:30 (장 시작 전 / 장 마감 후)
-- 앱이 켜질 때 최근 6시간 안에 만든 요약이 없으면 1번 바로 요약
-- (배포할 때마다 다시 요약하면 API 비용이 들어서, 최근 요약이 있으면 건너뜀)
-
 ### INewsCollectService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/service/INewsCollectService.java
 - 뉴스 수집 Service
@@ -60,10 +47,6 @@ topics: spring, news
 ### INewsListService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/service/INewsListService.java
 - 메인 화면(뉴스 목록) Service
-
-### INewsSummaryService · interface
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/service/INewsSummaryService.java
-- AI 뉴스 요약 Service
 
 ### NewsCollectServiceImpl · Service
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/service/NewsCollectServiceImpl.java
@@ -83,15 +66,6 @@ topics: spring, news
 - 종목 하나의 뉴스(stockId)는 종목 수만큼 경우가 많아서 담아 두지 않고 그때그때 조회
 - 메서드: getNewsList(vo)
 
-### NewsSummaryServiceImpl · Service
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/service/NewsSummaryServiceImpl.java
-- AI 뉴스 요약 Service 구현
-- 1. 시장 / 종목별로 최근 N시간 뉴스 제목을 모음 (T_NEWS)
-- 2. 제목 목록을 Claude에 보내 3줄 요약을 받음
-- 3. T_NEWS_SUMMARY 에 저장 (대상마다 1줄, 덮어쓰기)
-- 종목 요약은 제목에 종목명이 들어간 기사만 사용 (검색 결과에 섞인 다른 기사 제외)
-- 메서드: summarizeAll() · hasRecentSummary(withinHours) · getSummary(stockId)
-
 ### NewsCollectVO · class
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/vo/NewsCollectVO.java
 - 뉴스 수집 VO
@@ -101,8 +75,3 @@ topics: spring, news
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/vo/NewsListVO.java
 - 메인 화면(뉴스 목록) VO
 - 사용 테이블: T_NEWS, T_STOCK
-
-### NewsSummaryVO · class
-- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/news/vo/NewsSummaryVO.java
-- AI 뉴스 요약 VO
-- 요약 대상 조회, 뉴스 제목 조회, 요약 저장/조회에 같이 사용

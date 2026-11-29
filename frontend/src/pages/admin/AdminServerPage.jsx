@@ -196,10 +196,9 @@ function AdminServerPage() {
               <div className="sv-stats">
                 <Stat label="켜진 지" value={since(app.startedAt)} />
                 <Stat label="스레드" value={s.threads} />
-                <Stat label="실시간 접속" value={`${s.live}명`} />
+                <Stat label="지금 접속 (5분)" value={`${s.live}명`} />
                 <Stat label="Java" value={app.java} />
               </div>
-              <p className="sv-note">실시간 접속 = 토론방 {app.boardLive} · 메시지 {app.dmLive} (SSE 연결 수)</p>
             </section>
 
             {/* ===== DB 서버 ===== */}

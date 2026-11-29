@@ -9,7 +9,6 @@ links: code-news
 package com.sklabs1037.sklabs1037.news.controller;
 
 import com.sklabs1037.sklabs1037.news.service.INewsListService;
-import com.sklabs1037.sklabs1037.news.service.INewsSummaryService;
 import com.sklabs1037.sklabs1037.news.vo.NewsListVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +29,6 @@ import java.util.Set;
  * API 목록
  *   GET /api/news?category=MARKET&stockId=1&size=15   → { success, news: [...] }
  *     - category, stockId 는 선택 (없으면 전체)
- *   GET /api/news/summary?stockId=1                    → { success, summary: {...} 또는 null }
  *     - stockId 가 없으면 시장 요약
  *
  * - 로그인 없이 볼 수 있는 공개 API
@@ -46,8 +44,6 @@ public class NewsListController {
     @Autowired
     private INewsListService newsListService;
 
-    @Autowired
-    private INewsSummaryService newsSummaryService;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> list(@RequestParam(required = false) String category,
@@ -74,28 +70,6 @@ public class NewsListController {
             log.error("뉴스 목록 조회 오류", e);
 
             return error("뉴스를 불러오지 못했습니다.");
-
-        }
-
-    }
-
-    // AI 뉴스 요약 (없으면 summary: null)
-    @GetMapping("/summary")
-    public ResponseEntity<Map<String, Object>> summary(@RequestParam(required = false) Long stockId) {
-
-        try {
-
-            Map<String, Object> body = new HashMap<>();
-            body.put("success", true);
-            body.put("summary", newsSummaryService.getSummary(stockId));
-
-            return ResponseEntity.ok(body);
-
-        } catch (Exception e) {
-
-            log.error("뉴스 요약 조회 오류", e);
-
-            return error("요약을 불러오지 못했습니다.");
 
         }
 

@@ -47,6 +47,14 @@ public class AdminMembersService {
 
     }
 
+    // 지금 접속 중인 사람 수 (회원 + 손님) — 서버 상태 화면 "실시간 접속"
+    public int onlineCount() {
+
+        Instant now = Instant.now();
+        return presence.onlineMembers(now).size() + presence.onlineGuests(now);
+
+    }
+
     @Scheduled(fixedDelay = 600_000)
     public void clean() {
 

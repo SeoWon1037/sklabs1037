@@ -401,14 +401,14 @@ function HomePage() {
     <main className="ui-page hm">
       <h1 className="hm-h1">SKLabs 주식 감 잡기</h1>
 
-      <HomeHero predict={predict} series={series} now={now} onVote={vote} />
-
-      {/* 배너: 웹 오른쪽 칸 맨 위 (1행) / 앱은 뉴스 아래에 별도 표시 */}
+      {/* 배너: 웹 오른쪽 칸 맨 위 (1행) / 앱은 예측 위에 표시 */}
       {!IS_TOSS && (
         <Link to="/sponsors" className="hm-banner hm-banner-top" aria-label="SKLabs 소개 및 후원">
           <img src="/banner.svg" alt="SKLabs · 주식 감 잡기" width="340" height="180" loading="lazy" />
         </Link>
       )}
+
+      <HomeHero predict={predict} series={series} now={now} onVote={vote} />
 
       <ProfileCard me={me} predict={predict} account={account} ranking={ranking} />
 

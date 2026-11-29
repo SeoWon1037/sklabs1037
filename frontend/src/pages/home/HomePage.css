@@ -134,15 +134,15 @@
 @media (min-width: 1024px) {
   .ui-page.hm { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 16px; max-width: 1160px; padding: 20px 20px 48px; }
   .hm .hm-side { grid-template-rows: 1fr auto; gap: 16px; }
-  /* 왼쪽 칸(1열): 예측·모의투자·뉴스·앱 */
-  .ui-page.hm > .hh,
+  /* 왼쪽 칸(1열): 모의투자·뉴스·앱 */
   .ui-page.hm > .ui-card.hm-asset,
   .ui-page.hm > .ui-card.hm-news { grid-column: 1; }
-  /* 오른쪽 칸(2열): 배너(1행) → 내 정보(2행) → 순위(3행) → 시세+그때(4행) */
+  /* 오른쪽 칸(2열): 배너(1행) → 예측(2행) → 내 정보(3행) → 순위(4행) → 시세+그때(5행) */
   .hm-banner-top { grid-column: 2; grid-row: 1; }
-  .ui-card.hm-profile { grid-column: 2; grid-row: 2; }
-  .ui-card.hm-rank { grid-column: 2; grid-row: 3; }
-  .hm .hm-side { grid-column: 2; grid-row: 4; }
+  .ui-page.hm > .hh { grid-column: 2; grid-row: 2; }
+  .ui-card.hm-profile { grid-column: 2; grid-row: 3; }
+  .ui-card.hm-rank { grid-column: 2; grid-row: 4; }
+  .hm .hm-side { grid-column: 2; grid-row: 5; }
   .hm-narrow-only { display: none; }
   .hm-wide-only { display: inline-flex; }
 

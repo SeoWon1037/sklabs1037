@@ -101,4 +101,22 @@ class StockMarketsTest {
         assertNull(kr.get(1));
 
     }
+
+    @Test
+    void 종목코드_모양() {
+
+        assertTrue(StockMarkets.validSymbol("005930"));
+        assertTrue(StockMarkets.validSymbol("0088M0"));
+        assertTrue(StockMarkets.validSymbol("AAPL"));
+        assertTrue(StockMarkets.validSymbol("NVDA"));
+        assertTrue(StockMarkets.validSymbol("BRK.B"));
+        assertTrue(StockMarkets.validSymbol("BF-B"));
+        assertTrue(StockMarkets.validSymbol("F"));
+        assertFalse(StockMarkets.validSymbol(null));
+        assertFalse(StockMarkets.validSymbol(""));
+        assertFalse(StockMarkets.validSymbol("aapl"));            // 컨트롤러는 받은 그대로 (화면은 대문자로 보냄)
+        assertFalse(StockMarkets.validSymbol("AAPL;DROP"));
+        assertFalse(StockMarkets.validSymbol("삼성전자"));
+
+    }
 }

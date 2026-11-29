@@ -32,6 +32,6 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **quiz** — 📰 오늘의 뉴스 퀴즈 (클래스 4 · API 2)
 - **stock** — 주식 종목 화면 Controller (클래스 17 · API 7)
 - **support** — 📮 문의함 (클래스 4 · API 7)
-- **toss** — 📲 앱인토스(토스 미니앱) 화면이 우리 서버(/api)를 부를 수 있게 허용 (CORS) (클래스 1)
+- **toss** — 📲 /api 를 부를 수 있는 화면 주소 (CORS) (클래스 1)
 - **user** — ✅ 가입 동의 API (로그인한 회원) (클래스 33 · API 23)
 - **whatif** — ⏳ "그때 샀더라면" (로그인 없이 누구나) (클래스 4 · API 1)

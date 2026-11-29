@@ -55,7 +55,7 @@ links: code-whatif
 
         String s = raw == null ? "" : raw.strip().toUpperCase();
         // 국내 6자리 종목코드 또는 🇺🇸 미국 티커 (AAPL, BRK.B, BF-B)
-        if (!s.matches("[0-9A-Z]{6}") && !s.matches("[A-Z][A-Z0-9]{0,5}([.\\-][A-Z0-9]{1,3})?")) throw new IllegalArgumentException("종목을 골라주세요.");
+        if (!StockMarkets.validSymbol(s)) throw new IllegalArgumentException("종목을 골라주세요.");
         return s;
 
     }

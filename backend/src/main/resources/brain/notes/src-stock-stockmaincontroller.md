@@ -139,8 +139,8 @@ public class StockMainController {
     @GetMapping("/detail")
     public ResponseEntity<Map<String, Object>> detail(@RequestParam(required = false) String symbol) {
 
-        // 6자리 종목코드만 허용 (새 종목코드는 영문이 섞임 예: 0088M0)
-        if (symbol == null || !symbol.matches("[0-9A-Z]{6}")) {
+        // 국내 6자리 종목코드 또는 🇺🇸 미국 티커 (124: 미국 종목 상세가 막혀 있던 것 고침)
+        if (!com.sklabs1037.sklabs1037.stock.service.StockMarkets.validSymbol(symbol)) {
 
             return fail(HttpStatus.BAD_REQUEST, "종목코드를 확인해주세요.");
 

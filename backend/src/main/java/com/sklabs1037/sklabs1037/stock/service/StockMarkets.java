@@ -46,6 +46,17 @@ public final class StockMarkets {
     private StockMarkets() {
     }
 
+    /**
+     * 종목코드 모양 검사 (124)
+     * - 국내: 6자리 (새 종목코드는 영문이 섞임 예: 0088M0)
+     * - 🇺🇸 미국 티커: AAPL, BRK.B, BF-B (영문 대문자로 시작, 6자 이내 + 점/하이픈 뒤 3자 이내)
+     */
+    public static boolean validSymbol(String symbol) {
+
+        return symbol != null && (symbol.matches("[0-9A-Z]{6}") || symbol.matches("[A-Z][A-Z0-9]{0,5}([.\\-][A-Z0-9]{1,3})?"));
+
+    }
+
     public static boolean isUs(String market) {
 
         return market != null && US_MARKET_VALUES.contains(market);

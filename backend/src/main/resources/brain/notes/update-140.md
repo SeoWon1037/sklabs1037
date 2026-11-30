@@ -1,5 +1,8 @@
-# 번들 140 — 🧠 세컨드 브레인 다시 열기 (관리자 혼자만)
-
+key: update-140
+title: 업데이트 140 · 🧠 세컨드 브레인 다시 열기 (관리자 혼자만)
+topics: spring, 업데이트, 브레인
+links: update-134, code-brain
+---
 - 123에서 지웠던 코드를 git(09a77f6^ · 8396729^)에서 되살림: brain 패키지 6개 · BrainMapper.xml · 테스트 3개 · 화면 4개
 - DB 표(T_BRAIN_*)와 메모는 지운 적 없어서 그대로 보임
 - 접근: ProductScope.ADMIN_API = /api/brain → RetiredGuard 가 관리자 아니면 403 (RETIRED_API 에서는 뺌)

@@ -1,5 +1,8 @@
-# update-126 · QA 봇 POST 점검이 배포를 되돌린 문제 수정
-
+key: update-126
+title: 업데이트 126 · QA 봇 POST 점검이 배포를 되돌린 문제 수정
+topics: spring, 업데이트
+links: update-125
+---
 - 증상: 125 배포(#134) 직후 QA 봇이 홈(PC·모바일)에서 "요청 실패 (연결 안 됨)"을 잡아 자동으로 124로 되돌림
 - 원인: 125에서 넣은 POST 점검이 화면 안에서 fetch('/api/track')를 보내 화면 요청 기록과 섞였고,
   화면을 닫을 때 브라우저가 취소한 방문 기록 요청(ERR_ABORTED)이 "연결 안 됨"(status 0, HIGH)으로 집계됨

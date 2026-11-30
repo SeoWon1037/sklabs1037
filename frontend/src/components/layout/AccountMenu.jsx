@@ -90,6 +90,13 @@ function AccountMenu({ user, admin, couple }) {
               </Link>
             )}
             {admin && (
+              <Link to="/brain" role="menuitem" className="am-item" onClick={close}>
+                <Icon name="list" size={22} />
+                <span>세컨드 브레인</span>
+                <Icon name="chevron" size={18} className="am-chev" />
+              </Link>
+            )}
+            {admin && (
               <Link to="/admin" role="menuitem" className="am-item" onClick={close}>
                 <Icon name="shield" size={22} />
                 <span>관리자 페이지</span>

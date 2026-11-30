@@ -50,6 +50,7 @@ topics: spring, ops
 ### RetiredGuard · Config
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/ops/config/RetiredGuard.java
 - 🚪 닫은 기능 API → 410 Gone (ProductScope.RETIRED_API)
+- 관리자 혼자만(ADMIN_API: 세컨드 브레인) · 둘만(PRIVATE_API: 커플) 쓰는 기능은 여기서 403
 - 다른 지킴이(요청 제한 · 체험)보다 먼저 봄 → 닫은 기능은 DB · 외부 API를 아예 건드리지 않음
 
 ### AiCostController · Controller

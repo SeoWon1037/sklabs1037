@@ -1,7 +1,7 @@
 key: code-overview
 title: Spring 코드 · 전체 구조
 topics: spring, 구조
-links: code-admin, code-alert, code-autofix, code-calendar, code-client, code-couple, code-league, code-me, code-mock, code-news, code-og, code-ops, code-plan, code-predict, code-push, code-qa, code-quiz, code-sponsor, code-stock, code-support, code-toss, code-user, code-whatif
+links: code-admin, code-alert, code-autofix, code-brain, code-calendar, code-client, code-couple, code-league, code-me, code-mock, code-news, code-og, code-ops, code-plan, code-predict, code-push, code-qa, code-quiz, code-sponsor, code-stock, code-support, code-toss, code-user, code-whatif
 ---
 ## 요약
 SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지 지도. 패키지마다 "Spring 코드 · ○○ 패키지" 노트가 따로 있어요.
@@ -16,6 +16,7 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **admin** — 관리자 피드백 대시보드 Controller (클래스 9 · API 4)
 - **alert** — 목표가 알림 Controller (로그인한 사람만, 본인 알림만) (클래스 6 · API 4)
 - **autofix** — 🤖 AI 자동 수정 (클래스 6 · API 7)
+- **brain** — 🧠 세컨드 브레인 Controller (140에서 다시 염: 관리자 혼자만 — RetiredGuard 가 /api/brain 은 관리자 아니면 (클래스 6 · API 10)
 - **calendar** — 📅 증시 일정 (DB 없이 코드 안의 표 + 규칙, 순수 계산이라 테스트 가능) (클래스 1)
 - **client** — 💸 AI 하루 한도를 다 썼거나 관리자가 긴급 정지 → Claude를 부르지 않음 (클래스 8)
 - **couple** — 💕 커플 맺기 (모두 로그인) (클래스 8 · API 20)

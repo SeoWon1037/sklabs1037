@@ -5,7 +5,7 @@ topics: spring, user
 ## 요약
 ✅ 가입 동의 API (로그인한 회원)
 
-클래스 38개 · API 24개 · DB 표 6개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
+클래스 38개 · API 25개 · DB 표 6개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
 
 ## API
 - GET /api/user/consent → status()
@@ -32,6 +32,7 @@ topics: spring, user
 - POST /api/user/signup/verify-code → verifyCode()
 - POST /api/user/signup → signUp()
 - POST /api/user/guest → start()
+- POST /api/user/guest/toss → toss()
 
 ## DB 표
 - T_AI_CHAT_LOG, T_EMAIL_VERIFY, T_LOGIN_KEEP, T_USER, T_USER_CONSENT, T_WATCHLIST
@@ -138,14 +139,14 @@ topics: spring, user
 ### GuestDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestDao.java
 - 👋 손님 계정 DAO (SQL: resources/mapper/GuestMapper.xml)
-- 메서드: countNickname · insertGuest · linkSocial · selectProvider · selectIdleGuests
+- 메서드: countNickname · insertGuest · linkSocial · selectTossGuest · insertTossGuest · selectProvider · selectIdleGuests
 
 ### GuestRules · Rules (순수 계산)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestRules.java
 - 👋 손님 계정 규칙 (순수 계산 → 테스트 가능)
 - 닉네임: 앞뒤 공백 · 보이지 않는 글자 제거, 2~20자, 운영자로 오해할 만한 이름 금지
 - 손님은 90일 동안 안 들어오면 정리
-- 메서드: nickname(raw) · key(nickname)
+- 메서드: nickname(raw) · key(nickname) · tossKeyOk(hash) · tossProviderId(hash) · autoNickname(number)
 
 ### GuestScheduler · Component
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestScheduler.java
@@ -158,7 +159,7 @@ topics: spring, user
 - → 컨트롤러가 로그인 상태로 만들고 기기 열쇠(로그인 유지 표, 1년) 발급
 - link   : 🛟 기록 지키기 — 손님이 카카오 · 네이버로 로그인하면 손님 계정이 그 소셜 회원이 됨 (같은 회원 번호라 기록이 그대로)
 - cleanup: 90일 동안 안 들어온 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
-- 메서드: start(nicknameRaw, agreeRaw) · isGuest(userId) · link(guestId, email, provider, providerId) · cleanup()
+- 메서드: start(nicknameRaw, agreeRaw) · tossStart(hash) · isGuest(userId) · link(guestId, email, provider, providerId) · cleanup()
 
 ### KeepLoginDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/keep/KeepLoginDao.java

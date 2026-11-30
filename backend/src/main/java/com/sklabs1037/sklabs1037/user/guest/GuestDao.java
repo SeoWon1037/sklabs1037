@@ -22,6 +22,12 @@ public interface GuestDao {
     // 🛟 기록 지키기: 손님 → 소셜 회원 (손님일 때만 바뀜)
     int linkSocial(@Param("id") Long id, @Param("email") String email, @Param("provider") String provider, @Param("providerId") String providerId);
 
+    // 📲 토스 식별키 비회원 (144)
+    com.sklabs1037.sklabs1037.user.vo.UserLoginVO selectTossGuest(@Param("providerId") String providerId);
+
+    // row: nickname, providerId → id 채워짐
+    int insertTossGuest(Map<String, Object> row);
+
     String selectProvider(@Param("id") Long id);
 
     // 정리 대상: 마지막으로 쓴 때(로그인 유지 표 · 가입일 중 늦은 것)가 before 보다 오래된 손님

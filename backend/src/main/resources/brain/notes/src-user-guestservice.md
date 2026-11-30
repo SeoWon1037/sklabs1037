@@ -73,6 +73,45 @@ public class GuestService {
 
     }
 
+    /**
+     * 📲 토스 미니앱: 식별키(anonKey)로 비회원 찾기 · 없으면 만들기 (144)
+     * - 같은 토스 사용자는 앱을 지우거나 기기를 바꿔도 같은 키 → 같은 계정
+     * - 로그인 화면 · 약관 동의 없이 (토스가 주는 값 외에 개인정보를 받지 않음)
+     */
+    public UserLoginVO tossStart(String hash) {
+
+        if (!GuestRules.tossKeyOk(hash)) throw new IllegalArgumentException("토스 사용자 확인에 실패했어요.");
+        String providerId = GuestRules.tossProviderId(hash);
+
+        UserLoginVO found = guestDao.selectTossGuest(providerId);
+        if (found != null) return found;
+
+        for (int i = 0; i < 12; i++) {
+            String nickname = GuestRules.autoNickname(RANDOM.nextInt(10000));
+            if (guestDao.countNickname(GuestRules.key(nickname)) > 0) continue;
+            Map<String, Object> row = new HashMap<>();
+            row.put("nickname", nickname);
+            row.put("providerId", providerId);
+            try {
+                guestDao.insertTossGuest(row);
+            } catch (org.springframework.dao.DuplicateKeyException e) {
+                UserLoginVO again = guestDao.selectTossGuest(providerId);   // 같은 키로 동시에 두 번 온 경우
+                if (again != null) return again;
+                throw e;
+            }
+            UserLoginVO user = new UserLoginVO();
+            user.setId(((Number) row.get("id")).longValue());
+            user.setNickname(nickname);
+            user.setRole("USER");
+            user.setProvider(GuestRules.PROVIDER);
+            return user;
+        }
+        throw new IllegalStateException("닉네임 자리가 없어요");
+
+    }
+
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+
     public boolean isGuest(Long userId) {
 
         return userId != null && GuestRules.PROVIDER.equals(guestDao.selectProvider(userId));

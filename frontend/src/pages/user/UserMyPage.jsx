@@ -21,7 +21,7 @@ import './UserMyPage.css'
 
 const WITHDRAW_TEXT = '탈퇴합니다'
 
-const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버', GUEST: '비회원 (닉네임만)' }
+const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버', GUEST: IS_TOSS ? '토스 자동 연결' : '비회원 (닉네임만)' }
 
 // 🛟 기록 지키기 결과 (/mypage?kept=…) — 소셜 연결 후 돌아왔을 때
 const KEPT_MESSAGES = {
@@ -175,6 +175,11 @@ function UserMyPage() {
     try {
       const data = await postJson('/api/user/mypage/withdraw', { currentPassword: withdrawPw, confirmText: withdrawText })
       if (data.success) {
+        if (IS_TOSS) {   // 📲 토스: 열쇠를 지우고 처음부터 → 앱이 새 계정으로 다시 연결 (144)
+          try { localStorage.removeItem('skl_key') } catch { /* 저장소 없음 */ }
+          window.location.assign('/')
+          return
+        }
         notifyUserUpdated()
         navigate('/', { replace: true })
       } else {
@@ -209,7 +214,7 @@ function UserMyPage() {
 
   const isLocal = user.provider === 'LOCAL'
   const isGuest = user.provider === 'GUEST'
-  const shownEmail = isGuest ? '없음 (닉네임만으로 시작)' : user.email
+  const shownEmail = isGuest ? (IS_TOSS ? '없음' : '없음 (닉네임만으로 시작)') : user.email
 
   return (
     <main className="mypage">
@@ -219,14 +224,17 @@ function UserMyPage() {
         <div className="mypage-me">
           <span className="ui-avatar ui-avatar-me ui-avatar-lg" aria-hidden="true">{initialOf(user.nickname)}</span>
           <div className="mypage-who">
-            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}{isGuest && <i className="ui-tag">비회원</i>}</h1>
-            <p className="mypage-mail">{isGuest ? '비회원 · 이 기기에서 쓰는 중' : user.email}</p>
+            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}{isGuest && !IS_TOSS && <i className="ui-tag">비회원</i>}</h1>
+            <p className="mypage-mail">{isGuest ? (IS_TOSS ? '토스 계정으로 연결됨' : '비회원 · 이 기기에서 쓰는 중') : user.email}</p>
           </div>
         </div>
-        <div className="mypage-me-actions">
-          {admin && <Link to="/admin" className="btn btn-primary">관리자 페이지</Link>}
-          <button type="button" className="btn btn-ghost" onClick={logout}>로그아웃</button>
-        </div>
+        {/* 📲 토스: 토스 계정으로 자동 연결이라 로그아웃이 없음 (눌러도 바로 다시 연결됨) → 버튼이 하나도 없으면 줄째 숨김 */}
+        {(admin || !IS_TOSS) && (
+          <div className="mypage-me-actions">
+            {admin && <Link to="/admin" className="btn btn-primary">관리자 페이지</Link>}
+            {!IS_TOSS && <button type="button" className="btn btn-ghost" onClick={logout}>로그아웃</button>}
+          </div>
+        )}
       </section>
 
       {kept && <p className={`mypage-msg mypage-kept ${kept.ok ? 'ok' : 'error'}`}>{kept.text}</p>}
@@ -234,11 +242,17 @@ function UserMyPage() {
       {/* 🛟 기록 지키기 (비회원만) — 카카오 · 네이버를 연결하면 기록을 그대로 둔 채 정식 계정이 됨 */}
       {isGuest && (
         <section className="mypage-box mypage-keep">
-          <h2 className="mypage-box-title">{IS_TOSS ? '비회원 안내' : '기록 지키기'}</h2>
-          <p className="mypage-desc">
-            비회원 기록은 이 기기에서만 이어져요. 로그아웃하거나 기기를 바꾸면 기록을 다시 찾을 수 없어요. 90일 동안 들어오지 않으면 기록이 정리돼요.
-            {!IS_TOSS && ' 카카오 · 네이버를 연결하면 예측 · 모의투자 기록을 그대로 두고 어디서든 이어서 쓸 수 있어요.'}
-          </p>
+          <h2 className="mypage-box-title">{IS_TOSS ? '내 기록' : '기록 지키기'}</h2>
+          {IS_TOSS ? (
+            <p className="mypage-desc">
+              토스 계정으로 자동 연결돼요. 앱을 지우거나 휴대폰을 바꿔도 토스에서 다시 열면 기록이 그대로 이어져요. 90일 동안 들어오지 않으면 기록이 정리돼요.
+            </p>
+          ) : (
+            <p className="mypage-desc">
+              비회원 기록은 이 기기에서만 이어져요. 로그아웃하거나 기기를 바꾸면 기록을 다시 찾을 수 없어요. 90일 동안 들어오지 않으면 기록이 정리돼요.
+              카카오 · 네이버를 연결하면 예측 · 모의투자 기록을 그대로 두고 어디서든 이어서 쓸 수 있어요.
+            </p>
+          )}
           {!IS_TOSS && (
             <div className="mypage-keep-btns">
               <button type="button" className="login-social-btn login-kakao-btn" onClick={() => { window.location.href = '/api/oauth/kakao/login' }}>
@@ -371,7 +385,7 @@ function UserMyPage() {
         <h2 className="mypage-box-title">회원 탈퇴</h2>
         <p className="mypage-desc">
           {isGuest
-            ? '탈퇴하면 비회원 계정과 기록이 모두 지워지고 되돌릴 수 없어요.'
+            ? (IS_TOSS ? '탈퇴하면 기록이 모두 지워지고 되돌릴 수 없어요. 다음에 열면 새 계정으로 시작해요.' : '탈퇴하면 비회원 계정과 기록이 모두 지워지고 되돌릴 수 없어요.')
             : '탈퇴하면 이메일, 닉네임 같은 회원 정보와 관심 종목이 삭제되고 되돌릴 수 없어요.'}
         </p>
 

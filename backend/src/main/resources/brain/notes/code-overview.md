@@ -35,5 +35,5 @@ SKLabs 백엔드(Spring Boot 4 · Java 17 · MyBatis · PostgreSQL)의 패키지
 - **stock** — 주식 종목 화면 Controller (클래스 18 · API 9)
 - **support** — 📮 문의함 (클래스 4 · API 7)
 - **toss** — 📲 /api 를 부를 수 있는 화면 주소 (CORS) (클래스 1)
-- **user** — ✅ 가입 동의 API (로그인한 회원) (클래스 38 · API 24)
+- **user** — ✅ 가입 동의 API (로그인한 회원) (클래스 38 · API 25)
 - **whatif** — ⏳ "그때 샀더라면" (로그인 없이 누구나) (클래스 4 · API 1)

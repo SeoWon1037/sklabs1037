@@ -149,7 +149,8 @@ function App() {
 
       <Footer />
       <BottomNav />
-      <ConsentGate />
+      {/* 📲 토스: 토스 식별키로 자동 연결 · 개인정보를 받지 않아 약관 다시 동의 창을 띄우지 않음 (체크리스트: 진입 직후 자동 바텀시트 금지) */}
+      {!IS_TOSS && <ConsentGate />}
     </>
   )
 }

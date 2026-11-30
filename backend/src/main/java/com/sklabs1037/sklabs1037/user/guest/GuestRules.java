@@ -1,6 +1,10 @@
 package com.sklabs1037.sklabs1037.user.guest;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -44,6 +48,36 @@ public final class GuestRules {
     public static String key(String nickname) {
 
         return nickname == null ? "" : nickname.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+
+    }
+
+    // ============================================
+    // 📲 토스 사용자 식별키(anonKey) → 비회원 (144)
+    // ============================================
+
+    /** 토스가 주는 식별키 모양 (영문 · 숫자 · 일부 기호, 16~256자) */
+    public static boolean tossKeyOk(String hash) {
+
+        return hash != null && hash.matches("[A-Za-z0-9+/=_.:\\-]{16,256}");
+
+    }
+
+    /** DB 에 넣는 값: 'toss:' + SHA-256(식별키) — 원래 값은 저장하지 않음 */
+    public static String tossProviderId(String hash) {
+
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(hash.getBytes(StandardCharsets.UTF_8));
+            return "toss:" + HexFormat.of().formatHex(d);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+
+    }
+
+    /** 처음 온 토스 사용자에게 붙여 주는 닉네임 (마이페이지에서 바꿀 수 있음) */
+    public static String autoNickname(int number) {
+
+        return "투자자" + String.format("%04d", Math.floorMod(number, 10000));
 
     }
 }

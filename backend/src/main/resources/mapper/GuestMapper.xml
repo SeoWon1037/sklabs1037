@@ -32,6 +32,38 @@
         )
     </insert>
 
+    <!-- 📲 토스 식별키로 연결된 비회원 찾기 (144) -->
+    <select id="selectTossGuest" resultType="com.sklabs1037.sklabs1037.user.vo.UserLoginVO">
+        SELECT  U.ID
+               ,U.NICKNAME
+               ,U.ROLE
+               ,U.PROVIDER
+          FROM T_USER U
+         WHERE 1=1
+           AND U.PROVIDER    = 'GUEST'
+           AND U.PROVIDER_ID = #{providerId}
+           AND U.DEL_DAY     IS NULL
+    </select>
+
+    <!-- 📲 토스 식별키 비회원 만들기 (같은 키로 동시에 두 번 오면 UX_USER_GUEST_TOSS 가 막음) -->
+    <insert id="insertTossGuest" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO T_USER
+        ( EMAIL
+         ,NICKNAME
+         ,ROLE
+         ,PROVIDER
+         ,PROVIDER_ID
+         ,INS_DAY
+        ) VALUES (
+          NULL
+         ,#{nickname}
+         ,'USER'
+         ,'GUEST'
+         ,#{providerId}
+         ,NOW()
+        )
+    </insert>
+
     <!-- 손님일 때만 소셜 회원으로 (두 번 눌러도 한 번만) -->
     <update id="linkSocial">
         UPDATE T_USER

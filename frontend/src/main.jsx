@@ -26,6 +26,8 @@ async function start() {
   if (import.meta.env.VITE_TOSS === '1') {
     const { installTossRuntime } = await import('./toss/runtime')
     installTossRuntime()
+    // 📲 토스 사용자 식별키로 내 계정 자동 연결 (144) — 화면은 기다리지 않고 바로 그림
+    import('./toss/anon').then(({ connectTossUser }) => connectTossUser()).catch(() => {})
   }
 
   render()

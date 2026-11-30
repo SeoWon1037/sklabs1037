@@ -62,4 +62,31 @@ class GuestRulesTest {
         assertNull(KeepLoginRules.tokenFromHeader(null));
 
     }
+
+    @Test
+    void 토스_식별키는_해시로만_저장() {
+
+        String hash = "AbCdEf0123456789_xyz-QRS=";
+        assertTrue(GuestRules.tossKeyOk(hash));
+        assertFalse(GuestRules.tossKeyOk("short"));
+        assertFalse(GuestRules.tossKeyOk(null));
+        assertFalse(GuestRules.tossKeyOk("한글은안돼요한글은안돼요한글은안돼요"));
+
+        String id = GuestRules.tossProviderId(hash);
+        assertTrue(id.startsWith("toss:"));
+        assertEquals(5 + 64, id.length());
+        assertFalse(id.contains(hash));
+        assertEquals(id, GuestRules.tossProviderId(hash));
+
+    }
+
+    @Test
+    void 자동_닉네임은_투자자_네자리() {
+
+        assertEquals("투자자0007", GuestRules.autoNickname(7));
+        assertEquals("투자자9999", GuestRules.autoNickname(9999));
+        assertEquals("투자자0000", GuestRules.autoNickname(10000));
+        assertEquals("투자자0007", GuestRules.nickname(GuestRules.autoNickname(7)));   // 닉네임 규칙도 통과
+
+    }
 }

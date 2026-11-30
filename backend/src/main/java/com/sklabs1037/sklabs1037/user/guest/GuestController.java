@@ -75,6 +75,46 @@ public class GuestController {
 
     }
 
+    /**
+     * 📲 POST /api/user/guest/toss  { hash }  (토스 미니앱 전용 · 머리글 X-SKL-Client: toss)
+     *      → { success, user, key } — 기기 열쇠(key)를 돌려줌 → 화면이 저장해 X-SKL-Key 로 보냄
+     *      - 로그인 화면 없이 앱을 열 때 자동으로 (체크리스트: 토스 로그인 외 로그인 방식 금지 · 사용자 식별키로 기록 유지)
+     */
+    @PostMapping("/toss")
+    public ResponseEntity<Map<String, Object>> toss(@RequestBody Map<String, Object> req, HttpServletRequest request, HttpServletResponse response) {
+
+        if (!"toss".equals(request.getHeader("X-SKL-Client"))) return fail(HttpStatus.BAD_REQUEST, "토스 앱에서만 쓸 수 있어요.");
+
+        try {
+
+            UserLoginVO user = guestService.tossStart(req.get("hash") == null ? null : String.valueOf(req.get("hash")));
+            String key = keepLoginService.issue(user.getId(), GuestRules.PROVIDER, response);
+
+            Map<String, Object> info = new HashMap<>();
+            info.put("id", user.getId());
+            info.put("nickname", user.getNickname());
+            info.put("role", user.getRole());
+            info.put("guest", true);
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", true);
+            body.put("user", info);
+            body.put("key", key);
+            return ResponseEntity.ok(body);
+
+        } catch (IllegalArgumentException e) {
+
+            return fail(HttpStatus.BAD_REQUEST, e.getMessage());
+
+        } catch (Exception e) {
+
+            log.error("토스 비회원 연결 오류", e);
+            return fail(HttpStatus.INTERNAL_SERVER_ERROR, "지금은 연결하지 못했어요. 잠시 후 다시 해 주세요.");
+
+        }
+
+    }
+
     private ResponseEntity<Map<String, Object>> fail(HttpStatus status, String message) {
 
         Map<String, Object> body = new HashMap<>();

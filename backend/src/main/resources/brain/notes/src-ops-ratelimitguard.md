@@ -39,6 +39,7 @@ public class RateLimitGuard implements WebMvcConfigurer, HandlerInterceptor {
             new Rule("/api/user/signup", 10, 600),
             new Rule("/api/user/find/", 10, 600),
             new Rule("/api/user/demo", 20, 600),
+            new Rule("/api/user/guest/toss", 60, 600),   // 📲 토스 식별키 연결 (통신사 IP를 여럿이 같이 써서 넉넉히 · /api/user/guest 보다 먼저)
             new Rule("/api/user/guest", 10, 3600),   // 👋 손님 만들기 (같은 인터넷 주소에서 1시간 10명)
             new Rule("/api/support", 5, 600),
             new Rule("/api/ai/chat", 30, 600),

@@ -266,10 +266,11 @@ function BrainPage() {
 
       <section className="brain-graph-card">
         <div className="brain-legend">
-          {Object.entries(KIND_LABEL).map(([k, label]) => (
-            <span key={k}><i style={{ background: KIND_COLOR[k] }} />{label}</span>
-          ))}
-          <span><i className="brain-hub-dot" />주제</span>
+          {/* 141: 색 = 주제(무지개), 모양 = 종류 */}
+          <span><i className="brain-rainbow" />색 = 주제</span>
+          <span><i className="brain-shape raw" />메모</span>
+          <span><i className="brain-shape wiki" />AI 정리</span>
+          <span><i className="brain-shape out" />결과물</span>
           <b>{graph ? `노트 ${graph.nodes.length}` : ''}</b>
         </div>
         {graph && <BrainGraph graph={graph} selectedId={noteId} onSelect={open} onHub={onHub} />}

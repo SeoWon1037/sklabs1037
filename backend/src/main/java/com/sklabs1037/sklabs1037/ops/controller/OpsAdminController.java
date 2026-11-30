@@ -59,7 +59,7 @@ public class OpsAdminController {
             new String[]{"PLAN_REMIND", "매일 09:00 (내일 · 오늘 약속)"},
             new String[]{"VOICE_CLOSE", "평일 15:40 (켠 회원만)"},
             new String[]{"COUPLE_BIRTHDAY", "매일 09:00 (생일 · 기념일 7일 전 · 하루 전 · 당일)"},
-            new String[]{"GUEST_CLEANUP", "매일 04:40 (90일 동안 안 들어온 손님 계정)"},
+            new String[]{"GUEST_CLEANUP", "매일 04:40 (90일 동안 안 들어온 비회원 계정)"},
             new String[]{"PREDICT_GRADE", "평일 21:10"},
             new String[]{"NEWS_QUIZ", "매일 07:40"},
             new String[]{"WEEKLY_COACH", "월요일 08:10"},

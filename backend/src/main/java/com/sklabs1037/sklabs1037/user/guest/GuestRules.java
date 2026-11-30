@@ -20,7 +20,7 @@ public final class GuestRules {
     public static final int IDLE_DAYS = 90;
 
     // 운영자 · 공식 계정처럼 보이는 이름 (소문자 · 공백 없이 비교)
-    private static final List<String> RESERVED = List.of("관리자", "운영자", "운영진", "admin", "administrator", "sklabs", "에스케이랩스", "공식", "official", "탈퇴회원", "손님");
+    private static final List<String> RESERVED = List.of("관리자", "운영자", "운영진", "admin", "administrator", "sklabs", "에스케이랩스", "공식", "official", "탈퇴회원", "손님", "비회원");
 
     /** 닉네임 다듬기 → 문제가 있으면 IllegalArgumentException (화면에 그대로 보여 줄 문장) */
     public static String nickname(String raw) {

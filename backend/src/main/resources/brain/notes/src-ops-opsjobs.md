@@ -141,7 +141,7 @@ public class OpsJobs {
             // 👋 매일 04:40 오래(90일) 안 들어온 손님 계정 정리 (142)
             case "GUEST_CLEANUP" -> () -> {
                 int n = guestService.cleanup();
-                return JobOutcome.of(n, 0, "안 들어온 지 90일 넘은 손님 " + n + "명 정리");
+                return JobOutcome.of(n, 0, "안 들어온 지 90일 넘은 비회원 " + n + "명 정리");
             };
 
             // 평일 20:30 전 종목 수집

@@ -21,7 +21,7 @@ import './UserMyPage.css'
 
 const WITHDRAW_TEXT = '탈퇴합니다'
 
-const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버', GUEST: '손님 (닉네임만)' }
+const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버', GUEST: '비회원 (닉네임만)' }
 
 // 🛟 기록 지키기 결과 (/mypage?kept=…) — 소셜 연결 후 돌아왔을 때
 const KEPT_MESSAGES = {
@@ -219,8 +219,8 @@ function UserMyPage() {
         <div className="mypage-me">
           <span className="ui-avatar ui-avatar-me ui-avatar-lg" aria-hidden="true">{initialOf(user.nickname)}</span>
           <div className="mypage-who">
-            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}{isGuest && <i className="ui-tag">손님</i>}</h1>
-            <p className="mypage-mail">{isGuest ? '이 기기에서 쓰는 중' : user.email}</p>
+            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}{isGuest && <i className="ui-tag">비회원</i>}</h1>
+            <p className="mypage-mail">{isGuest ? '비회원 · 이 기기에서 쓰는 중' : user.email}</p>
           </div>
         </div>
         <div className="mypage-me-actions">
@@ -231,13 +231,13 @@ function UserMyPage() {
 
       {kept && <p className={`mypage-msg mypage-kept ${kept.ok ? 'ok' : 'error'}`}>{kept.text}</p>}
 
-      {/* 🛟 기록 지키기 (손님만) — 카카오 · 네이버를 연결하면 기록을 그대로 둔 채 정식 계정이 됨 */}
+      {/* 🛟 기록 지키기 (비회원만) — 카카오 · 네이버를 연결하면 기록을 그대로 둔 채 정식 계정이 됨 */}
       {isGuest && (
         <section className="mypage-box mypage-keep">
-          <h2 className="mypage-box-title">기록 지키기</h2>
+          <h2 className="mypage-box-title">{IS_TOSS ? '비회원 안내' : '기록 지키기'}</h2>
           <p className="mypage-desc">
-            지금은 이 기기에서만 이어서 쓸 수 있어요. 앱을 지우거나 기기를 바꾸면 기록을 찾을 수 없어요.
-            {IS_TOSS ? ' 토스 로그인 연결은 준비 중이에요.' : ' 카카오 · 네이버를 연결하면 예측 · 모의투자 기록을 그대로 두고 어디서든 이어서 쓸 수 있어요.'}
+            비회원 기록은 이 기기에서만 이어져요. 로그아웃하거나 기기를 바꾸면 기록을 다시 찾을 수 없어요. 90일 동안 들어오지 않으면 기록이 정리돼요.
+            {!IS_TOSS && ' 카카오 · 네이버를 연결하면 예측 · 모의투자 기록을 그대로 두고 어디서든 이어서 쓸 수 있어요.'}
           </p>
           {!IS_TOSS && (
             <div className="mypage-keep-btns">
@@ -319,7 +319,7 @@ function UserMyPage() {
         {nicknameMsg.text && <p className={`mypage-msg ${nicknameMsg.ok ? 'ok' : 'error'}`}>{nicknameMsg.text}</p>}
       </section>
 
-      {/* 비밀번호 변경 (이메일 가입 회원만 · 손님은 아예 숨김) */}
+      {/* 비밀번호 변경 (이메일 가입 회원만 · 비회원은 아예 숨김) */}
       {!isGuest && <section className="mypage-box">
         <h2 className="mypage-box-title">비밀번호 변경</h2>
         {isLocal ? (
@@ -371,7 +371,7 @@ function UserMyPage() {
         <h2 className="mypage-box-title">회원 탈퇴</h2>
         <p className="mypage-desc">
           {isGuest
-            ? '탈퇴하면 손님 계정과 기록이 모두 지워지고 되돌릴 수 없어요.'
+            ? '탈퇴하면 비회원 계정과 기록이 모두 지워지고 되돌릴 수 없어요.'
             : '탈퇴하면 이메일, 닉네임 같은 회원 정보와 관심 종목이 삭제되고 되돌릴 수 없어요.'}
         </p>
 

@@ -281,7 +281,7 @@ public class JobRunService {
             Map.entry("VOICE_CLOSE", "장 마감 음성 브리핑"),
             Map.entry("PLAN_REMIND", "약속 알림"),
             Map.entry("COUPLE_BIRTHDAY", "커플 생일 · 기념일 알림"),
-            Map.entry("GUEST_CLEANUP", "오래 안 들어온 손님 계정 정리"),
+            Map.entry("GUEST_CLEANUP", "오래 안 들어온 비회원 계정 정리"),
             Map.entry("WATCHDOG", "작업 감시")
     );
 

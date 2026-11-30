@@ -1,5 +1,5 @@
 // ============================================
-// 👋 닉네임만 정하고 바로 시작 (손님 계정 · 142)
+// 👋 비회원으로 시작하기 (142 · 143에서 이름과 안내문 정리)
 // - POST /api/user/guest { nickname, agree } → 로그인 + 이 기기 열쇠(1년, 쓸 때마다 연장)
 //   → 앱을 껐다 켜도 같은 손님으로 이어지고, 예측 · 모의투자 기록이 남음
 // - 📲 토스 미니앱: 쿠키가 서버에 안 가서, 서버가 준 열쇠(key)를 기기에 저장 → toss/runtime.js 가 머리글로 보냄
@@ -13,7 +13,7 @@ import './GuestStart.css'
 
 export const GUEST_KEY_STORAGE = 'skl_key'
 
-function GuestStart({ onDone, title = '닉네임만 정하고 바로 시작' }) {
+function GuestStart({ onDone, title = '비회원으로 시작하기' }) {
 
   const [nickname, setNickname] = useState('')
   const [agree, setAgree] = useState(false)
@@ -56,7 +56,8 @@ function GuestStart({ onDone, title = '닉네임만 정하고 바로 시작' }) 
     <form className="guest-start" onSubmit={submit}>
       <div className="guest-start-head">
         <b className="guest-start-title">{title}</b>
-        <p className="guest-start-sub">회원가입 없이 시작해요. 이 기기에서는 껐다 켜도 기록이 그대로 남아요.</p>
+        <p className="guest-start-sub">닉네임만 정하면 바로 시작해요. 이 기기에서는 앱을 껐다 켜도 기록이 그대로 남아요.</p>
+        <p className="guest-start-note">단, 로그아웃하거나 기기를 바꾸면 기록을 다시 찾을 수 없어요. 90일 동안 들어오지 않으면 기록이 정리돼요.</p>
       </div>
 
       <div className="guest-start-row">

@@ -13,8 +13,17 @@ const toServer = (url) => (typeof url === 'string' && url.startsWith('/api') ? A
 export function installTossRuntime() {
 
   // 1) 우리 서버 주소 붙이기
+  //    + 👋 손님 열쇠(142): 쿠키가 서버에 안 가서 머리글로 "누구인지" 알려줌 (X-SKL-Key · 기기에 저장된 값)
   const rawFetch = window.fetch.bind(window)
-  window.fetch = (input, init) => rawFetch(toServer(input), init)
+  window.fetch = (input, init) => {
+    if (typeof input !== 'string' || !input.startsWith('/api')) return rawFetch(input, init)
+    const headers = new Headers(init?.headers || {})
+    headers.set('X-SKL-Client', 'toss')
+    let key = null
+    try { key = localStorage.getItem('skl_key') } catch { /* 저장소 없음 */ }
+    if (key) headers.set('X-SKL-Key', key)
+    return rawFetch(toServer(input), { ...init, headers })
+  }
 
   // sendBeacon은 다른 주소로 보낼 때 쿠키를 꼭 같이 보내려 해서 서버 허용(CORS)에 걸림 → 같은 일을 하는 fetch(keepalive)로 대신
   if (navigator.sendBeacon) {

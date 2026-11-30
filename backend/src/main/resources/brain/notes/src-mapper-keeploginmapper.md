@@ -22,6 +22,7 @@ links: code-user
                ,U.EMAIL
                ,U.NICKNAME
                ,U.ROLE
+               ,U.PROVIDER
           FROM T_LOGIN_KEEP K
           JOIN T_USER U ON U.ID = K.USER_ID
          WHERE 1=1

@@ -70,5 +70,8 @@ export function useMe() {
 
 // 로그아웃 → 홈으로 (화면을 새로 받아서 로그인 정보가 남지 않게)
 export async function logout() {
-  try { await fetch('/api/user/logout', { method: 'POST' }) } finally { window.location.assign('/') }
+  try { await fetch('/api/user/logout', { method: 'POST' }) } finally {
+    if (IS_TOSS) { try { localStorage.removeItem('skl_key') } catch { /* 저장소 없음 */ } }   // 👋 손님 열쇠도 지움
+    window.location.assign('/')
+  }
 }

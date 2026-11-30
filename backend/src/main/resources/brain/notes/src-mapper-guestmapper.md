@@ -1,0 +1,83 @@
+key: src-mapper-guestmapper
+title: GuestMapper.xml
+topics: spring, user, mapper
+links: code-user
+---
+파일: backend/src/main/resources/mapper/GuestMapper.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    👋 손님 계정 SQL (142)
+    - 손님 = T_USER.PROVIDER 'GUEST' (이메일 · 비밀번호 없음)
+-->
+<mapper namespace="com.sklabs1037.sklabs1037.user.guest.GuestDao">
+
+    <select id="countNickname" resultType="int">
+        SELECT  COUNT(*)
+          FROM T_USER U
+         WHERE 1=1
+           AND U.DEL_DAY IS NULL
+           AND REPLACE(LOWER(U.NICKNAME), ' ', '') = #{key}
+    </select>
+
+    <insert id="insertGuest" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO T_USER
+        ( EMAIL
+         ,NICKNAME
+         ,ROLE
+         ,PROVIDER
+         ,INS_DAY
+        ) VALUES (
+          NULL
+         ,#{nickname}
+         ,'USER'
+         ,'GUEST'
+         ,NOW()
+        )
+    </insert>
+
+    <!-- 손님일 때만 소셜 회원으로 (두 번 눌러도 한 번만) -->
+    <update id="linkSocial">
+        UPDATE T_USER
+           SET EMAIL       = #{email}
+              ,PROVIDER    = #{provider}
+              ,PROVIDER_ID = #{providerId}
+              ,UPT_DAY     = NOW()
+         WHERE 1=1
+           AND ID       = #{id}
+           AND PROVIDER = 'GUEST'
+           AND DEL_DAY  IS NULL
+    </update>
+
+    <select id="selectProvider" resultType="string">
+        SELECT  U.PROVIDER
+          FROM T_USER U
+         WHERE 1=1
+           AND U.ID      = #{id}
+           AND U.DEL_DAY IS NULL
+    </select>
+
+    <!-- 오래 안 들어온 손님 (IX_USER_GUEST 로 손님만 훑음) -->
+    <select id="selectIdleGuests" resultType="long">
+        SELECT  U.ID
+          FROM T_USER U
+          LEFT JOIN (
+                SELECT  K.USER_ID
+                       ,MAX(COALESCE(K.LAST_USED_AT, K.CREATED_AT)) AS LAST_AT
+                  FROM T_LOGIN_KEEP K
+                 GROUP BY K.USER_ID
+          ) K ON K.USER_ID = U.ID
+         WHERE 1=1
+           AND U.PROVIDER = 'GUEST'
+           AND U.DEL_DAY  IS NULL
+           AND GREATEST(COALESCE(K.LAST_AT, U.INS_DAY), U.INS_DAY) <![CDATA[<]]> #{before}
+         ORDER BY U.ID
+         LIMIT #{limit}
+    </select>
+
+</mapper>
+```

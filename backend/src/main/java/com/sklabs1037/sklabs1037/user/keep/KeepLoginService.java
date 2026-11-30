@@ -24,6 +24,10 @@ import java.time.LocalDateTime;
  *   restore : 세션에 로그인 정보가 없고 표가 맞으면 → 회원을 다시 읽어 세션에 넣음 (닉네임 · 권한도 최신으로), 기한을 다시 30일로
  *   revoke  : 로그아웃 → 이 기기의 표만 지움 / revokeAll: 탈퇴 · 비밀번호 변경 → 모든 기기의 표를 지움
  *
+ * 👋 손님 계정 (142)
+ *   - 손님은 표가 곧 계정이라 1년짜리, 쓸 때마다 다시 1년 (KeepLoginRules.daysFor)
+ *   - 📲 토스 미니앱: 쿠키가 안 가므로 같은 표를 머리글(X-SKL-Key)로 받음 → 그 요청이 끝나면 세션을 바로 버림 (요청마다 세션이 쌓이지 않게)
+ *
  * 안전
  *   - 표는 무작위 32바이트, 쿠키는 HttpOnly · SameSite=Lax · (https면) Secure
  *   - 체험 계정 · AI 계정에는 주지 않음
@@ -39,18 +43,32 @@ public class KeepLoginService {
     @Value("${app.frontend-url:}")
     private String frontendUrl;
 
+    // 요청에 표시: 이 요청은 머리글 표로 로그인됨 → 끝나면 세션을 버림 (KeepLoginGuard.afterCompletion)
+    public static final String HEADER_AUTH = "SKL_HEADER_AUTH";
+
     public void issue(Long userId, HttpServletResponse response) {
 
-        if (userId == null) return;
+        issue(userId, null, response);
+
+    }
+
+    /** 표 발급 (손님은 1년). 발급한 표를 돌려줌 → 토스 미니앱은 이걸 기기에 저장해 머리글로 보냄. 실패하면 null */
+    public String issue(Long userId, String provider, HttpServletResponse response) {
+
+        if (userId == null) return null;
+
+        int days = KeepLoginRules.daysFor(provider);
 
         try {
             LocalDateTime now = LocalDateTime.now();
             String token = KeepLoginRules.newToken();
             keepLoginDao.deleteExpired(now);
-            keepLoginDao.insert(KeepLoginRules.hash(token), userId, now.plusDays(KeepLoginRules.DAYS));
-            response.addHeader("Set-Cookie", KeepLoginRules.cookie(token, KeepLoginRules.MAX_AGE_SECONDS, secure()));
+            keepLoginDao.insert(KeepLoginRules.hash(token), userId, now.plusDays(days));
+            response.addHeader("Set-Cookie", KeepLoginRules.cookie(token, days * 24 * 60 * 60, secure()));
+            return token;
         } catch (Exception e) {
             log.warn("로그인 유지 표 발급 실패 (로그인은 정상): {}", e.getMessage());
+            return null;
         }
 
     }
@@ -62,6 +80,11 @@ public class KeepLoginService {
         if (session != null && session.getAttribute(UserLoginController.LOGIN_USER) != null) return false;
 
         String token = KeepLoginRules.tokenFrom(request.getHeader("Cookie"));
+        boolean byHeader = false;
+        if (token == null) {
+            token = KeepLoginRules.tokenFromHeader(request.getHeader(KeepLoginRules.HEADER));   // 📲 토스 미니앱
+            byHeader = token != null;
+        }
         if (token == null) return false;
 
         try {
@@ -71,15 +94,17 @@ public class KeepLoginService {
 
             if (user == null) {
                 // 기한이 지났거나 지워진 표 → 쿠키도 지움
-                response.addHeader("Set-Cookie", KeepLoginRules.cookie(null, 0, secure()));
+                if (!byHeader) response.addHeader("Set-Cookie", KeepLoginRules.cookie(null, 0, secure()));
                 return false;
             }
 
             user.setPassword(null);
             request.getSession(true).setAttribute(UserLoginController.LOGIN_USER, user);
+            if (byHeader) request.setAttribute(HEADER_AUTH, Boolean.TRUE);
 
-            keepLoginDao.touch(hash, now.plusDays(KeepLoginRules.DAYS), now);
-            response.addHeader("Set-Cookie", KeepLoginRules.cookie(token, KeepLoginRules.MAX_AGE_SECONDS, secure()));
+            int days = KeepLoginRules.daysFor(user.getProvider());
+            keepLoginDao.touch(hash, now.plusDays(days), now);
+            if (!byHeader) response.addHeader("Set-Cookie", KeepLoginRules.cookie(token, days * 24 * 60 * 60, secure()));
             return true;
 
         } catch (Exception e) {
@@ -94,6 +119,7 @@ public class KeepLoginService {
 
         try {
             String token = KeepLoginRules.tokenFrom(request.getHeader("Cookie"));
+            if (token == null) token = KeepLoginRules.tokenFromHeader(request.getHeader(KeepLoginRules.HEADER));
             if (token != null) keepLoginDao.delete(KeepLoginRules.hash(token));
         } catch (Exception e) {
             log.warn("로그인 유지 표 삭제 실패: {}", e.getMessage());

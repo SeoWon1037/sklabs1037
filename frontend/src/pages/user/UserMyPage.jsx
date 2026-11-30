@@ -11,15 +11,23 @@
 // - 닉네임 변경/탈퇴 후 "sklabs:user-updated" 이벤트 → 상단바가 로그인 정보를 다시 불러옴
 // ============================================
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import MyAlertsBox from '../../components/alert/MyAlertsBox'
 import { logout, useMe } from '../../lib/me'
 import { initialOf } from '../../lib/format'
+import { IS_TOSS } from '../../toss/env'
+import './UserLoginPage.css'   // 기록 지키기 버튼(카카오 · 네이버 모양)
 import './UserMyPage.css'
 
 const WITHDRAW_TEXT = '탈퇴합니다'
 
-const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버' }
+const PROVIDER_LABEL = { LOCAL: '이메일', KAKAO: '카카오', NAVER: '네이버', GUEST: '손님 (닉네임만)' }
+
+// 🛟 기록 지키기 결과 (/mypage?kept=…) — 소셜 연결 후 돌아왔을 때
+const KEPT_MESSAGES = {
+  linked: { ok: true, text: '기록을 지켰어요. 이제 다른 기기에서도 같은 계정으로 로그인하면 이어서 쓸 수 있어요.' },
+  exists: { ok: false, text: '그 소셜 계정은 이미 가입돼 있어요. 다른 소셜 계정으로 연결해 주세요.' },
+}
 
 // "2026-10-17T21:48:00" → "2026.10.17"
 const formatDate = (text) => (text ? text.slice(0, 10).replaceAll('-', '.') : '-')
@@ -44,6 +52,8 @@ function UserMyPage() {
   const loggedIn = Boolean(me)
 
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const kept = KEPT_MESSAGES[searchParams.get('kept')]
 
   // null = 불러오는 중, false = 로그인 안 됨
   const [user, setUser] = useState(null)
@@ -198,6 +208,8 @@ function UserMyPage() {
   }
 
   const isLocal = user.provider === 'LOCAL'
+  const isGuest = user.provider === 'GUEST'
+  const shownEmail = isGuest ? '없음 (닉네임만으로 시작)' : user.email
 
   return (
     <main className="mypage">
@@ -207,8 +219,8 @@ function UserMyPage() {
         <div className="mypage-me">
           <span className="ui-avatar ui-avatar-me ui-avatar-lg" aria-hidden="true">{initialOf(user.nickname)}</span>
           <div className="mypage-who">
-            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}</h1>
-            <p className="mypage-mail">{user.email}</p>
+            <h1 className="mypage-title">{user.nickname}{admin && <i className="ui-tag">관리자</i>}{isGuest && <i className="ui-tag">손님</i>}</h1>
+            <p className="mypage-mail">{isGuest ? '이 기기에서 쓰는 중' : user.email}</p>
           </div>
         </div>
         <div className="mypage-me-actions">
@@ -217,11 +229,38 @@ function UserMyPage() {
         </div>
       </section>
 
+      {kept && <p className={`mypage-msg mypage-kept ${kept.ok ? 'ok' : 'error'}`}>{kept.text}</p>}
+
+      {/* 🛟 기록 지키기 (손님만) — 카카오 · 네이버를 연결하면 기록을 그대로 둔 채 정식 계정이 됨 */}
+      {isGuest && (
+        <section className="mypage-box mypage-keep">
+          <h2 className="mypage-box-title">기록 지키기</h2>
+          <p className="mypage-desc">
+            지금은 이 기기에서만 이어서 쓸 수 있어요. 앱을 지우거나 기기를 바꾸면 기록을 찾을 수 없어요.
+            {IS_TOSS ? ' 토스 로그인 연결은 준비 중이에요.' : ' 카카오 · 네이버를 연결하면 예측 · 모의투자 기록을 그대로 두고 어디서든 이어서 쓸 수 있어요.'}
+          </p>
+          {!IS_TOSS && (
+            <div className="mypage-keep-btns">
+              <button type="button" className="login-social-btn login-kakao-btn" onClick={() => { window.location.href = '/api/oauth/kakao/login' }}>
+                <svg className="login-kakao-logo" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3C6.48 3 2 6.48 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.15-2.74c.53.06 1.07.09 1.62.09 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" />
+                </svg>
+                카카오로 기록 지키기
+              </button>
+              <button type="button" className="login-social-btn login-naver-btn" onClick={() => { window.location.href = '/api/oauth/naver/login' }}>
+                <span className="login-naver-logo">N</span>
+                네이버로 기록 지키기
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* 내 정보 */}
       <section className="mypage-box">
         <h2 className="mypage-box-title">내 정보</h2>
         <dl className="mypage-info">
-          <div><dt>이메일</dt><dd>{user.email}</dd></div>
+          <div><dt>이메일</dt><dd>{shownEmail}</dd></div>
           <div><dt>닉네임</dt><dd>{user.nickname}</dd></div>
           <div><dt>가입 방식</dt><dd>{PROVIDER_LABEL[user.provider] ?? user.provider}</dd></div>
           <div><dt>가입일</dt><dd>{formatDate(user.insDay)}</dd></div>
@@ -280,8 +319,8 @@ function UserMyPage() {
         {nicknameMsg.text && <p className={`mypage-msg ${nicknameMsg.ok ? 'ok' : 'error'}`}>{nicknameMsg.text}</p>}
       </section>
 
-      {/* 비밀번호 변경 (이메일 가입 회원만) */}
-      <section className="mypage-box">
+      {/* 비밀번호 변경 (이메일 가입 회원만 · 손님은 아예 숨김) */}
+      {!isGuest && <section className="mypage-box">
         <h2 className="mypage-box-title">비밀번호 변경</h2>
         {isLocal ? (
           <form className="mypage-form mypage-form-col" onSubmit={savePassword}>
@@ -325,13 +364,15 @@ function UserMyPage() {
           </p>
         )}
         {pwMsg.text && <p className={`mypage-msg ${pwMsg.ok ? 'ok' : 'error'}`}>{pwMsg.text}</p>}
-      </section>
+      </section>}
 
       {/* 회원 탈퇴 */}
       <section className="mypage-box mypage-danger">
         <h2 className="mypage-box-title">회원 탈퇴</h2>
         <p className="mypage-desc">
-          탈퇴하면 이메일, 닉네임 같은 회원 정보와 관심 종목이 삭제되고 되돌릴 수 없어요.
+          {isGuest
+            ? '탈퇴하면 손님 계정과 기록이 모두 지워지고 되돌릴 수 없어요.'
+            : '탈퇴하면 이메일, 닉네임 같은 회원 정보와 관심 종목이 삭제되고 되돌릴 수 없어요.'}
         </p>
 
         {!withdrawOpen ? (

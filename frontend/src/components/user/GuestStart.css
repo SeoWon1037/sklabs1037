@@ -1,0 +1,17 @@
+/* 👋 손님으로 시작 (142) — .ui-card 안에 들어감: 면 · 여백 · 글자 굵기로만 */
+.guest-start { display: flex; flex-direction: column; gap: 14px; }
+.guest-start-title { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.guest-start-sub { margin: 4px 0 0; color: var(--text-sub); font-size: 14px; line-height: 1.5; }
+.guest-start-row { display: flex; gap: 8px; }
+.guest-start-input {
+  box-sizing: border-box; flex: 1; min-width: 0; height: 52px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font-size: 16px; transition: border-color 0.15s;
+}
+.guest-start-input::placeholder { color: var(--text-muted); }
+.guest-start-input:focus { outline: none; border-color: var(--primary); }
+.guest-start-btn { height: 52px; padding: 0 20px; white-space: nowrap; }
+.guest-start-agree { display: flex; gap: 8px; align-items: flex-start; color: var(--text-sub); font-size: 13px; line-height: 1.5; cursor: pointer; }
+.guest-start-agree input { margin: 2px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+.guest-start-agree a { color: inherit; text-decoration: underline; }
+.guest-start-error { margin: 0; color: var(--danger); font-size: 13px; }

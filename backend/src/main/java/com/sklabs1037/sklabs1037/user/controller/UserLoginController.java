@@ -105,6 +105,7 @@ public class UserLoginController {
         result.put("loggedIn", true);
         Map<String, Object> info = toUserInfo(user);
         info.put("demo", Boolean.TRUE.equals(session.getAttribute("DEMO")));   // 🧪 체험 계정 (DemoService.SESSION_KEY)
+        info.put("guest", "GUEST".equals(user.getProvider()));                // 👋 손님 계정 (142) → 화면이 "기록 지키기"를 보여 줌
         result.put("user", info);
 
         return ResponseEntity.ok(result);

@@ -34,7 +34,7 @@ public class OpsJobs {
 
     // 관리자 화면에서 직접 실행할 수 있는 작업
     public static final List<String> MANUAL_JOBS = List.of(
-            "STOCK_STALE", "STOCK_DAILY", "STOCK_DAILY_US", "STOCK_STARTUP", "NEWS_COLLECT", "MOCK_SNAPSHOT", "AI_LEAGUE", "PREDICT_GRADE", "NEWS_QUIZ", "WEEKLY_COACH", "DAILY_IMPROVE", "BACKUP_CHECK", "SEASON_CLOSE", "VOICE_MORNING", "PLAN_REMIND", "VOICE_CLOSE", "COUPLE_BIRTHDAY");
+            "STOCK_STALE", "STOCK_DAILY", "STOCK_DAILY_US", "STOCK_STARTUP", "NEWS_COLLECT", "MOCK_SNAPSHOT", "AI_LEAGUE", "PREDICT_GRADE", "NEWS_QUIZ", "WEEKLY_COACH", "DAILY_IMPROVE", "BACKUP_CHECK", "SEASON_CLOSE", "VOICE_MORNING", "PLAN_REMIND", "VOICE_CLOSE", "COUPLE_BIRTHDAY", "GUEST_CLEANUP");
 
     @Autowired
     private JobRunService jobRunService;
@@ -84,6 +84,9 @@ public class OpsJobs {
     @Autowired
     private com.sklabs1037.sklabs1037.plan.service.VoiceBriefService voiceBriefService;
 
+    @Autowired
+    private com.sklabs1037.sklabs1037.user.guest.GuestService guestService;
+
     @Value("${stock.collect.daily-count}")
     private int dailyCount;
 
@@ -126,6 +129,12 @@ public class OpsJobs {
     private JobBody body(String job) {
 
         return switch (job) {
+
+            // 👋 매일 04:40 오래(90일) 안 들어온 손님 계정 정리 (142)
+            case "GUEST_CLEANUP" -> () -> {
+                int n = guestService.cleanup();
+                return JobOutcome.of(n, 0, "안 들어온 지 90일 넘은 손님 " + n + "명 정리");
+            };
 
             // 평일 20:30 전 종목 수집
             case "STOCK_DAILY" -> () -> {

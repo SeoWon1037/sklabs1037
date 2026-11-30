@@ -30,7 +30,13 @@ function UserOAuthResultPage() {
     } else {
 
       // 2. 팝업이 아닌 경우 → 성공이면 메인, 실패면 로그인 화면(에러 표시)
-      navigate(status === 'success' ? '/' : status === 'consent' ? '/signup/consent' : `/login?error=${status}`, { replace: true })
+      // 🛟 손님 기록 지키기(142): linked → 마이페이지에 완료 표시, guest_exists → 이미 가입된 계정 안내
+      const next = status === 'success' ? '/'
+        : status === 'consent' ? '/signup/consent'
+        : status === 'linked' ? '/mypage?kept=linked'
+        : status === 'guest_exists' ? '/mypage?kept=exists'
+        : `/login?error=${status}`
+      navigate(next, { replace: true })
 
     }
 

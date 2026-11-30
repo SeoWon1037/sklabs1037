@@ -1,0 +1,106 @@
+package com.sklabs1037.sklabs1037.user.guest;
+
+import com.sklabs1037.sklabs1037.user.consent.ConsentRules;
+import com.sklabs1037.sklabs1037.user.consent.ConsentService;
+import com.sklabs1037.sklabs1037.user.dao.UserMyPageDao;
+import com.sklabs1037.sklabs1037.user.keep.KeepLoginService;
+import com.sklabs1037.sklabs1037.user.vo.UserLoginVO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 👋 손님 계정 (142) — 회원가입 없이 닉네임만 정하고 바로 시작
+ *
+ *   start  : 닉네임 + 필수 동의 → T_USER(PROVIDER 'GUEST', 이메일 · 비밀번호 없음) + 동의 기록 (한 트랜잭션)
+ *            → 컨트롤러가 로그인 상태로 만들고 기기 열쇠(로그인 유지 표, 1년) 발급
+ *   link   : 🛟 기록 지키기 — 손님이 카카오 · 네이버로 로그인하면 손님 계정이 그 소셜 회원이 됨 (같은 회원 번호라 기록이 그대로)
+ *   cleanup: 90일 동안 안 들어온 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
+ *
+ * - 손님 만들기는 IP당 1시간 10번 (RateLimitGuard)
+ * - 손님은 순위표에 닉네임 그대로 나옴 (일반 회원과 같음)
+ */
+@Slf4j
+@Service
+public class GuestService {
+
+    @Autowired
+    private GuestDao guestDao;
+
+    @Autowired
+    private ConsentService consentService;
+
+    @Autowired
+    private UserMyPageDao userMyPageDao;
+
+    @Autowired
+    private KeepLoginService keepLoginService;
+
+    @Transactional(rollbackFor = Exception.class)
+    public UserLoginVO start(String nicknameRaw, Object agreeRaw) {
+
+        String nickname = GuestRules.nickname(nicknameRaw);
+        Map<String, Boolean> agree = ConsentRules.requireAll(agreeRaw);
+        if (guestDao.countNickname(GuestRules.key(nickname)) > 0) throw new IllegalArgumentException("이미 누가 쓰고 있는 닉네임이에요. 다른 이름으로 정해 주세요.");
+
+        Map<String, Object> row = new HashMap<>();
+        row.put("nickname", nickname);
+        guestDao.insertGuest(row);
+        Long id = ((Number) row.get("id")).longValue();
+
+        consentService.record(id, agree, GuestRules.PROVIDER);
+
+        UserLoginVO user = new UserLoginVO();
+        user.setId(id);
+        user.setNickname(nickname);
+        user.setRole("USER");
+        user.setProvider(GuestRules.PROVIDER);
+        return user;
+
+    }
+
+    public boolean isGuest(Long userId) {
+
+        return userId != null && GuestRules.PROVIDER.equals(guestDao.selectProvider(userId));
+
+    }
+
+    /** 🛟 손님 → 소셜 회원. 바뀌었으면 true (이미 손님이 아니면 false) */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean link(Long guestId, String email, String provider, String providerId) {
+
+        return guestDao.linkSocial(guestId, email, provider, providerId) == 1;
+
+    }
+
+    /** 오래 안 들어온 손님 정리 → 정리한 수 */
+    public int cleanup() {
+
+        LocalDateTime before = LocalDateTime.now().minusDays(GuestRules.IDLE_DAYS);
+        int done = 0;
+
+        for (int round = 0; round < 20; round++) {   // 한 번에 최대 200 × 20명
+            List<Long> ids = guestDao.selectIdleGuests(before, 200);
+            if (ids.isEmpty()) break;
+            for (Long id : ids) {
+                try {
+                    userMyPageDao.deleteWatchlist(id);
+                    userMyPageDao.withdrawUser(id);
+                    keepLoginService.revokeAll(id);
+                    done++;
+                } catch (Exception e) {
+                    log.warn("손님 정리 실패 {}: {}", id, e.getMessage());
+                }
+            }
+            if (ids.size() < 200) break;
+        }
+        return done;
+
+    }
+}

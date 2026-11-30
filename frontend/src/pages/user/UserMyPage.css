@@ -326,3 +326,7 @@
   .mypage-me-actions { width: 100%; }
   .mypage-me-actions .btn { flex: 1; height: 44px; }
 }
+
+/* 🛟 기록 지키기 (손님 · 142) */
+.mypage-kept { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg-sub); }
+.mypage-keep-btns { display: flex; flex-direction: column; margin-top: 14px; }

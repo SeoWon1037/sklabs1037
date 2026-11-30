@@ -9,6 +9,7 @@
 // ============================================
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import GuestStart from '../../components/user/GuestStart'
 import './UserSignUpPage.css'   // 회원가입과 같은 카드 디자인(signup-xxx)을 그대로 사용
 import './UserLoginPage.css'    // 로그인 화면에만 필요한 추가 스타일
 
@@ -19,6 +20,7 @@ const OAUTH_ERROR_MESSAGES = {
   email_exists: '이미 다른 방법으로 가입된 이메일입니다. 처음 가입한 방법으로 로그인해주세요.',
   email_missing: '이메일 제공에 동의해야 가입할 수 있습니다. (인증된 이메일만 가능)',
   fail: '소셜 로그인에 실패했습니다. 잠시 후 다시 시도해주세요.',
+  guest_exists: '이미 가입된 계정이에요. 손님 기록은 그대로 두고, 로그아웃 후 그 계정으로 로그인해 주세요.',
 }
 
 // 팝업 창 크기
@@ -151,6 +153,11 @@ function UserLoginPage() {
   // ============================================
   return (
     <main className="ui-page">
+      {/* 👋 회원가입 없이 닉네임만으로 시작 (142) */}
+      <div className="ui-card">
+        <GuestStart onDone={() => navigate(searchParams.get('next') || '/')} />
+      </div>
+
       <form className="ui-card signup-card" onSubmit={handleSubmit}>
 
         <h1 className="signup-title">로그인</h1>

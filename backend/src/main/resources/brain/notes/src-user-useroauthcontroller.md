@@ -71,6 +71,9 @@ public class UserOAuthController {
     private static final String PENDING_OAUTH_AT = "PENDING_OAUTH_AT";
     private static final long PENDING_TTL_MS = 10 * 60 * 1000L;
 
+    @Autowired
+    private com.sklabs1037.sklabs1037.user.guest.GuestService guestService;
+
     // 예측 불가능한 랜덤값 생성기
     private final SecureRandom random = new SecureRandom();
 
@@ -264,6 +267,25 @@ public class UserOAuthController {
 
             // 3. 네이버/카카오에서 회원 정보 받아서 → 기존 회원이면 로그인
             UserOAuthVO user = loginAction.login();
+
+            // 3-1. 🛟 기록 지키기 (142): 손님으로 쓰던 사람이 소셜 로그인 → 손님 계정이 그 소셜 회원이 됨 (회원 번호가 같아 기록이 그대로)
+            UserLoginVO current = (UserLoginVO) oldSession.getAttribute(UserLoginController.LOGIN_USER);
+            if (current != null && guestService.isGuest(current.getId())) {
+
+                // 이 소셜 계정으로 이미 가입한 회원이 있으면 합치지 않음 → 손님은 그대로 두고 알려 줌
+                if (user.getId() != null) return result("guest_exists");
+
+                if (!guestService.link(current.getId(), user.getEmail(), user.getProvider(), user.getProviderId())) return result("fail");
+
+                oldSession.invalidate();
+                HttpSession linked = request.getSession(true);
+                current.setProvider(user.getProvider());
+                linked.setAttribute(UserLoginController.LOGIN_USER, current);
+                keepLoginService.revokeAll(current.getId());   // 손님 때 1년짜리 열쇠는 버리고 일반 회원 열쇠로
+                keepLoginService.issue(current.getId(), response);
+                return result("linked");
+
+            }
 
             // 4. 세션 고정 공격 방지: 기존 세션 버리고 새로 만들기
             oldSession.invalidate();

@@ -5,7 +5,7 @@ topics: spring, user
 ## 요약
 ✅ 가입 동의 API (로그인한 회원)
 
-클래스 33개 · API 23개 · DB 표 6개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
+클래스 38개 · API 24개 · DB 표 6개 · 위치 `backend/src/main/java/com/sklabs1037/sklabs1037/user`
 
 ## API
 - GET /api/user/consent → status()
@@ -31,6 +31,7 @@ topics: spring, user
 - POST /api/user/signup/send-code → sendCode()
 - POST /api/user/signup/verify-code → verifyCode()
 - POST /api/user/signup → signUp()
+- POST /api/user/guest → start()
 
 ## DB 표
 - T_AI_CHAT_LOG, T_EMAIL_VERIFY, T_LOGIN_KEEP, T_USER, T_USER_CONSENT, T_WATCHLIST
@@ -126,6 +127,39 @@ topics: spring, user
 - 메서드 이름 = UserSignUpMapper.xml의 id
 - 메서드: countByEmail · insertUser · countRecentSend · insertEmailVerify · selectLatestVerify · updateVerifySuccess · countVerified · deleteEmailVerify
 
+### GuestController · Controller
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestController.java
+- 👋 손님으로 시작 (142)
+- → { success, user: { id, nickname, guest: true }, key? }
+- 로그인 상태 + 기기 열쇠(쿠키 SKL_KEEP, 1년). 앱을 껐다 켜도 같은 손님으로 이어짐
+- 📲 토스 미니앱(머리글 X-SKL-Client: toss)은 쿠키가 안 가서 key 를 돌려줌 → 기기에 저장해 X-SKL-Key 로 보냄
+- 이미 로그인한 사람은 400, IP당 1시간 10번 (RateLimitGuard)
+
+### GuestDao · DAO (MyBatis)
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestDao.java
+- 👋 손님 계정 DAO (SQL: resources/mapper/GuestMapper.xml)
+- 메서드: countNickname · insertGuest · linkSocial · selectProvider · selectIdleGuests
+
+### GuestRules · Rules (순수 계산)
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestRules.java
+- 👋 손님 계정 규칙 (순수 계산 → 테스트 가능)
+- 닉네임: 앞뒤 공백 · 보이지 않는 글자 제거, 2~20자, 운영자로 오해할 만한 이름 금지
+- 손님은 90일 동안 안 들어오면 정리
+- 메서드: nickname(raw) · key(nickname)
+
+### GuestScheduler · Component
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestScheduler.java
+- 👋 매일 새벽 04:40 오래 안 들어온 손님 정리 (작업 내용은 OpsJobs "GUEST_CLEANUP", 기록 · 실패 메일은 JobRunService)
+
+### GuestService · Service
+- 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestService.java
+- 👋 손님 계정 (142) — 회원가입 없이 닉네임만 정하고 바로 시작
+- start  : 닉네임 + 필수 동의 → T_USER(PROVIDER 'GUEST', 이메일 · 비밀번호 없음) + 동의 기록 (한 트랜잭션)
+- → 컨트롤러가 로그인 상태로 만들고 기기 열쇠(로그인 유지 표, 1년) 발급
+- link   : 🛟 기록 지키기 — 손님이 카카오 · 네이버로 로그인하면 손님 계정이 그 소셜 회원이 됨 (같은 회원 번호라 기록이 그대로)
+- cleanup: 90일 동안 안 들어온 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
+- 메서드: start(nicknameRaw, agreeRaw) · isGuest(userId) · link(guestId, email, provider, providerId) · cleanup()
+
 ### KeepLoginDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/keep/KeepLoginDao.java
 - 🔑 로그인 유지 DAO (SQL: resources/mapper/KeepLoginMapper.xml)
@@ -136,6 +170,7 @@ topics: spring, user
 - 🔑 로그인 유지: 모든 /api 요청이 컨트롤러에 닿기 전에, 세션이 비어 있고 표(쿠키)가 있으면 로그인 상태를 되살림
 - 컨트롤러들은 지금처럼 세션의 LOGIN_USER만 보면 됨 (코드 수정 없음)
 - 로그아웃 요청은 되살리지 않음 (어차피 지울 것이므로)
+- 📲 토스 미니앱은 머리글 X-SKL-Key 로 같은 일 (142), 그 요청의 세션은 끝나면 버림
 
 ### KeepLoginRules · Rules (순수 계산)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/keep/KeepLoginRules.java
@@ -143,7 +178,8 @@ topics: spring, user
 - 표(token): 무작위 32바이트 → URL에 써도 되는 글자 43자. 브라우저 쿠키에만 있음
 - DB에는 표의 SHA-256(16진수 64자)만 저장
 - 쿠키: HttpOnly(스크립트가 못 읽음) · SameSite=Lax · https면 Secure · 30일
-- 메서드: newToken() · hash(token) · tokenFrom(cookieHeader) · cookie(token, maxAgeSeconds, secure)
+- 👋 손님 계정(142)은 1년 (기록이 기기 열쇠에만 기대므로 길게, 쓸 때마다 다시 1년)
+- 메서드: daysFor(provider) · tokenFromHeader(value) · newToken() · hash(token) · tokenFrom(cookieHeader) · cookie(token, maxAgeSeconds, secure)
 
 ### KeepLoginService · Service
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/keep/KeepLoginService.java
@@ -152,7 +188,7 @@ topics: spring, user
 - 로그인 상태(세션)는 서버 메모리에만 있음 → 배포로 서버가 다시 켜지면 모두 로그아웃됨, 30분 동안 아무것도 안 해도 로그아웃됨
 - → 로그인할 때 기기에 "표"(쿠키 SKL_KEEP, 30일)를 하나 더 주고, 세션이 없으면 그 표로 다시 로그인 상태를 만들어 줌
 - 흐름
-- 메서드: issue(userId, response) · restore(request, response) · revoke(request, response) · revokeAll(userId) · revokeAllByEmail(email)
+- 메서드: issue(userId, response) · issue(userId, provider, response) · restore(request, response) · revoke(request, response) · revokeAll(userId) · revokeAllByEmail(email)
 
 ### IUserFindService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/service/IUserFindService.java

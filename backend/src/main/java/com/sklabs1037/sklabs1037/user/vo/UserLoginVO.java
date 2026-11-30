@@ -18,5 +18,6 @@ public class UserLoginVO {
     private String password;    // 입력한 비밀번호 / DB의 암호화된 비밀번호
     private String nickname;    // 닉네임
     private String role;        // USER / ADMIN
+    private String provider;    // LOCAL · NAVER · KAKAO · GUEST(👋 손님, 142) … (로그인 유지로 되살릴 때 · 손님 판단용)
 
 }

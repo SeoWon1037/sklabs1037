@@ -57,7 +57,7 @@ function GuestStart({ onDone, title = '비회원으로 시작하기' }) {
       <div className="guest-start-head">
         <b className="guest-start-title">{title}</b>
         <p className="guest-start-sub">닉네임만 정하면 바로 시작해요. 이 기기에서는 앱을 껐다 켜도 기록이 그대로 남아요.</p>
-        <p className="guest-start-note">단, 로그아웃하거나 기기를 바꾸면 기록을 다시 찾을 수 없어요. 90일 동안 들어오지 않으면 기록이 정리돼요.</p>
+        <p className="guest-start-note">단, 로그아웃하면 기록이 지워지고, 기기를 바꾸면 기록을 찾을 수 없어요. 90일 동안 들어오지 않아도 정리돼요.</p>
       </div>
 
       <div className="guest-start-row">

@@ -139,7 +139,7 @@ topics: spring, user
 ### GuestDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestDao.java
 - 👋 손님 계정 DAO (SQL: resources/mapper/GuestMapper.xml)
-- 메서드: countNickname · insertGuest · linkSocial · selectTossGuest · insertTossGuest · selectProvider · selectIdleGuests
+- 메서드: countNickname · insertGuest · linkSocial · selectTossGuest · insertTossGuest · selectProvider · selectIdleGuests · countWebGuest
 
 ### GuestRules · Rules (순수 계산)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/guest/GuestRules.java
@@ -158,8 +158,8 @@ topics: spring, user
 - start  : 닉네임 + 필수 동의 → T_USER(PROVIDER 'GUEST', 이메일 · 비밀번호 없음) + 동의 기록 (한 트랜잭션)
 - → 컨트롤러가 로그인 상태로 만들고 기기 열쇠(로그인 유지 표, 1년) 발급
 - link   : 🛟 기록 지키기 — 손님이 카카오 · 네이버로 로그인하면 손님 계정이 그 소셜 회원이 됨 (같은 회원 번호라 기록이 그대로)
-- cleanup: 90일 동안 안 들어온 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
-- 메서드: start(nicknameRaw, agreeRaw) · tossStart(hash) · isGuest(userId) · link(guestId, email, provider, providerId) · cleanup()
+- cleanup: 90일 동안 안 들어온 손님 · 열쇠가 하나도 없는 웹 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
+- 메서드: start(nicknameRaw, agreeRaw) · tossStart(hash) · isGuest(userId) · link(guestId, email, provider, providerId) · cleanup() · removeOnLogout(userId)
 
 ### KeepLoginDao · DAO (MyBatis)
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/keep/KeepLoginDao.java
@@ -189,7 +189,7 @@ topics: spring, user
 - 로그인 상태(세션)는 서버 메모리에만 있음 → 배포로 서버가 다시 켜지면 모두 로그아웃됨, 30분 동안 아무것도 안 해도 로그아웃됨
 - → 로그인할 때 기기에 "표"(쿠키 SKL_KEEP, 30일)를 하나 더 주고, 세션이 없으면 그 표로 다시 로그인 상태를 만들어 줌
 - 흐름
-- 메서드: issue(userId, response) · issue(userId, provider, response) · restore(request, response) · revoke(request, response) · revokeAll(userId) · revokeAllByEmail(email)
+- 메서드: issue(userId, response) · issue(userId, provider, response) · restore(request, response) · userOf(request) · revoke(request, response) · revokeAll(userId) · revokeAllByEmail(email)
 
 ### IUserFindService · interface
 - 파일: backend/src/main/java/com/sklabs1037/sklabs1037/user/service/IUserFindService.java

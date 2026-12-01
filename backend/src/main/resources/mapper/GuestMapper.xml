@@ -32,6 +32,17 @@
         )
     </insert>
 
+    <!-- 🚪 로그아웃하면 지울 비회원인지 (웹 비회원 = 토스 식별키 없음 · 145) -->
+    <select id="countWebGuest" resultType="int">
+        SELECT  COUNT(*)
+          FROM T_USER U
+         WHERE 1=1
+           AND U.ID          = #{id}
+           AND U.PROVIDER    = 'GUEST'
+           AND U.PROVIDER_ID IS NULL
+           AND U.DEL_DAY     IS NULL
+    </select>
+
     <!-- 📲 토스 식별키로 연결된 비회원 찾기 (144) -->
     <select id="selectTossGuest" resultType="com.sklabs1037.sklabs1037.user.vo.UserLoginVO">
         SELECT  U.ID
@@ -98,7 +109,13 @@
          WHERE 1=1
            AND U.PROVIDER = 'GUEST'
            AND U.DEL_DAY  IS NULL
-           AND GREATEST(COALESCE(K.LAST_AT, U.INS_DAY), U.INS_DAY) <![CDATA[<]]> #{before}
+           AND (
+                    -- 90일 동안 안 들어옴
+                    GREATEST(COALESCE(K.LAST_AT, U.INS_DAY), U.INS_DAY) <![CDATA[<]]> #{before}
+                    -- 🚪 웹 비회원인데 열쇠가 하나도 없음 = 로그아웃 · 만료로 아무도 다시 들어갈 수 없음 (145)
+                    --    (토스 비회원은 식별키로 다시 연결되니 빼고, 막 만든 계정은 1시간 기다림)
+                 OR (K.USER_ID IS NULL AND U.PROVIDER_ID IS NULL AND U.INS_DAY <![CDATA[<]]> #{orphanBefore})
+               )
          ORDER BY U.ID
          LIMIT #{limit}
     </select>

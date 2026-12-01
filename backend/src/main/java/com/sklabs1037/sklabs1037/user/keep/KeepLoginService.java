@@ -115,6 +115,20 @@ public class KeepLoginService {
     }
 
     /** 로그아웃: 이 기기의 표만 */
+    /** 🚪 이 요청의 열쇠(쿠키 · 머리글)가 가리키는 회원 — 세션이 이미 끝난 뒤 로그아웃할 때 누구인지 알려고 (145) */
+    public UserLoginVO userOf(HttpServletRequest request) {
+
+        try {
+            String token = KeepLoginRules.tokenFrom(request.getHeader("Cookie"));
+            if (token == null) token = KeepLoginRules.tokenFromHeader(request.getHeader(KeepLoginRules.HEADER));
+            if (token == null) return null;
+            return keepLoginDao.selectUser(KeepLoginRules.hash(token), java.time.LocalDateTime.now());
+        } catch (Exception e) {
+            return null;
+        }
+
+    }
+
     public void revoke(HttpServletRequest request, HttpServletResponse response) {
 
         try {

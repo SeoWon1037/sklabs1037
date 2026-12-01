@@ -12,6 +12,7 @@ import Footer from './components/layout/Footer'
 import BottomNav from './components/layout/BottomNav'
 import ErrorBoundary from './components/layout/ErrorBoundary'
 import ConsentGate from './components/user/ConsentGate'
+import GuestLogoutDialog from './components/user/GuestLogoutDialog'
 import HomePage from './pages/home/HomePage'
 import { Suspense, useEffect } from 'react'
 import { trackPage } from './track'
@@ -151,6 +152,7 @@ function App() {
       <BottomNav />
       {/* 📲 토스: 토스 식별키로 자동 연결 · 개인정보를 받지 않아 약관 다시 동의 창을 띄우지 않음 (체크리스트: 진입 직후 자동 바텀시트 금지) */}
       {!IS_TOSS && <ConsentGate />}
+      {!IS_TOSS && <GuestLogoutDialog />}
     </>
   )
 }

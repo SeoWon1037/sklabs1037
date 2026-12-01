@@ -29,7 +29,8 @@ import java.util.Map;
  *   start  : 닉네임 + 필수 동의 → T_USER(PROVIDER 'GUEST', 이메일 · 비밀번호 없음) + 동의 기록 (한 트랜잭션)
  *            → 컨트롤러가 로그인 상태로 만들고 기기 열쇠(로그인 유지 표, 1년) 발급
  *   link   : 🛟 기록 지키기 — 손님이 카카오 · 네이버로 로그인하면 손님 계정이 그 소셜 회원이 됨 (같은 회원 번호라 기록이 그대로)
- *   cleanup: 90일 동안 안 들어온 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
+ *   cleanup: 90일 동안 안 들어온 손님 · 열쇠가 하나도 없는 웹 손님은 탈퇴와 같은 방식으로 정리 (매일 새벽 GUEST_CLEANUP)
+ *   removeOnLogout: 웹 손님이 로그아웃하면 바로 정리 (145)
  *
  * - 손님 만들기는 IP당 1시간 10번 (RateLimitGuard)
  * - 손님은 순위표에 닉네임 그대로 나옴 (일반 회원과 같음)
@@ -130,16 +131,15 @@ public class GuestService {
     public int cleanup() {
 
         LocalDateTime before = LocalDateTime.now().minusDays(GuestRules.IDLE_DAYS);
+        LocalDateTime orphanBefore = LocalDateTime.now().minusHours(1);
         int done = 0;
 
         for (int round = 0; round < 20; round++) {   // 한 번에 최대 200 × 20명
-            List<Long> ids = guestDao.selectIdleGuests(before, 200);
+            List<Long> ids = guestDao.selectIdleGuests(before, orphanBefore, 200);
             if (ids.isEmpty()) break;
             for (Long id : ids) {
                 try {
-                    userMyPageDao.deleteWatchlist(id);
-                    userMyPageDao.withdrawUser(id);
-                    keepLoginService.revokeAll(id);
+                    remove(id);
                     done++;
                 } catch (Exception e) {
                     log.warn("손님 정리 실패 {}: {}", id, e.getMessage());
@@ -148,6 +148,30 @@ public class GuestService {
             if (ids.size() < 200) break;
         }
         return done;
+
+    }
+
+    /**
+     * 🚪 웹 비회원이 로그아웃하면 계정을 바로 지움 (145)
+     * - 비회원은 열쇠가 없으면 다시 들어올 방법이 없음 → 남겨 두면 닉네임만 묶임 ("이미 쓰는 닉네임")
+     * - 화면이 먼저 "기록이 지워져요" 확인을 받고 부름. 토스 비회원(식별키로 다시 연결됨)은 지우지 않음
+     * @return 지웠으면 true
+     */
+    public boolean removeOnLogout(Long userId) {
+
+        if (userId == null || guestDao.countWebGuest(userId) == 0) return false;
+        remove(userId);
+        log.info("비회원 로그아웃 → 계정 정리 {}", userId);
+        return true;
+
+    }
+
+    // 탈퇴와 같은 방식: 관심 종목 지움 · 회원 정보 비움(닉네임 '탈퇴회원') · 열쇠 모두 지움
+    private void remove(Long id) {
+
+        userMyPageDao.deleteWatchlist(id);
+        userMyPageDao.withdrawUser(id);
+        keepLoginService.revokeAll(id);
 
     }
 }

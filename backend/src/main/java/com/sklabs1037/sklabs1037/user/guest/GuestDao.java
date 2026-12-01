@@ -31,5 +31,9 @@ public interface GuestDao {
     String selectProvider(@Param("id") Long id);
 
     // 정리 대상: 마지막으로 쓴 때(로그인 유지 표 · 가입일 중 늦은 것)가 before 보다 오래된 손님
-    List<Long> selectIdleGuests(@Param("before") LocalDateTime before, @Param("limit") int limit);
+    // 90일 안 들어옴 + (145) 열쇠가 하나도 없는 웹 비회원 (orphanBefore 전에 만든 것만)
+    List<Long> selectIdleGuests(@Param("before") LocalDateTime before, @Param("orphanBefore") LocalDateTime orphanBefore, @Param("limit") int limit);
+
+    // 🚪 로그아웃하면 지울 웹 비회원인지 (145)
+    int countWebGuest(@Param("id") Long id);
 }

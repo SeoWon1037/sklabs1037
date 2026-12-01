@@ -69,9 +69,14 @@ export function useMe() {
 }
 
 // 로그아웃 → 홈으로 (화면을 새로 받아서 로그인 정보가 남지 않게)
-export async function logout() {
+// 🚪 웹 비회원은 로그아웃하면 계정이 지워져서(145) 먼저 확인 창 (GuestLogoutDialog 가 받아서 보여 줌)
+export async function logout({ confirmed = false } = {}) {
+  if (!confirmed && !IS_TOSS && state.user?.guest) {
+    window.dispatchEvent(new Event('sklabs:guest-logout'))
+    return
+  }
   try { await fetch('/api/user/logout', { method: 'POST' }) } finally {
-    if (IS_TOSS) { try { localStorage.removeItem('skl_key') } catch { /* 저장소 없음 */ } }   // 👋 손님 열쇠도 지움
+    if (IS_TOSS) { try { localStorage.removeItem('skl_key') } catch { /* 저장소 없음 */ } }   // 👋 비회원 열쇠도 지움
     window.location.assign('/')
   }
 }

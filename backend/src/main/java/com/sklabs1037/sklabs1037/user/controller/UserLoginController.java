@@ -36,6 +36,10 @@ public class UserLoginController {
     @Autowired
     private com.sklabs1037.sklabs1037.user.keep.KeepLoginService keepLoginService;
 
+    // 🚪 웹 비회원 로그아웃 → 계정 정리 (145)
+    @Autowired
+    private com.sklabs1037.sklabs1037.user.guest.GuestService guestService;
+
     // 로그인
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody UserLoginVO vo,
@@ -117,6 +121,19 @@ public class UserLoginController {
     public ResponseEntity<Map<String, Object>> logout(HttpServletRequest request,
                                                       jakarta.servlet.http.HttpServletResponse response) {
 
+        // 🚪 웹 비회원은 로그아웃하면 다시 들어올 방법이 없어 계정을 바로 정리 (닉네임도 풀림 · 145)
+        HttpSession before = request.getSession(false);
+        Object who = before == null ? null : before.getAttribute(LOGIN_USER);
+        if (who == null) who = keepLoginService.userOf(request);   // 세션은 끝났지만 열쇠는 남은 경우
+        boolean guestRemoved = false;
+        if (who instanceof UserLoginVO u && "GUEST".equals(u.getProvider())) {
+            try {
+                guestRemoved = guestService.removeOnLogout(u.getId());
+            } catch (Exception e) {
+                org.slf4j.LoggerFactory.getLogger(UserLoginController.class).warn("비회원 정리 실패 {}: {}", u.getId(), e.getMessage());
+            }
+        }
+
         // 로그인 유지 표도 지움 (안 지우면 다음 요청에서 다시 로그인됨)
         keepLoginService.revoke(request, response);
 
@@ -131,6 +148,7 @@ public class UserLoginController {
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
         result.put("message", "로그아웃되었습니다.");
+        result.put("guestRemoved", guestRemoved);
 
         return ResponseEntity.ok(result);
 

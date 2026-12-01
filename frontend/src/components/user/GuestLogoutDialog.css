@@ -1,0 +1,12 @@
+/* 🚪 웹 비회원 로그아웃 확인 (145) — 약관 다시 동의 창(ConsentGate)과 같은 판 */
+@import '../../pages/user/UserLoginPage.css';
+
+.glo-back { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.glo { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; padding: 24px 20px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--bg); }
+.glo h2 { margin: 0 0 2px; font-size: 20px; letter-spacing: -0.02em; }
+.glo-text { margin: 0; color: var(--text-sub); font-size: 14px; line-height: 1.55; }
+.glo-keep { display: flex; flex-direction: column; margin-top: 8px; }
+.glo-out { height: 48px; margin-top: 4px; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: transparent; color: var(--danger); font-size: 15px; font-weight: 600; cursor: pointer; }
+.glo-out:disabled { opacity: 0.6; }
+.glo-cancel { height: 44px; border: 0; background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+@media (min-width: 641px) { .glo-back { align-items: center; } .glo { border-radius: 20px; } }
